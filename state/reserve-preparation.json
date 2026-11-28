@@ -144381,14 +144381,16 @@
       "retry_after": "2026-10-11T16:57:42.360878+00:00"
     },
     "5734:1:1": {
-      "at": "2026-10-10T16:57:42.655465+00:00",
+      "at": "2026-11-28T23:39:31.997054+00:00",
       "status": "deferred",
-      "preparation_revision": 3,
       "method": "discovery",
-      "reason": "no_matches",
-      "elapsed_seconds": 13.71,
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "source_search_unavailable",
+      "elapsed_seconds": 71.23,
       "consecutive_failures": 1,
-      "retry_after": "2026-10-11T16:57:56.362438+00:00"
+      "retry_after": "2026-11-28T23:45:43.225033+00:00"
     },
     "5734:1:2": {
       "at": "2026-10-10T16:57:44.660874+00:00",
@@ -150175,21 +150177,19 @@
       "retry_after": "2026-10-12T09:25:14.620350+00:00"
     },
     "4466:1:9": {
-      "at": "2026-10-31T05:14:23.914677+00:00",
+      "at": "2026-11-28T23:39:18.104797+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
-      "reason": "verified_non_czech",
+      "czech_fallback_revision": 1,
       "observed_audio_language": "ko",
-      "observed_language_probability": 0.9947373270988464,
+      "observed_language_probability": 0.9922769069671631,
       "observed_source_id": "14022339",
-      "elapsed_seconds": 47.54,
-      "consecutive_failures": 3,
-      "retry_after": "2026-11-01T05:15:11.456319+00:00"
+      "reason": "transient_search",
+      "elapsed_seconds": 69.26,
+      "consecutive_failures": 4,
+      "retry_after": "2026-11-29T01:41:02.205942+00:00"
     },
     "4466:1:10": {
       "at": "2026-10-11T09:24:44.914434+00:00",
@@ -1376623,7 +1376623,7 @@
       "queue_rank": 46698
     }
   },
-  "updated_at": "2026-11-28T23:40:21.670412+00:00",
+  "updated_at": "2026-11-28T23:42:06.463289+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1391922,8 +1391922,10 @@
       "updated_at": "2026-11-28T23:35:18.849280+00:00"
     },
     "4466": {
-      "misses": [],
-      "updated_at": "2026-11-28T23:39:17.042037+00:00"
+      "misses": [
+        "4466:1:9"
+      ],
+      "updated_at": "2026-11-28T23:41:02.205976+00:00"
     }
   },
   "discovery_progress": {
