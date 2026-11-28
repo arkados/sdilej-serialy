@@ -144351,14 +144351,19 @@
       "retry_after": "2026-10-11T16:57:21.192666+00:00"
     },
     "4046:1:1": {
-      "at": "2026-10-17T22:05:24.837113+00:00",
+      "at": "2026-11-28T23:39:20.281447+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
-      "reason": "no_matches",
-      "elapsed_seconds": 59.91,
-      "consecutive_failures": 2,
-      "retry_after": "2026-10-18T22:06:24.749059+00:00"
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "en",
+      "observed_language_probability": 0.9661172032356262,
+      "observed_source_id": "31278591",
+      "reason": "transient_search",
+      "elapsed_seconds": 403.33,
+      "consecutive_failures": 3,
+      "retry_after": "2026-11-29T00:46:03.610615+00:00"
     },
     "4046:1:2": {
       "at": "2026-10-10T16:57:23.584353+00:00",
@@ -152056,21 +152061,19 @@
       "retry_after": "2026-10-20T11:30:32.283220+00:00"
     },
     "4466:1:15": {
-      "at": "2026-10-31T05:14:24.899760+00:00",
+      "at": "2026-11-28T23:39:19.208901+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
-      "reason": "verified_non_czech",
+      "czech_fallback_revision": 1,
       "observed_audio_language": "ko",
-      "observed_language_probability": 0.9960849086443583,
+      "observed_language_probability": 0.996566116809845,
       "observed_source_id": "14022544",
-      "elapsed_seconds": 87.92,
-      "consecutive_failures": 3,
-      "retry_after": "2026-11-01T05:15:58.657011+00:00"
+      "reason": "transient_search",
+      "elapsed_seconds": 404.4,
+      "consecutive_failures": 4,
+      "retry_after": "2026-11-29T01:46:03.610964+00:00"
     },
     "4466:1:16": {
       "at": "2026-10-31T01:09:22.047871+00:00",
@@ -1355439,16 +1355442,16 @@
       "queue_rank": 45281
     },
     "327:1:5": {
-      "at": "2026-11-28T17:16:30.282509+00:00",
+      "at": "2026-11-28T23:41:03.276646+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "transient_original",
-      "elapsed_seconds": 80.57,
+      "reason": "source_search_unavailable",
+      "elapsed_seconds": 300.33,
       "consecutive_failures": 25,
-      "retry_after": "2026-11-28T23:17:50.856175+00:00"
+      "retry_after": "2026-11-28T23:56:03.610108+00:00"
     },
     "327:1:3": {
       "at": "2026-11-23T06:44:39.958861+00:00",
@@ -1355477,16 +1355480,16 @@
       "retry_after": "2026-11-29T05:37:49.727421+00:00"
     },
     "327:1:6": {
-      "at": "2026-11-28T17:16:36.968302+00:00",
+      "at": "2026-11-28T23:41:04.335653+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "transient_original",
-      "elapsed_seconds": 99.5,
+      "reason": "source_search_unavailable",
+      "elapsed_seconds": 299.27,
       "consecutive_failures": 25,
-      "retry_after": "2026-11-28T23:18:21.281357+00:00"
+      "retry_after": "2026-11-28T23:56:03.610111+00:00"
     },
     "2733:1:2": {
       "at": "2026-11-23T06:47:46.039980+00:00",
@@ -1376623,7 +1376626,7 @@
       "queue_rank": 46698
     }
   },
-  "updated_at": "2026-11-28T23:44:53.237685+00:00",
+  "updated_at": "2026-11-28T23:46:07.824150+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1391923,9 +1391926,16 @@
     },
     "4466": {
       "misses": [
-        "4466:1:9"
+        "4466:1:9",
+        "4466:1:15"
       ],
-      "updated_at": "2026-11-28T23:41:02.205976+00:00"
+      "updated_at": "2026-11-28T23:46:03.610978+00:00"
+    },
+    "4046": {
+      "misses": [
+        "4046:1:1"
+      ],
+      "updated_at": "2026-11-28T23:46:03.610641+00:00"
     }
   },
   "discovery_progress": {
