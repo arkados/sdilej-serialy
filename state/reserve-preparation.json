@@ -32558,46 +32558,16 @@
       "retry_after": "2026-10-20T22:52:44.266370+00:00"
     },
     "201:3:6": {
-      "at": "2026-11-29T19:31:06.277623+00:00",
+      "at": "2026-11-29T21:16:23.135500+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "source_search_unavailable",
-      "error": {
-        "type": "SearchUnavailable",
-        "frames": [
-          {
-            "file": "episodes.py",
-            "function": "_inspect",
-            "line": 356
-          },
-          {
-            "file": "source_audit.py",
-            "function": "_get",
-            "line": 118
-          },
-          {
-            "file": "episodes.py",
-            "function": "_get",
-            "line": 244
-          },
-          {
-            "file": "search_health.py",
-            "function": "wait",
-            "line": 202
-          },
-          {
-            "file": "search_health.py",
-            "function": "wait",
-            "line": 84
-          }
-        ]
-      },
-      "elapsed_seconds": 427.49,
-      "consecutive_failures": 17,
-      "retry_after": "2026-11-29T19:48:07.579557+00:00"
+      "reason": "transient_original",
+      "elapsed_seconds": 251.88,
+      "consecutive_failures": 18,
+      "retry_after": "2026-11-30T03:20:56.129825+00:00"
     },
     "201:4:1": {
       "at": "2026-11-27T16:46:56.077970+00:00",
@@ -1377841,7 +1377811,7 @@
       "retry_after": "2026-11-30T19:31:00.785848+00:00"
     }
   },
-  "updated_at": "2026-11-29T21:20:39.331911+00:00",
+  "updated_at": "2026-11-29T21:22:00.532739+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1392133,12 +1392103,12 @@
     },
     "201": {
       "misses": [
-        "201:4:3",
         "201:3:4",
-        "201:6:3"
+        "201:6:3",
+        "201:3:6"
       ],
-      "updated_at": "2026-11-29T21:18:46.767590+00:00",
-      "retry_after": "2026-11-29T21:48:46.767590+00:00"
+      "updated_at": "2026-11-29T21:20:56.129864+00:00",
+      "retry_after": "2026-11-29T21:50:56.129864+00:00"
     },
     "86": {
       "misses": [],
@@ -1393739,12 +1393709,12 @@
     }
   },
   "discovery_progress": {
-    "last_series": 2474,
+    "last_series": 200,
     "last_series_order": [
       false,
       -8.4,
-      -56948,
-      2474
+      -56455,
+      200
     ]
   },
   "czech_fallback_revision": 1
