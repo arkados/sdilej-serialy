@@ -801,11 +801,12 @@
       "processing_guard_revision": 1,
       "listing_page": 187,
       "detail_url": "https://prehraj.to/phineas-a-ferb-s02e13-tadeas-a-thor-1080p-cz-titulky-titulky-cekaji-mkv/5d2372db4bc19623",
-      "checked_at": "2026-11-29T10:45:41.834065+00:00",
-      "retry_after": "2026-11-29T11:00:41.834113+00:00",
+      "checked_at": "2026-11-29T19:44:45.983689+00:00",
+      "retry_after": "2026-11-29T19:59:45.983705+00:00",
       "listing_search_offset": 8,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -820,7 +821,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4223,5 +4234,5 @@
       "retry_after": "2026-11-29T03:00:40.949421+00:00"
     }
   },
-  "updated_at": "2026-11-29T19:42:57.356963+00:00"
+  "updated_at": "2026-11-29T19:44:45.983712+00:00"
 }
