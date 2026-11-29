@@ -545,14 +545,15 @@ class EpisodeSourceProvider:
                 return None
             if time.monotonic() >= deadline:
                 return None
-            for candidate in sorted(
-                by_resolution[resolution],
-                key=lambda item: (
+            originals = by_resolution[resolution]
+            if len(originals) > 1:
+                originals.sort(key=lambda item: (
                     item.size_bytes is None or item.size_bytes <= 0,
                     item.size_bytes or 0,
                     item.source_id,
-                ),
-            ):
+                ))
+            for candidate in originals:
+
                 if time.monotonic() >= deadline:
                     return None
                 detail = None

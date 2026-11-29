@@ -450,3 +450,37 @@ def test_two_completed_empty_searches_are_still_reported_as_missing(monkeypatch)
     assert provider.discover(episode()) is None
     assert provider.last_outcome == 'no_matches'
     assert len(calls) == 2
+
+
+def test_single_czech_source_is_probed_once_across_duplicate_search_rows(monkeypatch):
+    from sdilej_serialy.episodes import EpisodeSourceProvider
+    from sdilej_serialy.media.models import Candidate, LanguageTier
+    from sdilej_serialy import quality
+
+    item = episode()
+    source = Candidate("123", "https://sdilej.cz/123/test.mkv",
+                       f"{item.series_title} {item.code} CZ", width=1280, height=720,
+                       size_bytes=800_000_000, duration_sec=1320)
+    source.language_tier = LanguageTier.CZECH_AUDIO
+    provider = EpisodeSourceProvider(None, detector=object(), request_gap_seconds=0)
+    media_checks = []
+    audio_checks = []
+    monkeypatch.setattr(provider, "_search_page",
+                        lambda *_: {"candidates": [source.to_dict()] * 2, "next": None})
+    def inspect(_episode, candidate):
+        media_checks.append(candidate.source_id)
+        return candidate
+
+    def verify(_episode, candidate):
+        audio_checks.append(candidate.source_id)
+        return candidate
+
+    def unexpected_rank(*args, **kwargs):
+        pytest.fail("A single candidate should not need a comparative key")
+
+    monkeypatch.setattr(provider, "_inspect", inspect)
+    monkeypatch.setattr(provider, "_verify_language", verify)
+    monkeypatch.setattr(quality, "sorted", unexpected_rank, raising=False)
+    selected = provider.discover(item)
+    assert selected.source_id == "123"
+    assert media_checks == audio_checks == ["123"]
