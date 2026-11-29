@@ -1,13 +1,13 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "46284199720",
-  "attempted_this_run": 1,
+  "attempted_this_run": 2,
   "prepared_this_run": 0,
   "reserve_total": 38382,
   "queue_total": 46817,
-  "updated_at": "2026-11-29T16:32:51.817538+00:00",
+  "updated_at": "2026-11-29T16:34:22.429342+00:00",
   "workers": 4,
-  "elapsed_seconds": 69.91,
+  "elapsed_seconds": 160.53,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -15,40 +15,40 @@
   "target_stock": 3000,
   "stock": {
     "queue_total": 46817,
-    "ready": 7,
+    "ready": 6,
     "ready_by_account": {
-      "a": 1,
+      "a": 0,
       "b": 6
     },
     "categories": {
-      "completed": 45948,
+      "completed": 45949,
       "allocated": 847,
       "failed": 12,
       "language_review": 3,
-      "ready": 7
+      "ready": 6
     },
     "completed_by_account": {
-      "a": 22973,
+      "a": 22974,
       "b": 22975
     },
-    "uploads_last_24h": 133,
-    "uploads_per_hour_24h": 5.54,
-    "stock_hours_24h": 1.26
+    "uploads_last_24h": 134,
+    "uploads_per_hour_24h": 5.58,
+    "stock_hours_24h": 1.07
   },
   "health": {
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 162,
-      "b": 168
+      "a": 107,
+      "b": 259
     },
     "preparation_outcomes_last_hour": {
-      "inconclusive_subtitles": 8,
+      "source_search_unavailable": 1,
       "prepared": 30,
       "transient_original": 12,
-      "no_matches": 16,
-      "inconclusive_audio": 5,
-      "no_acceptable_original": 1
+      "no_matches": 15,
+      "inconclusive_audio": 4,
+      "inconclusive_subtitles": 7
     }
   },
   "indexed_candidates_in_scan": 681,
@@ -62,9 +62,11 @@
     ]
   },
   "cache": {
-    "search_miss": 24,
-    "search_seconds": 148.78,
-    "media_hit": 3
+    "search_miss": 25,
+    "search_seconds": 178.75,
+    "media_hit": 6,
+    "media_miss": 2,
+    "media_seconds": 7.65
   },
   "audio_pipeline": {},
   "productive_seasons": 60,
@@ -2863,23 +2865,23 @@
     }
   ],
   "search_health": {
-    "status": "healthy",
-    "consecutive_failures": 0,
-    "retry_seconds": 0,
-    "failed_cycles_this_run": 0,
-    "control_requests": 1,
-    "request_gap_seconds": 2,
+    "status": "paused",
+    "consecutive_failures": 1,
+    "retry_seconds": 230,
+    "failed_cycles_this_run": 1,
+    "control_requests": 5,
+    "request_gap_seconds": 4,
     "restart_required": false,
     "last_request_limit": null,
-    "resume_after": null,
+    "resume_after": "2026-11-29T16:38:12.625016+00:00",
     "controls": [
       {
         "path": "/teorie-velkeho-tresku/s/-6",
         "status": 200,
-        "response_bytes": 727234,
-        "parsed_candidates": 412,
-        "body_sha256": "cc154ca66e9de92b2f8bbb1ef77dc68ff44df3d04a2fda8a3e54372183289f5a",
-        "video_box_count": 465,
+        "response_bytes": 191780,
+        "parsed_candidates": 0,
+        "body_sha256": "da20990d1751040c0d7d143e5ae753f742a8cc5f4509c5b7845f875ba14e0379",
+        "video_box_count": 0,
         "heading_matches_query": true,
         "password_field_present": false,
         "fallback_notice_present": false,
@@ -2887,7 +2889,23 @@
         "cache_age_seconds": null,
         "response_path": "/teorie-velkeho-tresku/s/-6",
         "unexpected_origin": false,
-        "checked_at": "2026-11-29T16:31:50.229756+00:00"
+        "checked_at": "2026-11-29T16:33:06.634285+00:00"
+      },
+      {
+        "path": "/doktor-martin/s/-6",
+        "status": 200,
+        "response_bytes": 191612,
+        "parsed_candidates": 0,
+        "body_sha256": "69f0c7ffad4d032793f4c55e37973f3af7d00eb1ad42c79106e90df1660a8730",
+        "video_box_count": 0,
+        "heading_matches_query": true,
+        "password_field_present": false,
+        "fallback_notice_present": false,
+        "request_limit_notice_present": false,
+        "cache_age_seconds": null,
+        "response_path": "/doktor-martin/s/-6",
+        "unexpected_origin": false,
+        "checked_at": "2026-11-29T16:33:12.624925+00:00"
       }
     ]
   }
