@@ -2628,8 +2628,30 @@
         "before_ids": [],
         "created_at": "2026-11-23T15:12:58.606258+00:00"
       },
-      "checked_at": "2026-11-28T13:32:06.716794+00:00",
-      "retry_after": "2026-11-28T13:47:06.716807+00:00"
+      "checked_at": "2026-11-29T02:34:17.384279+00:00",
+      "retry_after": "2026-11-29T02:49:17.384295+00:00",
+      "listing_search_offset": 4,
+      "error": {
+        "type": "TargetUnavailable",
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 250
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 242
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 98
+          }
+        ]
+      },
+      "reason": "owned_target_not_found_in_bounded_listing"
     },
     "31278715": {
       "identity": "3196:1:1",
@@ -4050,5 +4072,5 @@
       "retry_after": "2026-11-28T04:40:08.684641+00:00"
     }
   },
-  "updated_at": "2026-11-29T02:33:58.829390+00:00"
+  "updated_at": "2026-11-29T02:34:17.384303+00:00"
 }
