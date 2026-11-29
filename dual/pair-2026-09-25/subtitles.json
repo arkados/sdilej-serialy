@@ -499,11 +499,12 @@
       "processing_guard_revision": 1,
       "listing_page": 188,
       "detail_url": "https://prehraj.to/lov-s01e03-hra-na-schovavanou-1080p-cz-titulky-titulky-cekaji-mp4/151c1d8801aa144a",
-      "checked_at": "2026-11-29T10:43:13.903587+00:00",
-      "retry_after": "2026-11-29T10:58:13.903603+00:00",
+      "checked_at": "2026-11-29T19:32:33.135849+00:00",
+      "retry_after": "2026-11-29T19:47:33.135865+00:00",
       "listing_search_offset": 8,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -518,7 +519,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4086,5 +4097,5 @@
       "retry_after": "2026-11-29T03:00:40.949421+00:00"
     }
   },
-  "updated_at": "2026-11-29T19:30:45.369389+00:00"
+  "updated_at": "2026-11-29T19:32:33.135872+00:00"
 }
