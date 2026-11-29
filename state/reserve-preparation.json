@@ -137298,28 +137298,28 @@
       "retry_after": "2026-11-29T05:04:57.036572+00:00"
     },
     "1156:5:2": {
-      "at": "2026-11-28T21:29:26.820046+00:00",
+      "at": "2026-11-29T04:20:30.838935+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "transient_original",
-      "elapsed_seconds": 238.55,
-      "consecutive_failures": 9,
-      "retry_after": "2026-11-29T03:33:25.366258+00:00"
+      "reason": "inconclusive_audio",
+      "elapsed_seconds": 439.6,
+      "consecutive_failures": 10,
+      "retry_after": "2026-11-30T04:27:50.441814+00:00"
     },
     "1156:5:4": {
-      "at": "2026-11-28T21:29:32.301461+00:00",
+      "at": "2026-11-29T04:20:32.792324+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "transient_original",
-      "elapsed_seconds": 223.15,
-      "consecutive_failures": 9,
-      "retry_after": "2026-11-29T03:33:15.453938+00:00"
+      "reason": "inconclusive_audio",
+      "elapsed_seconds": 434.27,
+      "consecutive_failures": 10,
+      "retry_after": "2026-11-30T04:27:47.061734+00:00"
     },
     "567:1:9": {
       "at": "2026-11-02T09:23:37.588503+00:00",
@@ -138079,16 +138079,16 @@
       "retry_after": "2026-10-12T00:33:32.566565+00:00"
     },
     "1156:5:5": {
-      "at": "2026-11-28T21:30:54.001031+00:00",
+      "at": "2026-11-29T04:20:33.946095+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "transient_original",
-      "elapsed_seconds": 228.96,
-      "consecutive_failures": 9,
-      "retry_after": "2026-11-29T03:34:42.961904+00:00"
+      "reason": "inconclusive_audio",
+      "elapsed_seconds": 443.53,
+      "consecutive_failures": 10,
+      "retry_after": "2026-11-30T04:27:57.475584+00:00"
     },
     "1156:5:8": {
       "at": "2026-11-11T09:31:09.587684+00:00",
@@ -147139,14 +147139,16 @@
       "retry_after": "2026-10-12T06:00:11.728623+00:00"
     },
     "807:1:1": {
-      "at": "2026-10-11T06:00:10.071501+00:00",
+      "at": "2026-11-29T04:27:48.224227+00:00",
       "status": "deferred",
-      "preparation_revision": 3,
       "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
       "reason": "no_matches",
-      "elapsed_seconds": 13.6,
-      "consecutive_failures": 1,
-      "retry_after": "2026-10-12T06:00:23.671530+00:00"
+      "elapsed_seconds": 16.75,
+      "consecutive_failures": 2,
+      "retry_after": "2026-11-30T04:28:04.977023+00:00"
     },
     "807:1:2": {
       "at": "2026-10-11T06:00:12.069335+00:00",
@@ -1376693,7 +1376695,7 @@
       "retry_after": "2026-11-30T00:37:26.329638+00:00"
     }
   },
-  "updated_at": "2026-11-29T04:26:00.145130+00:00",
+  "updated_at": "2026-11-29T04:28:30.417852+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1391835,8 +1391837,13 @@
       "retry_after": "2026-11-29T04:47:18.519617+00:00"
     },
     "1156": {
-      "misses": [],
-      "updated_at": "2026-11-29T04:20:29.354114+00:00"
+      "misses": [
+        "1156:5:4",
+        "1156:5:2",
+        "1156:5:5"
+      ],
+      "updated_at": "2026-11-29T04:27:57.475611+00:00",
+      "retry_after": "2026-11-29T04:57:57.475611+00:00"
     },
     "1434": {
       "misses": [
@@ -1392099,15 +1392106,21 @@
         "2108:1:1"
       ],
       "updated_at": "2026-11-29T04:20:29.354032+00:00"
+    },
+    "807": {
+      "misses": [
+        "807:1:1"
+      ],
+      "updated_at": "2026-11-29T04:28:04.977053+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 2108,
+    "last_series": 2506,
     "last_series_order": [
       false,
       -8.5,
-      -18777,
-      2108
+      -18410,
+      2506
     ]
   },
   "czech_fallback_revision": 1
