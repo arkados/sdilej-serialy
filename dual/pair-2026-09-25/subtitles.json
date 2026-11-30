@@ -1477,12 +1477,34 @@
       "identity": "827:1:5",
       "account": "a",
       "target_video_id": "31139736",
-      "status": "existing_czech_requires_review",
+      "status": "deferred",
       "processing_guard_revision": 1,
       "listing_page": 169,
       "detail_url": "https://prehraj.to/nedostatek-dukazu-s01e05-predehra-4k-cz-titulky-titulky-cekaji-mkv/9ebc7b9bea672204",
-      "checked_at": "2026-11-29T10:49:42.974838+00:00",
-      "retry_after": "2026-11-29T11:04:42.974849+00:00"
+      "checked_at": "2026-11-30T01:38:24.673296+00:00",
+      "retry_after": "2026-11-30T01:53:24.673309+00:00",
+      "listing_search_offset": 4,
+      "error": {
+        "type": "TargetUnavailable",
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 250
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 242
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 98
+          }
+        ]
+      },
+      "reason": "owned_target_not_found_in_bounded_listing"
     },
     "31119895": {
       "identity": "702:1:6",
@@ -4176,5 +4198,5 @@
       "retry_after": "2026-11-29T03:00:40.949421+00:00"
     }
   },
-  "updated_at": "2026-11-30T01:38:05.843897+00:00"
+  "updated_at": "2026-11-30T01:38:24.673317+00:00"
 }
