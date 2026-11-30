@@ -134,7 +134,8 @@ def main():
     now = datetime.now(UTC)
     result = dict(checked_at=now.isoformat(), stock=metrics, decisions={})
     for kind, workflow in WORKFLOWS.items():
-        payload = github(repository, f'actions/workflows/{workflow}/runs?per_page=50&branch=main')
+        workflow_path = f'actions/workflows/{workflow}'
+        payload = github(repository, f'{workflow_path}/runs?per_page=50&branch=main')
         runs = settle_runs(repository, payload['workflow_runs'])
         if args.handoff == kind:
             runs = finishing_run(runs, os.environ.get('GITHUB_RUN_ID'), now)
@@ -143,9 +144,13 @@ def main():
         chosen = decision(kind, enabled=enabled, runs=runs, now=now,
                           needed=should_prepare(metrics, progress) if kind == 'source' else True,
                           halted=bool(target.get('halted_at')), report=source_report if kind == 'source' else None)
+        if chosen['action'] == 'dispatch':
+            workflow_state = github(repository, workflow_path)['state']
+            if workflow_state != 'active':
+                chosen = dict(action='wait', reason='workflow_disabled', workflow_state=workflow_state)
         result['decisions'][kind] = chosen
         if args.apply and chosen['action'] == 'dispatch':
-            github(repository, f'actions/workflows/{workflow}/dispatches',
+            github(repository, f'{workflow_path}/dispatches',
                    payload=dict(ref='main', inputs={} if kind == 'source' else dict(mode='full')))
         elif args.apply and chosen['action'] == 'cancel_source':
             github(repository, f'actions/runs/{chosen["run_id"]}/cancel', payload={})

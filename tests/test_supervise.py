@@ -19,6 +19,45 @@ def test_missing_enabled_lane_is_scheduled_but_disable_is_respected(kind):
     assert decision(kind, enabled=False, runs=[], now=NOW)['reason'] == 'disabled'
 
 
+@pytest.mark.parametrize('disabled_kind', ['source', 'upload'])
+def test_supervisor_reports_disabled_workflow_and_dispatches_other_lane(
+        monkeypatch, tmp_path, capsys, disabled_kind):
+    import json
+    import sys
+
+    from sdilej_serialy import dual, supervise
+
+    (tmp_path / 'state.json').write_text('{}')
+    monkeypatch.setattr(dual, 'load', lambda root, generation: (tmp_path, None, []))
+    monkeypatch.setattr(sys, 'argv', ['supervise', '--generation', 'test', '--apply'])
+    monkeypatch.setenv('GITHUB_REPOSITORY', 'owner/repo')
+    monkeypatch.setenv('GITHUB_WORKSPACE', str(tmp_path))
+    for name in ('SOURCE_PREPARATION_ENABLED', 'DUAL_ENABLED', 'DUAL_FULL_ENABLED'):
+        monkeypatch.setenv(name, 'true')
+
+    disabled_workflow = supervise.WORKFLOWS[disabled_kind]
+    dispatches = []
+
+    def github(repository, path, *, payload=None):
+        if '/runs?' in path:
+            return {'workflow_runs': []}
+        if path.endswith('/dispatches'):
+            dispatches.append((path, payload))
+            return None
+        return {'state': 'disabled_manually' if path.endswith('/' + disabled_workflow) else 'active'}
+
+    monkeypatch.setattr(supervise, 'github', github)
+    supervise.main()
+
+    active_kind = 'upload' if disabled_kind == 'source' else 'source'
+    active_workflow = supervise.WORKFLOWS[active_kind]
+    inputs = {'mode': 'full'} if active_kind == 'upload' else {}
+    assert dispatches == [(f'actions/workflows/{active_workflow}/dispatches', {'ref': 'main', 'inputs': inputs})]
+    decisions = json.loads(capsys.readouterr().out)['decisions']
+    assert decisions[disabled_kind] == dict(action='wait', reason='workflow_disabled', workflow_state='disabled_manually')
+    assert decisions[active_kind]['action'] == 'dispatch'
+
+
 @pytest.mark.parametrize('status', ['queued', 'pending', 'in_progress', 'waiting', 'requested'])
 def test_existing_lane_is_not_duplicated(status):
     assert decision('upload', enabled=True, runs=[run(status)], now=NOW)['action'] == 'wait'
