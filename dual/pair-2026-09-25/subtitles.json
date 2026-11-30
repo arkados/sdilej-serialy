@@ -2617,12 +2617,34 @@
       "identity": "4162:1:1",
       "account": "a",
       "target_video_id": "31258359",
-      "status": "existing_czech_requires_review",
+      "status": "deferred",
       "processing_guard_revision": 1,
       "listing_page": 79,
       "detail_url": "https://prehraj.to/tohle-radsi-nerikej-nahlas-s01e01-1-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/52ed8ae29f048702",
-      "checked_at": "2026-11-29T10:53:00.151371+00:00",
-      "retry_after": "2026-11-29T11:08:00.151382+00:00"
+      "checked_at": "2026-11-30T01:41:23.672304+00:00",
+      "retry_after": "2026-11-30T01:56:23.672317+00:00",
+      "listing_search_offset": 4,
+      "error": {
+        "type": "TargetUnavailable",
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 250
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 242
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 98
+          }
+        ]
+      },
+      "reason": "owned_target_not_found_in_bounded_listing"
     },
     "31263657": {
       "identity": "6245:1:1",
@@ -4330,5 +4352,5 @@
       "retry_after": "2026-11-29T03:00:40.949421+00:00"
     }
   },
-  "updated_at": "2026-11-30T01:41:04.905351+00:00"
+  "updated_at": "2026-11-30T01:41:23.672326+00:00"
 }
