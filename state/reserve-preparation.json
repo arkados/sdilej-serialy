@@ -159110,14 +159110,16 @@
       "queue_rank": 17665
     },
     "2016:1:1": {
-      "at": "2026-10-11T18:31:49.747816+00:00",
+      "at": "2026-12-01T06:44:07.543747+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
       "reason": "no_matches",
-      "elapsed_seconds": 39.99,
-      "consecutive_failures": 1,
-      "retry_after": "2026-10-12T18:32:29.738674+00:00"
+      "elapsed_seconds": 43.7,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-02T06:45:16.402856+00:00"
     },
     "1971:3:1": {
       "at": "2026-12-01T06:40:38.212110+00:00",
@@ -887089,21 +887091,18 @@
       "queue_rank": 32401
     },
     "1579:2:1": {
-      "at": "2026-11-01T21:09:34.257182+00:00",
-      "status": "deferred",
+      "at": "2026-12-01T06:44:20.617061+00:00",
+      "status": "prepared",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
-      "reason": "verified_non_czech",
-      "observed_audio_language": "fr",
-      "observed_language_probability": 0.9742878675460815,
-      "observed_source_id": "35376358",
-      "elapsed_seconds": 153.78,
-      "consecutive_failures": 2,
-      "retry_after": "2026-11-02T21:12:08.039943+00:00"
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9814931750297546,
+      "observed_source_id": "35536713",
+      "elapsed_seconds": 87.27,
+      "source_id": "35536713",
+      "queue_rank": 47043
     },
     "2489:2:6": {
       "at": "2026-10-31T18:51:43.019267+00:00",
@@ -1376975,16 +1376974,16 @@
       "retry_after": "2026-12-02T06:42:07.118781+00:00"
     },
     "1253:3:7": {
-      "at": "2026-11-30T06:01:26.328567+00:00",
+      "at": "2026-12-01T06:45:18.715371+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
       "reason": "no_matches",
-      "elapsed_seconds": 55.95,
-      "consecutive_failures": 1,
-      "retry_after": "2026-12-01T06:02:22.279744+00:00"
+      "elapsed_seconds": 44.58,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-02T06:46:03.296973+00:00"
     },
     "1148:1:38": {
       "at": "2026-11-29T15:18:33.371338+00:00",
@@ -1379297,9 +1379296,23 @@
       "elapsed_seconds": 71.62,
       "source_id": "34691779",
       "queue_rank": 47041
+    },
+    "1570:6:4": {
+      "at": "2026-12-01T06:43:42.786161+00:00",
+      "status": "prepared",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.931571364402771,
+      "observed_source_id": "34691818",
+      "elapsed_seconds": 72.85,
+      "source_id": "34691818",
+      "queue_rank": 47042
     }
   },
-  "updated_at": "2026-12-01T06:44:46.892118+00:00",
+  "updated_at": "2026-12-01T06:46:22.128385+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1383980,9 +1383993,11 @@
     "1253": {
       "misses": [
         "1253:3:5",
-        "1253:3:6"
+        "1253:3:6",
+        "1253:3:7"
       ],
-      "updated_at": "2026-12-01T06:42:07.118792+00:00"
+      "updated_at": "2026-12-01T06:46:03.297001+00:00",
+      "retry_after": "2026-12-01T10:46:03.297001+00:00"
     },
     "28": {
       "misses": [],
@@ -1395446,7 +1395461,7 @@
     },
     "1570": {
       "misses": [],
-      "updated_at": "2026-12-01T06:44:19.519941+00:00"
+      "updated_at": "2026-12-01T06:45:16.402769+00:00"
     },
     "7481": {
       "misses": [
@@ -1395809,6 +1395824,16 @@
         "1971:3:1"
       ],
       "updated_at": "2026-12-01T06:43:06.829228+00:00"
+    },
+    "2016": {
+      "misses": [
+        "2016:1:1"
+      ],
+      "updated_at": "2026-12-01T06:45:16.402875+00:00"
+    },
+    "1579": {
+      "misses": [],
+      "updated_at": "2026-12-01T06:45:47.889468+00:00"
     }
   },
   "discovery_progress": {
