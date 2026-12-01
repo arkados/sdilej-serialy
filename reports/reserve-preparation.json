@@ -1,13 +1,13 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "46677258019",
-  "attempted_this_run": 6,
+  "attempted_this_run": 9,
   "prepared_this_run": 0,
   "reserve_total": 38660,
   "queue_total": 47095,
-  "updated_at": "2026-12-01T15:38:45.425170+00:00",
+  "updated_at": "2026-12-01T15:40:39.870925+00:00",
   "workers": 4,
-  "elapsed_seconds": 1186.17,
+  "elapsed_seconds": 1300.61,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -23,8 +23,7 @@
     "categories": {
       "completed": 46237,
       "allocated": 843,
-      "failed": 8,
-      "in_flight": 4,
+      "failed": 12,
       "language_review": 3
     },
     "completed_by_account": {
@@ -36,19 +35,18 @@
     "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "starved",
-    "starved_accounts": [
-      "a",
-      "b"
-    ],
+    "status": "waiting_for_sources",
+    "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 4317,
-      "b": 4279
+      "a": 4433,
+      "b": 4394
     },
     "preparation_outcomes_last_hour": {
       "transient_original": 3,
       "no_matches": 1,
-      "transient_search": 2
+      "transient_search": 2,
+      "inconclusive_audio": 2,
+      "inconclusive_subtitles": 1
     }
   },
   "indexed_candidates_in_scan": 781,
@@ -62,21 +60,21 @@
     ]
   },
   "cache": {
-    "search_miss": 58,
-    "search_seconds": 1583.8,
+    "search_miss": 66,
+    "search_seconds": 1659.13,
     "search_hit": 2,
-    "media_hit": 23,
+    "media_hit": 27,
     "media_miss": 27,
     "media_seconds": 73.87,
-    "audio_miss": 7,
-    "audio_seconds": 96.87,
+    "audio_miss": 9,
+    "audio_seconds": 281.1,
     "audio_hit": 1
   },
   "audio_pipeline": {
-    "sample_count": 14,
-    "download_seconds": 86.91,
-    "inference_wait_seconds": 7.39,
-    "inference_seconds": 42.71
+    "sample_count": 29,
+    "download_seconds": 200.56,
+    "inference_wait_seconds": 16.84,
+    "inference_seconds": 97.78
   },
   "productive_seasons": 56,
   "series_paused_this_run": 4,
