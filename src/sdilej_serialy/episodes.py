@@ -58,6 +58,20 @@ def normalize(value: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[\W_]+", " ", value)).strip()
 
 
+def _report_unresolved(kind, episode, candidate, error):
+    """Log why one original blocked selection, without messages or signed URLs."""
+    from .resilience import error_evidence
+    evidence = error_evidence(error)
+    cause = error.__cause__ or error.__context__
+    if cause is not None:
+        evidence['cause'] = type(cause).__name__
+        status = getattr(getattr(cause, 'response', None), 'status_code', None)
+        if isinstance(status, int):
+            evidence['cause_http_status'] = status
+    print(f'{kind} identity={episode.identity} source_id={candidate.source_id} '
+          f'evidence={json.dumps(evidence, sort_keys=True)}', flush=True)
+
+
 def series_aliases(episode: Episode) -> tuple[str, ...]:
     aliases = [title for title in (episode.series_title, episode.series_original_title) if title]
     for title in tuple(aliases):
@@ -527,7 +541,7 @@ class EpisodeSourceProvider:
                     # Do not bypass it with the zero-original fallback probe.
                     self.last_outcome = 'source_search_unavailable'
                     raise
-                except (SdilejError, requests.RequestException):
+                except (SdilejError, requests.RequestException) as error:
                     if attempt == 1:
                         from .subtitle_media import zero_original_evidence
                         evidence = zero_original_evidence(self.session, candidate, deadline=deadline)
@@ -535,6 +549,7 @@ class EpisodeSourceProvider:
                             exclusions.append(evidence)
                             detail = None
                             break
+                        _report_unresolved('original_unresolved', episode, candidate, error)
                         return None
             if detail:
                 by_resolution.setdefault(resolution_rank(detail.width, detail.height), []).append(detail)
@@ -568,7 +583,10 @@ class EpisodeSourceProvider:
                     except SearchUnavailable:
                         self.last_outcome = 'source_search_unavailable'
                         raise
-                    except (SdilejError, LanguageDetectionError, requests.RequestException, subprocess.TimeoutExpired):
+                    except (SdilejError, LanguageDetectionError, requests.RequestException,
+                            subprocess.TimeoutExpired) as error:
+                        if _attempt:
+                            _report_unresolved('audio_unresolved', episode, candidate, error)
                         continue
                 if not verification_completed:
                     # An unresolved better/smaller source is not evidence that
