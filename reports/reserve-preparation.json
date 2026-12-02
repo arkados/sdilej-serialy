@@ -1,13 +1,13 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "46871826636",
-  "attempted_this_run": 0,
+  "attempted_this_run": 1,
   "prepared_this_run": 0,
   "reserve_total": 38809,
   "queue_total": 47244,
-  "updated_at": "2026-12-02T11:34:05.139079+00:00",
+  "updated_at": "2026-12-02T11:35:29.296649+00:00",
   "workers": 4,
-  "elapsed_seconds": 143.71,
+  "elapsed_seconds": 227.87,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -35,18 +35,20 @@
     "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "waiting_for_sources",
-    "starved_accounts": [],
+    "status": "starved",
+    "starved_accounts": [
+      "a",
+      "b"
+    ],
     "seconds_since_upload": {
-      "a": 2644,
-      "b": 2688
+      "a": 2728,
+      "b": 2772
     },
     "preparation_outcomes_last_hour": {
       "transient_original": 11,
       "inconclusive_audio": 4,
       "source_search_unavailable": 3,
       "no_acceptable_original": 1,
-      "inconclusive_subtitles": 1,
       "no_matches": 1,
       "transient_search": 1,
       "no_english_czech_subtitles": 1,
@@ -64,14 +66,21 @@
     ]
   },
   "cache": {
-    "search_miss": 12,
-    "search_seconds": 148.53,
+    "search_miss": 16,
+    "search_seconds": 200.08,
     "search_hit": 2,
-    "media_hit": 9,
-    "media_miss": 1,
-    "media_seconds": 1.99
+    "media_hit": 17,
+    "media_miss": 2,
+    "media_seconds": 3.72,
+    "audio_miss": 3,
+    "audio_seconds": 40.51
   },
-  "audio_pipeline": {},
+  "audio_pipeline": {
+    "sample_count": 7,
+    "download_seconds": 53.2,
+    "inference_wait_seconds": 0.74,
+    "inference_seconds": 17.7
+  },
   "productive_seasons": 50,
   "series_paused_this_run": 0,
   "saved_reviewed_this_run": 0,
