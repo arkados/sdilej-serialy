@@ -5,9 +5,9 @@
   "prepared_this_run": 0,
   "reserve_total": 38986,
   "queue_total": 47421,
-  "updated_at": "2026-12-02T23:38:46.461811+00:00",
+  "updated_at": "2026-12-02T23:40:11.503599+00:00",
   "workers": 4,
-  "elapsed_seconds": 140.63,
+  "elapsed_seconds": 225.67,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -23,8 +23,8 @@
     "categories": {
       "completed": 46563,
       "allocated": 843,
-      "failed": 8,
-      "in_flight": 4,
+      "failed": 11,
+      "in_flight": 1,
       "language_review": 3
     },
     "completed_by_account": {
@@ -39,16 +39,15 @@
     "status": "waiting_for_sources",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 505,
-      "b": 722
+      "a": 590,
+      "b": 807
     },
     "preparation_outcomes_last_hour": {
-      "transient_original": 1,
       "verified_non_czech": 1,
-      "no_matches": 10,
       "inconclusive_audio": 5,
       "prepared": 23,
       "no_acceptable_original": 1,
+      "no_matches": 9,
       "inconclusive_subtitles": 5,
       "source_search_unavailable": 4,
       "no_english_czech_subtitles": 1
@@ -65,9 +64,12 @@
     ]
   },
   "cache": {
-    "search_miss": 16,
-    "search_seconds": 382.16,
-    "search_hit": 1
+    "search_miss": 19,
+    "search_seconds": 573.16,
+    "search_hit": 1,
+    "media_hit": 1,
+    "media_miss": 1,
+    "media_seconds": 2.22
   },
   "audio_pipeline": {},
   "productive_seasons": 84,
@@ -2878,7 +2880,7 @@
     "consecutive_failures": 0,
     "retry_seconds": 0,
     "failed_cycles_this_run": 0,
-    "control_requests": 2,
+    "control_requests": 3,
     "request_gap_seconds": 8,
     "restart_required": false,
     "last_request_limit": null,
@@ -2896,6 +2898,22 @@
         "response_bytes": null,
         "parsed_candidates": 0,
         "checked_at": "2026-12-02T23:38:20.953895+00:00"
+      },
+      {
+        "path": "/doktor-martin/s/-6",
+        "status": 200,
+        "response_bytes": 664701,
+        "parsed_candidates": 370,
+        "body_sha256": "b8126fe1414d12ff086875e120b24c1605862e3f2cfb851b71c94cf6ede40b60",
+        "video_box_count": 373,
+        "heading_matches_query": true,
+        "password_field_present": false,
+        "fallback_notice_present": false,
+        "request_limit_notice_present": false,
+        "cache_age_seconds": null,
+        "response_path": "/doktor-martin/s/-6",
+        "unexpected_origin": false,
+        "checked_at": "2026-12-02T23:38:55.668208+00:00"
       }
     ]
   }
