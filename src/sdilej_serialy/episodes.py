@@ -30,7 +30,7 @@ from sdilej_serialy.media.sdilej import (
 
 from .models import Episode
 from .language_hints import audio_language_hint
-from .source_detail import InvalidOriginal, MissingSourceDetail, parse_detail_html, resolve_original, sampled_content_fingerprint
+from .source_detail import InvalidOriginal, MissingSourceDetail, UnreadableOriginal, parse_detail_html, resolve_original, sampled_content_fingerprint
 from .quality import quality_acceptable, rank_candidates, resolution_label, resolution_rank, SLOVAK_POLICY
 from .numbering import mapped_episode_title
 from .auth import login_with_retry
@@ -395,7 +395,7 @@ class EpisodeSourceProvider:
         if all(key in media for key in video_fields) and not any(media[key] for key in video_fields):
             return None
         if not all(media.get(key) for key in ('width', 'height', 'duration_sec')) or not detail.size_bytes:
-            raise SdilejError('Original media metadata is incomplete')
+            raise UnreadableOriginal('Original media metadata is incomplete', 'original_metadata')
         detail = replace(
             detail,
             video_codec=media.get("video_codec") or detail.video_codec,
@@ -506,6 +506,19 @@ class EpisodeSourceProvider:
             return self.discover_fresh(episode)
         return result
 
+    def _unreadable_confirmed(self, episode, candidate, kind, exclusions):
+        """Skip an original only after repeated identical failures across attempts."""
+        if self.cache is None or not callable(getattr(self.cache, 'record_unreadable', None)):
+            return False
+        key = json.dumps([candidate.source_id, candidate.url, candidate.size_bytes], ensure_ascii=False)
+        confirmed, count = self.cache.record_unreadable(key, kind)
+        print(f'original_unreadable identity={episode.identity} source_id={candidate.source_id} '
+              f'kind={kind} failed_attempts={count} skipped={str(confirmed).lower()}', flush=True)
+        if confirmed:
+            exclusions.append(dict(source_id=candidate.source_id, reason='persistently_unreadable_original',
+                                   kind=kind, confirmations=count, checked_at=datetime.now(UTC).isoformat()))
+        return confirmed
+
     def revalidate_saved(self, episode: Episode, candidates: list[Candidate]) -> Candidate | None:
         """Recheck known HD originals without search; low-resolution sources need discovery."""
         return self._select_originals(episode, candidates,
@@ -517,6 +530,7 @@ class EpisodeSourceProvider:
         self.last_outcome = 'transient_original'
         by_resolution: dict[int, list[Candidate]] = {}
         exclusions = []
+        skipped_unreadable = False
         for candidate in candidates:
             invalid_original = None
             # Search metadata can describe a low-resolution preview of a 4K
@@ -550,6 +564,11 @@ class EpisodeSourceProvider:
                             detail = None
                             break
                         _report_unresolved('original_unresolved', episode, candidate, error)
+                        if isinstance(error, UnreadableOriginal) and self._unreadable_confirmed(
+                                episode, candidate, error.kind, exclusions):
+                            skipped_unreadable = True
+                            detail = None
+                            break
                         return None
             if detail:
                 by_resolution.setdefault(resolution_rank(detail.width, detail.height), []).append(detail)
@@ -572,6 +591,7 @@ class EpisodeSourceProvider:
                     return None
                 detail = None
                 verification_completed = False
+                last_error = None
                 for _attempt in range(2):
                     if time.monotonic() >= deadline:
                         return None
@@ -585,9 +605,14 @@ class EpisodeSourceProvider:
                         raise
                     except (SdilejError, LanguageDetectionError, requests.RequestException,
                             subprocess.TimeoutExpired) as error:
+                        last_error = error
                         if _attempt:
                             _report_unresolved('audio_unresolved', episode, candidate, error)
                         continue
+                if (not verification_completed and isinstance(last_error, LanguageDetectionError)
+                        and self._unreadable_confirmed(episode, candidate, 'audio_detection', exclusions)):
+                    skipped_unreadable = True
+                    continue
                 if not verification_completed:
                     # An unresolved better/smaller source is not evidence that
                     # a lower-quality/larger Czech source is the best choice.
@@ -604,6 +629,9 @@ class EpisodeSourceProvider:
                         return best
         ranked = rank_candidates(resolved)
         self.last_outcome = 'verified_non_czech' if ranked else 'no_acceptable_original'
+        # A skipped unreadable original has unknown audio. It can never prove
+        # Czech absence for Slovak or subtitle fallbacks.
+        complete_search = complete_search and not skipped_unreadable
         if complete_search and resolved:
             evidence = sorted((c.source_id, c.audio_language, c.language_probability,
                                c.width, c.height, c.size_bytes) for c in resolved)

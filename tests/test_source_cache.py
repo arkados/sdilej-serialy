@@ -229,3 +229,22 @@ def test_volatile_headers_reuse_both_media_and_speech_only_with_matching_content
     for _ in range(2):
         assert provider._verify(ep, original).audio_language == 'cs'
     assert len(probes) == len(samples) == expected_calls
+
+
+def test_unreadable_evidence_survives_save_and_rejects_unknown_kinds(tmp_path):
+    now = [1000.0]
+    cache = SourceCache(tmp_path / 'cache.json', clock=lambda: now[0])
+    assert cache.record_unreadable('k', 'original_size') == (False, 1)
+    now[0] += 60
+    assert cache.record_unreadable('k', 'original_size') == (False, 1)
+    now[0] += 1800
+    assert cache.record_unreadable('k', 'original_size') == (False, 2)
+    cache.save()
+    reloaded = SourceCache(tmp_path / 'cache.json', clock=lambda: now[0])
+    now[0] += 3600
+    assert reloaded.record_unreadable('k', 'original_size') == (True, 3)
+    # A different failure kind restarts the count.
+    assert reloaded.record_unreadable('k', 'audio_detection') == (False, 1)
+    with pytest.raises(ValueError):
+        reloaded.record_unreadable('k', 'network')
+    assert not safe_value('unreadable', dict(kind='network', count=1, first_at=1, last_at=1))

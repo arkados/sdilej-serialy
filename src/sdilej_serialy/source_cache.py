@@ -12,6 +12,14 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
 CACHE_REVISION = 1
+UNREADABLE_KINDS = ('original_metadata', 'original_size', 'audio_detection')
+# One failed preparation attempt per window counts once. Each attempt already
+# retries the original twice. It is skipped only after failures in separate
+# attempts at least an hour apart, so a short outage cannot exclude it.
+UNREADABLE_ATTEMPT_GAP_SECONDS = 1800
+UNREADABLE_CONFIRMATIONS = 2
+UNREADABLE_MIN_SPAN_SECONDS = 3600
+UNREADABLE_TTL_SECONDS = 14 * 86400
 
 
 def stable_url(url):
@@ -45,6 +53,13 @@ def safe_value(namespace, value):
                 and (value['video_codec'] is None or re.fullmatch(r'[a-z0-9_]+', value['video_codec']) is not None)
                 and all(v is None or isinstance(v, int) and v >= 0
                         for k, v in value.items() if k != 'video_codec'))
+    if namespace == 'unreadable':
+        return (set(value) == {'kind', 'count', 'first_at', 'last_at'}
+                and value['kind'] in UNREADABLE_KINDS
+                and isinstance(value['count'], int) and value['count'] >= 1
+                and all(isinstance(value[k], (int, float)) and math.isfinite(value[k])
+                        for k in ('first_at', 'last_at'))
+                and value['first_at'] <= value['last_at'])
     if namespace == 'search':
         fields = {'source_id', 'url', 'title', 'size_bytes', 'duration_sec', 'width', 'height'}
         return (set(value) == {'candidates', 'next'}
@@ -101,6 +116,27 @@ class SourceCache:
                 with self.lock:
                     self.entries[digest] = dict(namespace=namespace, expires_at=self.clock() + ttl, value=value)
             return value
+
+    def record_unreadable(self, key, kind):
+        """Count one failed attempt to read an original; return whether it is confirmed."""
+        if kind not in UNREADABLE_KINDS:
+            raise ValueError('Unknown unreadable original kind')
+        digest = hashlib.sha256(f'unreadable:{key}'.encode()).hexdigest()
+        with self.lock:
+            now = self.clock()
+            entry = self.entries.get(digest)
+            value = entry['value'] if (entry and entry['expires_at'] > now
+                                       and safe_value('unreadable', entry['value'])
+                                       and entry['value']['kind'] == kind) else None
+            if value is None:
+                value = dict(kind=kind, count=1, first_at=now, last_at=now)
+            elif now - value['last_at'] >= UNREADABLE_ATTEMPT_GAP_SECONDS:
+                value = dict(value, count=value['count'] + 1, last_at=now)
+            self.entries[digest] = dict(namespace='unreadable', expires_at=now + UNREADABLE_TTL_SECONDS,
+                                        value=value)
+            confirmed = (value['count'] >= UNREADABLE_CONFIRMATIONS
+                         and value['last_at'] - value['first_at'] >= UNREADABLE_MIN_SPAN_SECONDS)
+            return confirmed, value['count']
 
     def save(self):
         from .pipeline import atomic_json

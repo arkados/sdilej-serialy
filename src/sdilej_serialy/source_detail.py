@@ -32,6 +32,14 @@ class MissingSourceDetail(sdilej.SdilejError):
         self.evidence = dict(source_id=source_id, reason='source_detail_unavailable')
 
 
+class UnreadableOriginal(sdilej.SdilejError):
+    """The original answered, but its size or media metadata cannot be read."""
+
+    def __init__(self, message, kind):
+        super().__init__(message)
+        self.kind = kind
+
+
 def request_time_modified(headers):
     """Some download handlers emit request time as Last-Modified on every GET."""
     try:
@@ -136,7 +144,7 @@ def resolve_original(session, candidate, *, evidence=None):
             # Do not replace verified metadata with a short error body, or fall
             # back to rounded detail-page sizes when original length is unknown.
             # SdilejError is retried/deferred before any target is allocated.
-            raise sdilej.SdilejError('Original media size is missing or implausibly small')
+            raise UnreadableOriginal('Original media size is missing or implausibly small', 'original_size')
         if evidence is not None:
             # Used only as input to a hashed cache key, never persisted verbatim.
             evidence.update(etag=response.headers.get('ETag'),

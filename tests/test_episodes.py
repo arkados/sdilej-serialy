@@ -450,3 +450,71 @@ def test_two_completed_empty_searches_are_still_reported_as_missing(monkeypatch)
     assert provider.discover(episode()) is None
     assert provider.last_outcome == 'no_matches'
     assert len(calls) == 2
+
+
+class _Clock:
+    def __init__(self):
+        self.now = 1_000_000.0
+
+    def __call__(self):
+        return self.now
+
+
+@pytest.mark.parametrize('stage', ['inspect', 'audio'])
+def test_persistently_unreadable_original_is_skipped_only_after_spaced_confirmations(
+        monkeypatch, tmp_path, stage):
+    from sdilej_serialy.media.language import LanguageDetectionError
+    from sdilej_serialy.source_cache import SourceCache
+    from sdilej_serialy.source_detail import UnreadableOriginal
+    bad = candidate('bad', height=1080, size_bytes=900_000_000, language=LanguageTier.CZECH_AUDIO)
+    good = candidate('good', height=720, size_bytes=400_000_000, language=LanguageTier.CZECH_AUDIO)
+    p = provider_with(monkeypatch, [bad, good], lambda _episode, item: item)
+    clock = _Clock()
+    p.cache = SourceCache(tmp_path / 'cache.json', clock=clock)
+    monkeypatch.setattr('sdilej_serialy.subtitle_media.zero_original_evidence', lambda *a, **k: None)
+
+    def inspect(_episode, item):
+        if stage == 'inspect' and item.source_id == 'bad':
+            raise UnreadableOriginal('Original media metadata is incomplete', 'original_metadata')
+        return item
+
+    def verify(_episode, item, **_kwargs):
+        if stage == 'audio' and item.source_id == 'bad':
+            raise LanguageDetectionError('no speech')
+        return item
+
+    monkeypatch.setattr(p, '_inspect', inspect)
+    monkeypatch.setattr(p, '_verify_language', verify)
+    monkeypatch.setattr(p, 'verify_language_retry', verify)
+    # Failures inside one attempt window count once; a short outage never skips.
+    for _ in range(3):
+        assert p.discover(episode()) is None
+        clock.now += 60
+    # Another attempt after the quiet window reaches two spaced confirmations.
+    clock.now += 3600
+    selected = p.discover(episode())
+    assert selected.source_id == 'good'
+    exclusion, = selected._source_exclusions
+    assert exclusion['source_id'] == 'bad'
+    assert exclusion['reason'] == 'persistently_unreadable_original'
+    assert exclusion['confirmations'] == 2
+
+
+def test_transport_failures_never_count_as_unreadable(monkeypatch, tmp_path):
+    from sdilej_serialy.source_cache import SourceCache
+    bad = candidate('bad', height=1080, size_bytes=900_000_000, language=LanguageTier.CZECH_AUDIO)
+    good = candidate('good', height=720, size_bytes=400_000_000, language=LanguageTier.CZECH_AUDIO)
+    p = provider_with(monkeypatch, [bad, good], lambda _episode, item: item)
+    clock = _Clock()
+    p.cache = SourceCache(tmp_path / 'cache.json', clock=clock)
+    monkeypatch.setattr('sdilej_serialy.subtitle_media.zero_original_evidence', lambda *a, **k: None)
+
+    def inspect(_episode, item):
+        if item.source_id == 'bad':
+            raise SdilejError('Sdilej.cz request failed')
+        return item
+
+    monkeypatch.setattr(p, '_inspect', inspect)
+    for _ in range(6):
+        assert p.discover(episode()) is None
+        clock.now += 3 * 3600
