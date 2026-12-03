@@ -19,7 +19,7 @@ import re
 import sys
 import time
 from collections import defaultdict
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urljoin, urlparse
 
@@ -134,12 +134,14 @@ def load_ledger(root, generation):
     directory = Path(root) / 'dual' / generation
     state = json.loads((directory / 'state.json').read_text())
     owned = defaultdict(dict)
+    dates = {}
     pending = defaultdict(set)
     for identity, row in state['episodes'].items():
         account = row.get('target_account')
         upload = row.get('upload') or {}
         if upload.get('target_video_id'):
             owned[account][str(upload['target_video_id'])] = identity
+            dates[str(upload['target_video_id'])] = upload.get('uploaded_at') or ''
         prepared = row.get('prepared_target') or {}
         if prepared.get('target_video_id'):
             pending[account].add(str(prepared['target_video_id']))
@@ -149,7 +151,7 @@ def load_ledger(root, generation):
         with gzip.open(baseline_path, 'rt') as handle:
             for video_id, meta in json.load(handle)['targets'].items():
                 baseline[str(video_id)] = meta['account']
-    return dict(owned=owned, pending=pending, baseline=baseline)
+    return dict(owned=owned, pending=pending, baseline=baseline, dates=dates)
 
 
 def export_ledger(root, generation):
@@ -183,8 +185,9 @@ def export_ledger(root, generation):
 def compare(inventories, ledger, capped=()):
     """Return discrepancies. Nothing here is acted upon automatically.
 
-    A capped account only shows its newest videos (target IDs grow over time),
-    so older IDs are neither orphans nor missing."""
+    The portal lists newest uploads first and stops after about 20,000 rows.
+    For a capped account only ledger uploads newer than the oldest listed
+    upload (plus one day) can be judged missing; baseline rows are older."""
     report = {}
     all_ids = {account: {r['id'] for r in rows} for account, rows in inventories.items()}
     for account, rows in inventories.items():
@@ -193,13 +196,19 @@ def compare(inventories, ledger, capped=()):
         known = set(ledger['owned'].get(account, {})) | ledger['pending'].get(account, set()) \
             | {i for i, a in ledger['baseline'].items() if a == account}
         ids = all_ids[account]
-        floor = min(map(int, ids), default=0) if account in capped else 0
-        known = {i for i in known if int(i) >= floor}
+        cutoff = None
+        if account in capped:
+            listed = [ledger['dates'][i] for i in ids if ledger['dates'].get(i)]
+            if listed:
+                oldest = datetime.fromisoformat(min(listed).replace('Z', '+00:00'))
+                cutoff = (oldest + timedelta(days=1)).isoformat()
         wrong = sorted(i for i in ids if owner.get(i) not in (None, account))
         orphans = sorted(i for i in ids if i not in known and i not in wrong)
-        missing = sorted(i for i in (set(ledger['owned'].get(account, {}))
-                                     | {i for i, a in ledger['baseline'].items() if a == account})
-                         if i not in ids and int(i) >= floor)
+        candidates = set(ledger['owned'].get(account, {}))
+        if account not in capped:
+            candidates |= {i for i, a in ledger['baseline'].items() if a == account}
+        missing = sorted(i for i in candidates if i not in ids
+                         and (cutoff is None or (ledger['dates'].get(i) or '') > cutoff))
         by_key = defaultdict(list)
         for row in rows:
             if row['key']:
@@ -265,19 +274,25 @@ def run(root, out, generation, sessions, *, probe=False, **options):
             print('inventory_probe_forms', account, json.dumps(
                 [dict(name=e.get('name'), options=[o.get('value') for o in e.select('option')][:12])
                  for e in soup.select('select,input[name]')][:15], ensure_ascii=False)[:900], flush=True)
-            links = pager_links(response.text, url)
-            if links:
+            for extra in ({}, {'filterIsPrivate': '1'}, {'filterIsPrivate': '0'}, {'filterIsDeleted': '1'},
+                          {'filterIsDeleted': '0'}):
+                params = {'selectedFolderId': '-1', **extra}
+                head = session.get(url, params=params, timeout=30)
+                links = pager_links(head.text, url)
+                if not links:
+                    print('inventory_probe_filter', account, extra, 'rows', len(listing_rows(head.text)), 'nolinks', flush=True)
+                    continue
                 template = next(iter(links))
                 key = links[template][0]
-                seen = set()
-                for number in (1960, 1970, 1975, 1980, 1990, 2000, 2010, 2030, 2050):
-                    page_url = re.sub(rf'({re.escape(key)}=)\d+', rf'\g<1>{number}', template)
-                    reply = session.get(page_url, timeout=30)
-                    ids = [r['id'] for r in listing_rows(reply.text)] if 'uploadedVideoListing' in reply.text else None
-                    print('inventory_probe_page', account, number, reply.status_code,
-                          None if ids is None else len(ids), None if ids is None else len(set(ids) - seen), flush=True)
-                    seen |= set(ids or [])
-                    time.sleep(0.4)
+                lo, hi = 1, 4000
+                def rows_at(n):
+                    page_url = re.sub(rf'({re.escape(key)}=)\d+', rf'\g<1>{n}', template)
+                    got = session.get(page_url, params=params if 'selectedFolderId' not in page_url else None, timeout=30)
+                    return len(listing_rows(got.text)) if 'uploadedVideoListing' in got.text else 0
+                while lo < hi:
+                    mid = (lo + hi + 1) // 2
+                    lo, hi = (mid, hi) if rows_at(mid) else (lo, mid - 1)
+                print('inventory_probe_filter', account, extra, 'last_page', lo, 'last_rows', rows_at(lo), flush=True)
             continue
         stats_count = prehrajto.uploaded_video_count(session)
         result = collect(session, **options)
