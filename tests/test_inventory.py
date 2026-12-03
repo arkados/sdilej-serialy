@@ -98,7 +98,7 @@ def test_compare_reports_orphans_missing_wrong_account_and_duplicates(tmp_path):
     a, b = report['a'], report['b']
     assert a['orphan_sample'] == ['98', '99'] and a['wrong_account_sample'] == ['20']
     assert a['duplicate_episode_count'] == 1 and a['missing_count'] == 0
-    assert b['missing_sample'] == ['20']
+    assert b['missing_sample'] == ['20'] and b['missing_ids'] == ['20']
 
 
 def test_stale_snapshot_keeps_last_good_rows_and_never_writes_to_target(tmp_path):
@@ -109,10 +109,21 @@ def test_stale_snapshot_keeps_last_good_rows_and_never_writes_to_target(tmp_path
     inventory.write_rows(out / 'b.jsonl', [])
     sessions = {'a': Session({'1': page([10])}), 'b': Session({'1': page([])})}
     sessions['a'].get = lambda url, params=None, timeout=None: SimpleNamespace(
-        text='<html>stats</html>' if 'statistiky' in url else page([10]), url=url, raise_for_status=lambda: None)
+        text='<html>stats</html>' if 'statistiky' in url else page([10]), url=url, status_code=200,
+        raise_for_status=lambda: None)
     sessions['b'].get = sessions['a'].get
     report = inventory.run(root, out, 'g', sessions, delay=0, sleep=lambda s: None)
     assert report['accounts']['a']['verdict'] == 'stats_unavailable'
     assert report['accounts']['a']['stale_since']
     assert (out / 'a.jsonl').read_text().count('\n') == 1
     assert (out / 'ledger.jsonl').exists()
+
+
+def test_unlisted_videos_are_confirmed_by_their_durable_id():
+    def get(url, params=None, timeout=None):
+        found = params['videoId'] == '1'
+        return SimpleNamespace(status_code=200 if found else 404, text='Změna složky videa',
+                               raise_for_status=lambda: None)
+
+    result = inventory.verify_unlisted(SimpleNamespace(get=get), ['1', '2'], sleep=lambda s: None)
+    assert result == {'1': True, '2': False}
