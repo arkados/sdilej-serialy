@@ -669,12 +669,43 @@
       "identity": "1410:2:53",
       "account": "a",
       "target_video_id": "31109273",
-      "status": "existing_czech_requires_review",
+      "status": "deferred",
       "processing_guard_revision": 1,
       "listing_page": 216,
       "detail_url": "https://prehraj.to/phineas-a-ferb-s02e53-dovolena-na-hawaii-1-1080p-cz-titulky-titulky-cekaji-mkv/85f2bbbecbed8f5c",
-      "checked_at": "2026-12-02T17:41:51.640354+00:00",
-      "retry_after": "2026-12-02T17:56:51.640365+00:00"
+      "checked_at": "2026-12-03T19:58:12.525914+00:00",
+      "retry_after": "2026-12-03T20:13:12.525929+00:00",
+      "error": {
+        "type": "HTTPError",
+        "http_status": 504,
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 250
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 242
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
+          }
+        ]
+      }
     },
     "31109419": {
       "identity": "1410:2:54",
@@ -4341,5 +4372,5 @@
       "retry_after": "2026-11-30T02:09:37.282198+00:00"
     }
   },
-  "updated_at": "2026-12-03T19:56:28.339089+00:00"
+  "updated_at": "2026-12-03T19:58:12.525938+00:00"
 }
