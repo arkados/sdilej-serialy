@@ -67,40 +67,56 @@ def pager_evidence(html, page_url):
                 rows=len(listing_rows(html)))
 
 
-def collect(session, *, max_pages=4000, delay=0.4, sleep=time.sleep, log=print):
-    """Walk every listing page of one logged-in account, newest page first."""
+def page_url_for(template, key, number):
+    return re.sub(rf'({re.escape(key)}=)\d+', rf'\g<1>{number}', template)
+
+
+def collect(session, *, max_pages=4000, delay=0.1, workers=4, sleep=time.sleep, log=print):
+    """Read every listing page of one logged-in account by page number.
+
+    Pages are fetched in small parallel batches. The first page supplies the
+    pager parameter; reading ends with the first batch that adds no rows.
+    """
+    from concurrent.futures import ThreadPoolExecutor
     start = prehrajto.BASE_URL + LISTING_PATH
-    queue = [(start, {'selectedFolderId': '-1'})]
-    visited = {start}
+    first = session.get(start, params={'selectedFolderId': '-1'}, timeout=30)
+    first.raise_for_status()
+    if 'uploadedVideoListing' not in first.text:
+        raise RuntimeError('Target listing unavailable')
     rows = {}
-    pages = 0
-    stale = 0
-    exhausted = True
-    while queue:
-        if pages >= max_pages:
-            exhausted = False
-            break
-        url, params = queue.pop(0)
-        response = session.get(url, params=params, timeout=30)
+    for row in listing_rows(first.text):
+        rows.setdefault(row['id'], row)
+    links = pager_links(first.text, start)
+    if not links:
+        return dict(rows=rows, pages=1, exhausted=True)
+    template = next(iter(links))
+    key = links[template][0]
+
+    def fetch(number):
+        sleep(delay)
+        response = session.get(page_url_for(template, key, number), timeout=30)
         response.raise_for_status()
         if 'uploadedVideoListing' not in response.text:
             raise RuntimeError('Target listing unavailable')
-        pages += 1
-        before = len(rows)
-        for row in listing_rows(response.text):
-            rows.setdefault(row['id'], row)
-        for link in pager_links(response.text, response.url if isinstance(
-                getattr(response, 'url', None), str) else url):
-            if link not in visited:
-                visited.add(link)
-                queue.append((link, None))
-        stale = stale + 1 if len(rows) == before else 0
-        if stale >= 5:
-            # Pages beyond the real end keep offering further page links.
-            break
-        if pages % 50 == 0:
-            log(f'inventory_pages={pages} rows={len(rows)}', flush=True)
-        sleep(delay)
+        return listing_rows(response.text)
+
+    pages, number, exhausted = 1, 2, False
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        while number <= max_pages:
+            batch = list(range(number, min(number + workers * 2, max_pages + 1)))
+            added = 0
+            for found in pool.map(fetch, batch):
+                for row in found:
+                    if row['id'] not in rows:
+                        rows[row['id']] = row
+                        added += 1
+            pages += len(batch)
+            number += len(batch)
+            if not added:
+                exhausted = True
+                break
+            if pages % 100 < len(batch):
+                log(f'inventory_pages={pages} rows={len(rows)}', flush=True)
     return dict(rows=rows, pages=pages, exhausted=exhausted)
 
 
@@ -276,7 +292,7 @@ def main(argv=None):
     parser.add_argument('--root', default='.')
     parser.add_argument('--probe', action='store_true', help='print pager structure of page one only')
     parser.add_argument('--max-pages', type=int, default=4000)
-    parser.add_argument('--delay', type=float, default=0.4)
+    parser.add_argument('--delay', type=float, default=0.1)
     args = parser.parse_args(argv)
     from sdilej_serialy.auth import target_login_with_retry
     from sdilej_serialy.dual import credentials
