@@ -74,6 +74,7 @@ def collect(session, *, max_pages=4000, delay=0.4, sleep=time.sleep, log=print):
     visited = {start}
     rows = {}
     pages = 0
+    stale = 0
     exhausted = True
     while queue:
         if pages >= max_pages:
@@ -85,6 +86,7 @@ def collect(session, *, max_pages=4000, delay=0.4, sleep=time.sleep, log=print):
         if 'uploadedVideoListing' not in response.text:
             raise RuntimeError('Target listing unavailable')
         pages += 1
+        before = len(rows)
         for row in listing_rows(response.text):
             rows.setdefault(row['id'], row)
         for link in pager_links(response.text, response.url if isinstance(
@@ -92,6 +94,10 @@ def collect(session, *, max_pages=4000, delay=0.4, sleep=time.sleep, log=print):
             if link not in visited:
                 visited.add(link)
                 queue.append((link, None))
+        stale = stale + 1 if len(rows) == before else 0
+        if stale >= 5:
+            # Pages beyond the real end keep offering further page links.
+            break
         if pages % 50 == 0:
             log(f'inventory_pages={pages} rows={len(rows)}', flush=True)
         sleep(delay)
@@ -222,6 +228,19 @@ def run(root, out, generation, sessions, *, probe=False, **options):
             response = session.get(url, params={'selectedFolderId': '-1'}, timeout=30)
             response.raise_for_status()
             print('inventory_probe', account, json.dumps(pager_evidence(response.text, url)), flush=True)
+            links = pager_links(response.text, url)
+            if links:
+                template = next(iter(links))
+                key = links[template][0]
+                seen = set()
+                for number in (2, 3, 10, 50, 100, 130, 140, 200, 500, 1000, 2000, 2400, 2500):
+                    page_url = re.sub(rf'({re.escape(key)}=)\d+', rf'\g<1>{number}', template)
+                    reply = session.get(page_url, timeout=30)
+                    ids = [r['id'] for r in listing_rows(reply.text)] if 'uploadedVideoListing' in reply.text else None
+                    print('inventory_probe_page', account, number, reply.status_code,
+                          None if ids is None else len(ids), None if ids is None else len(set(ids) - seen), flush=True)
+                    seen |= set(ids or [])
+                    time.sleep(0.4)
             continue
         stats_count = prehrajto.uploaded_video_count(session)
         result = collect(session, **options)
