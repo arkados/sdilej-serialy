@@ -33,6 +33,10 @@ ACCOUNTS = ('a', 'b')
 PAGE_KEY = re.compile(r'page|strana|stranka|offset', re.I)
 # Processing rows and eventual consistency make stats and listing differ a bit.
 COUNT_TOLERANCE = 0.005
+# The portal stops paging after about 20,000 rows (about 2,000 pages). Such a
+# run still holds the newest rows and is accepted as a capped window.
+LISTING_CAP_ROWS = 19000
+ACCEPTED = ('ok', 'capped')
 SAMPLE = 50
 
 
@@ -176,8 +180,11 @@ def export_ledger(root, generation):
     return sorted(rows, key=lambda r: (r['account'] or '', int(r['target_id'])))
 
 
-def compare(inventories, ledger):
-    """Return discrepancies. Nothing here is acted upon automatically."""
+def compare(inventories, ledger, capped=()):
+    """Return discrepancies. Nothing here is acted upon automatically.
+
+    A capped account only shows its newest videos (target IDs grow over time),
+    so older IDs are neither orphans nor missing."""
     report = {}
     all_ids = {account: {r['id'] for r in rows} for account, rows in inventories.items()}
     for account, rows in inventories.items():
@@ -186,11 +193,13 @@ def compare(inventories, ledger):
         known = set(ledger['owned'].get(account, {})) | ledger['pending'].get(account, set()) \
             | {i for i, a in ledger['baseline'].items() if a == account}
         ids = all_ids[account]
+        floor = min(map(int, ids), default=0) if account in capped else 0
+        known = {i for i in known if int(i) >= floor}
         wrong = sorted(i for i in ids if owner.get(i) not in (None, account))
         orphans = sorted(i for i in ids if i not in known and i not in wrong)
         missing = sorted(i for i in (set(ledger['owned'].get(account, {}))
                                      | {i for i, a in ledger['baseline'].items() if a == account})
-                         if i not in ids)
+                         if i not in ids and int(i) >= floor)
         by_key = defaultdict(list)
         for row in rows:
             if row['key']:
@@ -227,6 +236,8 @@ def judge(result, stats_count):
     if stats_count is None:
         return 'stats_unavailable'
     found = len(result['rows'])
+    if stats_count is not None and found >= LISTING_CAP_ROWS and found < stats_count * (1 - COUNT_TOLERANCE):
+        return 'capped'
     if found < stats_count * (1 - COUNT_TOLERANCE) or found > stats_count * (1 + COUNT_TOLERANCE) + 5:
         return 'count_mismatch'
     return 'ok'
@@ -275,7 +286,7 @@ def run(root, out, generation, sessions, *, probe=False, **options):
         entry.update(last_attempt=now_iso(), verdict=verdict, stats_count=stats_count,
                      pages=result['pages'], found=len(result['rows']))
         path = out / f'{account}.jsonl'
-        if verdict == 'ok':
+        if verdict in ACCEPTED:
             write_rows(path, [compact(r) for r in result['rows'].values()])
             entry.update(last_good=entry['last_attempt'], stale_since=None)
         else:
@@ -286,7 +297,8 @@ def run(root, out, generation, sessions, *, probe=False, **options):
     if probe:
         return None
     write_lines(out / 'ledger.jsonl', export_ledger(root, generation))
-    report = compare(inventories, load_ledger(root, generation))
+    report = compare(inventories, load_ledger(root, generation),
+                     capped={a for a in meta if meta[a].get('verdict') == 'capped'})
     report['generated_at'] = now_iso()
     report['accounts'] = {a: {k: meta[a].get(k) for k in ('verdict', 'last_good', 'stale_since', 'stats_count', 'found')}
                           for a in meta}
@@ -320,7 +332,7 @@ def main(argv=None):
             prehrajto.EXPECTED_EMAIL = previous
     report = run(root, args.out, args.generation, sessions, probe=args.probe,
                  max_pages=args.max_pages, delay=args.delay)
-    if report is not None and any(report['accounts'][a]['verdict'] != 'ok' for a in report['accounts']):
+    if report is not None and any(report['accounts'][a]['verdict'] not in ACCEPTED for a in report['accounts']):
         return 1
     return 0
 
