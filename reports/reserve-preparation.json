@@ -1,16 +1,16 @@
 {
   "generation": "pair-2026-09-25",
-  "run_id": "46994636532",
-  "attempted_this_run": 42,
-  "prepared_this_run": 19,
+  "run_id": "47002245849",
+  "attempted_this_run": 0,
+  "prepared_this_run": 0,
   "reserve_total": 39005,
   "queue_total": 47440,
-  "updated_at": "2026-12-03T00:23:07.578181+00:00",
+  "updated_at": "2026-12-03T00:34:09.111651+00:00",
   "workers": 4,
-  "elapsed_seconds": 2801.74,
-  "prepared_per_hour": 24.41,
-  "available_this_run": 19,
-  "available_per_hour": 24.41,
+  "elapsed_seconds": 66.32,
+  "prepared_per_hour": 0.0,
+  "available_this_run": 0,
+  "available_per_hour": 0.0,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
@@ -30,28 +30,28 @@
       "a": 23287,
       "b": 23295
     },
-    "uploads_last_24h": 261,
-    "uploads_per_hour_24h": 10.88,
+    "uploads_last_24h": 260,
+    "uploads_per_hour_24h": 10.83,
     "stock_hours_24h": 0.0
   },
   "health": {
     "status": "waiting_for_sources",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 55,
-      "b": 63
+      "a": 717,
+      "b": 724
     },
     "preparation_outcomes_last_hour": {
       "transient_original": 4,
       "no_matches": 8,
       "inconclusive_audio": 1,
       "inconclusive_subtitles": 5,
-      "source_search_unavailable": 3,
+      "source_search_unavailable": 2,
       "transient_search": 3,
       "prepared": 19
     }
   },
-  "indexed_candidates_in_scan": 1052,
+  "indexed_candidates_in_scan": 999,
   "discovery_progress": {
     "last_series": 564,
     "last_series_order": [
@@ -62,25 +62,13 @@
     ]
   },
   "cache": {
-    "search_miss": 220,
-    "search_seconds": 3525.69,
-    "search_hit": 11,
-    "media_hit": 130,
-    "media_miss": 74,
-    "media_seconds": 235.11,
-    "audio_miss": 50,
-    "audio_seconds": 789.81,
-    "audio_hit": 11
+    "search_miss": 11,
+    "search_seconds": 163.95,
+    "search_hit": 2
   },
-  "audio_pipeline": {
-    "sample_count": 70,
-    "download_seconds": 664.64,
-    "inference_wait_seconds": 3.54,
-    "inference_seconds": 121.49,
-    "failures": 2
-  },
+  "audio_pipeline": {},
   "productive_seasons": 85,
-  "series_paused_this_run": 5,
+  "series_paused_this_run": 4,
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
@@ -2883,48 +2871,15 @@
     }
   ],
   "search_health": {
-    "status": "paused",
+    "status": "probe_due",
     "consecutive_failures": 2,
-    "retry_seconds": 581,
-    "failed_cycles_this_run": 2,
-    "control_requests": 28,
+    "retry_seconds": 0,
+    "failed_cycles_this_run": 0,
+    "control_requests": 0,
     "request_gap_seconds": 8,
-    "restart_required": true,
+    "restart_required": false,
     "last_request_limit": null,
-    "resume_after": "2026-12-03T00:32:48.252038+00:00",
-    "controls": [
-      {
-        "path": "/teorie-velkeho-tresku/s/-6",
-        "status": 200,
-        "response_bytes": 189439,
-        "parsed_candidates": 0,
-        "body_sha256": "28035e12b0e0ec02c5505acb1143d609525fe3129bd19a05a035a58717c55abb",
-        "video_box_count": 0,
-        "heading_matches_query": true,
-        "password_field_present": false,
-        "fallback_notice_present": false,
-        "request_limit_notice_present": false,
-        "cache_age_seconds": null,
-        "response_path": "/teorie-velkeho-tresku/s/-6",
-        "unexpected_origin": false,
-        "checked_at": "2026-12-03T00:22:40.252072+00:00"
-      },
-      {
-        "path": "/doktor-martin/s/-6",
-        "status": 200,
-        "response_bytes": 189271,
-        "parsed_candidates": 0,
-        "body_sha256": "b5171ba492c8b75d6fcbba8e623635e02e192b1cb119a71fa27d96548277ad7f",
-        "video_box_count": 0,
-        "heading_matches_query": true,
-        "password_field_present": false,
-        "fallback_notice_present": false,
-        "request_limit_notice_present": false,
-        "cache_age_seconds": null,
-        "response_path": "/doktor-martin/s/-6",
-        "unexpected_origin": false,
-        "checked_at": "2026-12-03T00:22:48.251979+00:00"
-      }
-    ]
+    "resume_after": null,
+    "controls": []
   }
 }
