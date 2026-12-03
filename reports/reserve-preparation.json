@@ -5,12 +5,12 @@
   "prepared_this_run": 1,
   "reserve_total": 39126,
   "queue_total": 47561,
-  "updated_at": "2026-12-03T10:14:51.424463+00:00",
+  "updated_at": "2026-12-03T10:16:09.000674+00:00",
   "workers": 4,
-  "elapsed_seconds": 1613.82,
-  "prepared_per_hour": 2.23,
+  "elapsed_seconds": 1691.4,
+  "prepared_per_hour": 2.13,
   "available_this_run": 1,
-  "available_per_hour": 2.23,
+  "available_per_hour": 2.13,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
@@ -35,13 +35,11 @@
     "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "starved",
-    "starved_accounts": [
-      "b"
-    ],
+    "status": "waiting_for_sources",
+    "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 786,
-      "b": 4865
+      "a": 864,
+      "b": 4942
     },
     "preparation_outcomes_last_hour": {
       "transient_original": 2,
@@ -2883,22 +2881,22 @@
     }
   ],
   "search_health": {
-    "status": "paused",
+    "status": "probe_due",
     "consecutive_failures": 1,
-    "retry_seconds": 60,
+    "retry_seconds": 0,
     "failed_cycles_this_run": 1,
-    "control_requests": 14,
+    "control_requests": 15,
     "request_gap_seconds": 4,
     "restart_required": false,
     "last_request_limit": null,
-    "resume_after": "2026-12-03T10:15:50.820640+00:00",
+    "resume_after": null,
     "controls": [
       {
         "path": "/teorie-velkeho-tresku/s/-6",
         "status": 200,
         "response_bytes": 189439,
         "parsed_candidates": 0,
-        "body_sha256": "1c77ebac7600867b81703e32c56d4935d6bdef2f492970480e30161f7e669f58",
+        "body_sha256": "dad3f3f815aa6917eba1d7d4baf9d93d48ec9cd46451bc0051a54f24e02248f1",
         "video_box_count": 0,
         "heading_matches_query": true,
         "password_field_present": false,
@@ -2907,7 +2905,7 @@
         "cache_age_seconds": null,
         "response_path": "/teorie-velkeho-tresku/s/-6",
         "unexpected_origin": false,
-        "checked_at": "2026-12-03T10:10:46.557239+00:00"
+        "checked_at": "2026-12-03T10:15:59.417162+00:00"
       },
       {
         "path": "/doktor-martin/s/-6",
