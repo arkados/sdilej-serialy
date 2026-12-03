@@ -216,11 +216,31 @@ def compare(inventories, ledger, capped=()):
         duplicates = {k: v for k, v in by_key.items() if len(v) > 1}
         report[account] = dict(
             videos=len(ids), orphan_count=len(orphans), orphan_sample=orphans[:SAMPLE],
-            missing_count=len(missing), missing_sample=missing[:SAMPLE],
+            missing_count=len(missing), missing_sample=missing[:SAMPLE], missing_ids=missing,
             wrong_account_count=len(wrong), wrong_account_sample=wrong[:SAMPLE],
             duplicate_episode_count=len(duplicates),
             duplicate_sample=dict(list(duplicates.items())[:SAMPLE]))
     return report
+
+
+def verify_unlisted(session, ids, *, workers=4, sleep=time.sleep):
+    """Resolve ledger IDs absent from the listing by their durable target ID.
+
+    Videos moved out of the default listing still resolve on the read-only
+    folder-edit page; only IDs that do not resolve are really gone."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def check(video_id):
+        sleep(0.1)
+        response = session.get(prehrajto.BASE_URL + '/profil/uprava-slozky-videa',
+                               params={'videoId': video_id}, timeout=30)
+        if response.status_code == 404:
+            return video_id, False
+        response.raise_for_status()
+        return video_id, 'Změna složky videa' in response.text
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return dict(pool.map(check, ids))
 
 
 def read_rows(path):
@@ -323,6 +343,13 @@ def run(root, out, generation, sessions, *, probe=False, **options):
     write_lines(out / 'ledger.jsonl', export_ledger(root, generation))
     report = compare(inventories, load_ledger(root, generation),
                      capped={a for a in meta if meta[a].get('verdict') == 'capped'})
+    for account, session in sessions.items():
+        item = report[account]
+        ids = item.pop('missing_ids')
+        resolved = verify_unlisted(session, ids) if ids else {}
+        gone = sorted(i for i, ok in resolved.items() if not ok)
+        item.update(unlisted_but_existing_count=len(ids) - len(gone), gone_count=len(gone),
+                    gone_sample=gone[:SAMPLE])
     report['generated_at'] = now_iso()
     report['accounts'] = {a: {k: meta[a].get(k) for k in ('verdict', 'last_good', 'stale_since', 'stats_count', 'found')}
                           for a in meta}
