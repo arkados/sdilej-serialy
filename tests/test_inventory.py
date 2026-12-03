@@ -29,18 +29,30 @@ def pager(*numbers):
     return ''.join(f'<a href="/profil/nahrana-videa?uploadedVideoListing-page={n}">{n}</a>' for n in numbers)
 
 
-def test_collect_follows_pager_links_once_and_stops():
-    session = Session({'1': page([1, 2], pager(2, 3)), '2': page([3, 4], pager(1, 3)), '3': page([5], pager(1, 2))})
-    result = inventory.collect(session, delay=0, sleep=lambda s: None)
+def test_collect_reads_numbered_pages_until_a_batch_adds_nothing():
+    pages = {'1': page([1, 2], pager(2, 3)), '2': page([3, 4], pager(1, 3)), '3': page([5], pager(1, 2))}
+    session = Session(pages)
+    original = session.get
+
+    def get(url, params=None, timeout=None):
+        key = url.split('page=')[1] if 'page=' in url else '1'
+        if key not in pages:
+            pages[key] = page([])
+        return original(url, params, timeout)
+
+    session.get = get
+    result = inventory.collect(session, delay=0, workers=2, sleep=lambda s: None)
     assert sorted(result['rows'], key=int) == ['1', '2', '3', '4', '5']
-    assert result['pages'] == 3 and result['exhausted']
+    assert result['exhausted']
 
 
 def test_collect_refuses_unavailable_listing_and_reports_page_limit():
     with pytest.raises(RuntimeError):
         inventory.collect(Session({'1': '<html>login</html>'}), sleep=lambda s: None)
-    session = Session({'1': page([1], pager(2)), '2': page([2], pager(3)), '3': page([3])})
-    result = inventory.collect(session, max_pages=2, delay=0, sleep=lambda s: None)
+    pages = {'1': page([1], pager(2))}
+    for n in range(2, 30):
+        pages[str(n)] = page([n])
+    result = inventory.collect(Session(pages), max_pages=6, delay=0, workers=2, sleep=lambda s: None)
     assert not result['exhausted'] and inventory.judge(result, 3) == 'page_limit'
 
 
