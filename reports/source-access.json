@@ -1,6 +1,32 @@
 {
-  "checked_at": "2026-12-03T21:46:15.111632+00:00",
-  "run_id": "47210034443",
-  "status": "active",
-  "available": true
+  "checked_at": "2026-12-03T22:37:00.887274+00:00",
+  "run_id": "47219090590",
+  "status": "check_failed",
+  "error": {
+    "type": "HTTPError",
+    "http_status": 403,
+    "frames": [
+      {
+        "file": "source_access.py",
+        "function": "main",
+        "line": 38
+      },
+      {
+        "file": "auth.py",
+        "function": "login_with_retry",
+        "line": 43
+      },
+      {
+        "file": "sdilej.py",
+        "function": "login",
+        "line": 226
+      },
+      {
+        "file": "models.py",
+        "function": "raise_for_status",
+        "line": 1167
+      }
+    ]
+  },
+  "available": false
 }
