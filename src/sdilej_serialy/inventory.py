@@ -274,9 +274,18 @@ def run(root, out, generation, sessions, *, probe=False, **options):
             print('inventory_probe_forms', account, json.dumps(
                 [dict(name=e.get('name'), options=[o.get('value') for o in e.select('option')][:12])
                  for e in soup.select('select,input[name]')][:15], ensure_ascii=False)[:900], flush=True)
-            for extra in ({}, {'filterIsPrivate': '1'}, {'filterIsPrivate': '0'}, {'filterIsDeleted': '1'},
+            try:
+                sample = json.loads((out / 'report.json').read_text())[account]['missing_sample'][:6]
+            except (OSError, KeyError, ValueError):
+                sample = []
+            for video_id in sample:
+                detail = session.get(prehrajto.BASE_URL + '/profil/uprava-slozky-videa',
+                                     params={'videoId': video_id}, timeout=30)
+                found = 'Změna složky videa' in detail.text
+                print('inventory_probe_known', account, video_id, detail.status_code, found, flush=True)
+            for extra in ({'selectedFolderId': '0'}, {'selectedFolderId': '1'}, {'filterIsPrivate': '1'}, {'filterIsPrivate': '0'}, {'filterIsDeleted': '1'},
                           {'filterIsDeleted': '0'}):
-                params = {'selectedFolderId': '-1', **extra}
+                params = {'selectedFolderId': '-1'} | extra
                 head = session.get(url, params=params, timeout=30)
                 links = pager_links(head.text, url)
                 if not links:
