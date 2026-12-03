@@ -63,6 +63,8 @@ def test_judge_accepts_only_counts_matching_the_portal_statistics():
     assert inventory.judge(done, 1004) == 'ok'
     assert inventory.judge(done, 1100) == 'count_mismatch'
     assert inventory.judge(done, None) == 'stats_unavailable'
+    capped = dict(rows={str(i): {} for i in range(19500)}, exhausted=True)
+    assert inventory.judge(capped, 23800) == 'capped'
 
 
 def make_root(tmp_path):
