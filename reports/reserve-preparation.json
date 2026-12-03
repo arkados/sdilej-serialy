@@ -5,9 +5,9 @@
   "prepared_this_run": 0,
   "reserve_total": 39126,
   "queue_total": 47561,
-  "updated_at": "2026-12-03T10:27:50.294268+00:00",
+  "updated_at": "2026-12-03T10:29:52.766725+00:00",
   "workers": 4,
-  "elapsed_seconds": 68.61,
+  "elapsed_seconds": 191.08,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -35,13 +35,11 @@
     "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "starved",
-    "starved_accounts": [
-      "b"
-    ],
+    "status": "waiting_for_sources",
+    "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 1565,
-      "b": 5644
+      "a": 1688,
+      "b": 5766
     },
     "preparation_outcomes_last_hour": {
       "transient_original": 3,
@@ -64,9 +62,10 @@
     ]
   },
   "cache": {
-    "search_miss": 12,
-    "search_seconds": 165.98,
-    "search_hit": 1
+    "search_miss": 16,
+    "search_seconds": 404.03,
+    "search_hit": 2,
+    "media_hit": 3
   },
   "audio_pipeline": {},
   "productive_seasons": 84,
@@ -2871,15 +2870,32 @@
     }
   ],
   "search_health": {
-    "status": "probe_due",
-    "consecutive_failures": 2,
+    "status": "healthy",
+    "consecutive_failures": 0,
     "retry_seconds": 0,
     "failed_cycles_this_run": 0,
-    "control_requests": 0,
+    "control_requests": 1,
     "request_gap_seconds": 8,
     "restart_required": false,
     "last_request_limit": null,
     "resume_after": null,
-    "controls": []
+    "controls": [
+      {
+        "path": "/teorie-velkeho-tresku/s/-6",
+        "status": 200,
+        "response_bytes": 724897,
+        "parsed_candidates": 412,
+        "body_sha256": "7b5843e7c2d4f2e4c0a7c3000f96cd2cf32c59a8c2e2b68b6ad25fc53a9804eb",
+        "video_box_count": 465,
+        "heading_matches_query": true,
+        "password_field_present": false,
+        "fallback_notice_present": false,
+        "request_limit_notice_present": false,
+        "cache_age_seconds": null,
+        "response_path": "/teorie-velkeho-tresku/s/-6",
+        "unexpected_origin": false,
+        "checked_at": "2026-12-03T10:28:40.510427+00:00"
+      }
+    ]
   }
 }
