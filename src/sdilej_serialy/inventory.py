@@ -244,12 +244,22 @@ def run(root, out, generation, sessions, *, probe=False, **options):
             response = session.get(url, params={'selectedFolderId': '-1'}, timeout=30)
             response.raise_for_status()
             print('inventory_probe', account, json.dumps(pager_evidence(response.text, url)), flush=True)
+            soup = BeautifulSoup(response.text, 'html.parser')
+            names = defaultdict(set)
+            for link in soup.select('a[href]'):
+                for k, v in parse_qs(urlparse(urljoin(url, link['href'])).query).items():
+                    names[k].add(v[0][:12] if not v[0].isdigit() else '#')
+            print('inventory_probe_params', account,
+                  json.dumps({k: sorted(v)[:6] for k, v in names.items()}, ensure_ascii=False)[:900], flush=True)
+            print('inventory_probe_forms', account, json.dumps(
+                [dict(name=e.get('name'), options=[o.get('value') for o in e.select('option')][:12])
+                 for e in soup.select('select,input[name]')][:15], ensure_ascii=False)[:900], flush=True)
             links = pager_links(response.text, url)
             if links:
                 template = next(iter(links))
                 key = links[template][0]
                 seen = set()
-                for number in (2, 3, 10, 50, 100, 130, 140, 200, 500, 1000, 2000, 2400, 2500):
+                for number in (1960, 1970, 1975, 1980, 1990, 2000, 2010, 2030, 2050):
                     page_url = re.sub(rf'({re.escape(key)}=)\d+', rf'\g<1>{number}', template)
                     reply = session.get(page_url, timeout=30)
                     ids = [r['id'] for r in listing_rows(reply.text)] if 'uploadedVideoListing' in reply.text else None
