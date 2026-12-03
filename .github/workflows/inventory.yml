@@ -1,0 +1,76 @@
+name: target-inventory
+
+# Read-only. Pages through both target accounts, compares them with the upload
+# ledger and publishes the result to the single-commit `inventory` branch.
+# It never uploads, renames, moves or deletes anything on a target account.
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: Print only the pager structure of page one (no snapshot)
+        type: boolean
+        default: false
+  schedule:
+    - cron: '41 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sdilej-serialy-inventory
+  cancel-in-progress: false
+
+jobs:
+  inventory:
+    if: vars.INVENTORY_ENABLED != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DUAL_GENERATION: ${{ vars.DUAL_GENERATION }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install .
+      - name: Restore the last published snapshot
+        run: |
+          mkdir -p inventory
+          if git fetch --depth 1 origin inventory; then
+            git --work-tree=inventory checkout FETCH_HEAD -- .
+            git reset -q
+          fi
+      - name: Read both accounts
+        shell: bash
+        env:
+          PROBE: ${{ inputs.probe }}
+          PREHRAJTO_A_EMAIL: ${{ secrets.PREHRAJTO_A_EMAIL }}
+          PREHRAJTO_A_PASSWORD: ${{ secrets.PREHRAJTO_A_PASSWORD }}
+          PREHRAJTO_B_EMAIL: ${{ secrets.PREHRAJTO_B_EMAIL }}
+          PREHRAJTO_B_PASSWORD: ${{ secrets.PREHRAJTO_B_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ "$DUAL_GENERATION" =~ ^[a-z0-9][a-z0-9-]{0,63}$ ]]
+          args=()
+          [[ "$PROBE" == true ]] && args+=(--probe)
+          python -m sdilej_serialy.inventory --generation "$DUAL_GENERATION" --out inventory "${args[@]}"
+      - name: Publish the snapshot (single commit, no history growth)
+        if: always() && !cancelled() && inputs.probe != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -f inventory/ledger.jsonl ] || exit 0
+          work=$(mktemp -d)
+          cp -r inventory/. "$work"/
+          cd "$work"
+          git init -q -b inventory
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm "chore(inventory): snapshot $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c http.extraheader="Authorization: Basic $auth" push -f \
+            "https://github.com/$GITHUB_REPOSITORY" inventory

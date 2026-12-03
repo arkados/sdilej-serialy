@@ -1,0 +1,277 @@
+"""Read-only inventory of what the two target accounts really contain.
+
+The inventory pages through ``/profil/nahrana-videa`` of each account, stores
+one compact row per video and compares the result with the upload ledger and
+the migration baseline. It never uploads, renames, moves or deletes anything
+and never repairs a finding: discrepancies are only reported.
+
+The `target-inventory` workflow publishes the result, plus `ledger.jsonl` (every
+recorded upload with source, account, target ID and date), as a single commit on
+the `inventory` branch. Older generations live in the private upload-ledger repo.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import re
+import sys
+import time
+from collections import defaultdict
+from datetime import UTC, datetime
+from pathlib import Path
+from urllib.parse import parse_qs, urljoin, urlparse
+
+from bs4 import BeautifulSoup
+
+from sdilej_serialy.media import prehrajto
+from sdilej_serialy.target import listing_rows, target_episode_key
+
+LISTING_PATH = '/profil/nahrana-videa'
+ACCOUNTS = ('a', 'b')
+PAGE_KEY = re.compile(r'page|strana|stranka|offset', re.I)
+# Processing rows and eventual consistency make stats and listing differ a bit.
+COUNT_TOLERANCE = 0.005
+SAMPLE = 50
+
+
+def now_iso():
+    return datetime.now(UTC).isoformat(timespec='seconds')
+
+
+def pager_links(html, page_url):
+    """Return absolute listing URLs that look like pagination links."""
+    soup = BeautifulSoup(html, 'html.parser')
+    found = {}
+    for link in soup.select('a[href]'):
+        url = urljoin(page_url, link['href'])
+        parsed = urlparse(url)
+        if parsed.path != LISTING_PATH:
+            continue
+        query = parse_qs(parsed.query)
+        keys = [k for k in query if PAGE_KEY.search(k)]
+        # The first page is the listing itself; a link back to it is no new page.
+        if keys and any(v not in ('0', '1') for k in keys for v in query[k]):
+            found[url] = keys
+    return found
+
+
+def pager_evidence(html, page_url):
+    """Structural pager facts for diagnostics: parameter names only."""
+    keys = defaultdict(int)
+    for url, names in pager_links(html, page_url).items():
+        for name in names:
+            keys[name] += 1
+    return dict(pager_keys=dict(keys), links=len(pager_links(html, page_url)),
+                rows=len(listing_rows(html)))
+
+
+def collect(session, *, max_pages=4000, delay=0.4, sleep=time.sleep, log=print):
+    """Walk every listing page of one logged-in account, newest page first."""
+    start = prehrajto.BASE_URL + LISTING_PATH
+    queue = [(start, {'selectedFolderId': '-1'})]
+    visited = {start}
+    rows = {}
+    pages = 0
+    exhausted = True
+    while queue:
+        if pages >= max_pages:
+            exhausted = False
+            break
+        url, params = queue.pop(0)
+        response = session.get(url, params=params, timeout=30)
+        response.raise_for_status()
+        if 'uploadedVideoListing' not in response.text:
+            raise RuntimeError('Target listing unavailable')
+        pages += 1
+        for row in listing_rows(response.text):
+            rows.setdefault(row['id'], row)
+        for link in pager_links(response.text, response.url if isinstance(
+                getattr(response, 'url', None), str) else url):
+            if link not in visited:
+                visited.add(link)
+                queue.append((link, None))
+        if pages % 50 == 0:
+            log(f'inventory_pages={pages} rows={len(rows)}', flush=True)
+        sleep(delay)
+    return dict(rows=rows, pages=pages, exhausted=exhausted)
+
+
+def compact(row):
+    return dict(id=row['id'], name=row['name'],
+                key=target_episode_key(row['key']) if row['key'] else None,
+                processing=bool(row['processing']))
+
+
+def load_ledger(root, generation):
+    directory = Path(root) / 'dual' / generation
+    state = json.loads((directory / 'state.json').read_text())
+    owned = defaultdict(dict)
+    pending = defaultdict(set)
+    for identity, row in state['episodes'].items():
+        account = row.get('target_account')
+        upload = row.get('upload') or {}
+        if upload.get('target_video_id'):
+            owned[account][str(upload['target_video_id'])] = identity
+        prepared = row.get('prepared_target') or {}
+        if prepared.get('target_video_id'):
+            pending[account].add(str(prepared['target_video_id']))
+    baseline_path = Path(root) / 'config' / 'migration-baseline.json.gz'
+    baseline = {}
+    if baseline_path.exists():
+        with gzip.open(baseline_path, 'rt') as handle:
+            for video_id, meta in json.load(handle)['targets'].items():
+                baseline[str(video_id)] = meta['account']
+    return dict(owned=owned, pending=pending, baseline=baseline)
+
+
+def export_ledger(root, generation):
+    """Durable "what we uploaded" rows: source, account, target ID, date."""
+    directory = Path(root) / 'dual' / generation
+    state = json.loads((directory / 'state.json').read_text())
+    sources = {}
+    for name in ('manifest.jsonl', 'additions.jsonl'):
+        path = directory / name
+        if not path.exists():
+            continue
+        for line in path.read_text().splitlines():
+            if line:
+                item = json.loads(line)
+                if item.get('identity') and isinstance(item.get('selected'), dict):
+                    sources[item['identity']] = item['selected']
+    rows = []
+    for identity, row in state['episodes'].items():
+        upload = row.get('upload')
+        if not upload or not upload.get('target_video_id'):
+            continue
+        source = sources.get(identity, {})
+        rows.append(dict(identity=identity, account=row.get('target_account'),
+                         episode_key=row.get('episode_key'), target_id=str(upload['target_video_id']),
+                         display_name=upload.get('display_name'), uploaded_at=upload.get('uploaded_at'),
+                         source_platform='sdilej.cz', source_id=source.get('source_id'),
+                         source_url=source.get('url')))
+    return sorted(rows, key=lambda r: (r['account'] or '', int(r['target_id'])))
+
+
+def compare(inventories, ledger):
+    """Return discrepancies. Nothing here is acted upon automatically."""
+    report = {}
+    all_ids = {account: {r['id'] for r in rows} for account, rows in inventories.items()}
+    for account, rows in inventories.items():
+        owner = {i: a for a, ids in ledger['owned'].items() for i in ids}
+        owner.update({i: a for i, a in ledger['baseline'].items()})
+        known = set(ledger['owned'].get(account, {})) | ledger['pending'].get(account, set()) \
+            | {i for i, a in ledger['baseline'].items() if a == account}
+        ids = all_ids[account]
+        wrong = sorted(i for i in ids if owner.get(i) not in (None, account))
+        orphans = sorted(i for i in ids if i not in known and i not in wrong)
+        missing = sorted(i for i in (set(ledger['owned'].get(account, {}))
+                                     | {i for i, a in ledger['baseline'].items() if a == account})
+                         if i not in ids)
+        by_key = defaultdict(list)
+        for row in rows:
+            if row['key']:
+                by_key[row['key']].append(row['id'])
+        duplicates = {k: v for k, v in by_key.items() if len(v) > 1}
+        report[account] = dict(
+            videos=len(ids), orphan_count=len(orphans), orphan_sample=orphans[:SAMPLE],
+            missing_count=len(missing), missing_sample=missing[:SAMPLE],
+            wrong_account_count=len(wrong), wrong_account_sample=wrong[:SAMPLE],
+            duplicate_episode_count=len(duplicates),
+            duplicate_sample=dict(list(duplicates.items())[:SAMPLE]))
+    return report
+
+
+def read_rows(path):
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line]
+
+
+def write_rows(path, rows):
+    rows = sorted(rows, key=lambda r: int(r['id']))
+    path.write_text(''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in rows))
+
+
+def write_lines(path, rows):
+    path.write_text(''.join(json.dumps(r, ensure_ascii=False, sort_keys=True) + '\n' for r in rows))
+
+
+def judge(result, stats_count):
+    """Accept a snapshot only when it reaches the count the portal reports."""
+    if not result['exhausted']:
+        return 'page_limit'
+    if stats_count is None:
+        return 'stats_unavailable'
+    found = len(result['rows'])
+    if found < stats_count * (1 - COUNT_TOLERANCE) or found > stats_count * (1 + COUNT_TOLERANCE) + 5:
+        return 'count_mismatch'
+    return 'ok'
+
+
+def run(root, out, generation, sessions, *, probe=False, **options):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    meta_path = out / 'meta.json'
+    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    inventories = {}
+    for account, session in sessions.items():
+        if probe:
+            url = prehrajto.BASE_URL + LISTING_PATH
+            response = session.get(url, params={'selectedFolderId': '-1'}, timeout=30)
+            response.raise_for_status()
+            print('inventory_probe', account, json.dumps(pager_evidence(response.text, url)), flush=True)
+            continue
+        stats_count = prehrajto.uploaded_video_count(session)
+        result = collect(session, **options)
+        verdict = judge(result, stats_count)
+        entry = meta.setdefault(account, {})
+        entry.update(last_attempt=now_iso(), verdict=verdict, stats_count=stats_count,
+                     pages=result['pages'], found=len(result['rows']))
+        path = out / f'{account}.jsonl'
+        if verdict == 'ok':
+            write_rows(path, [compact(r) for r in result['rows'].values()])
+            entry.update(last_good=entry['last_attempt'], stale_since=None)
+        else:
+            entry['stale_since'] = entry.get('stale_since') or entry['last_attempt']
+        print(f'inventory account={account} verdict={verdict} stats={stats_count} '
+              f'found={len(result["rows"])} pages={result["pages"]}', flush=True)
+        inventories[account] = read_rows(path)
+    if probe:
+        return None
+    write_lines(out / 'ledger.jsonl', export_ledger(root, generation))
+    report = compare(inventories, load_ledger(root, generation))
+    report['generated_at'] = now_iso()
+    report['accounts'] = {a: {k: meta[a].get(k) for k in ('verdict', 'last_good', 'stale_since', 'stats_count', 'found')}
+                          for a in meta}
+    meta_path.write_text(json.dumps(meta, indent=2, sort_keys=True) + '\n')
+    (out / 'report.json').write_text(json.dumps(report, indent=2, ensure_ascii=False, sort_keys=True) + '\n')
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--generation', required=True)
+    parser.add_argument('--out', default='inventory')
+    parser.add_argument('--root', default='.')
+    parser.add_argument('--probe', action='store_true', help='print pager structure of page one only')
+    parser.add_argument('--max-pages', type=int, default=4000)
+    parser.add_argument('--delay', type=float, default=0.4)
+    args = parser.parse_args(argv)
+    from sdilej_serialy.auth import target_login_with_retry
+    from sdilej_serialy.dual import credentials
+    root = Path(args.root)
+    plan = json.loads((root / 'dual' / args.generation / 'plan.json').read_text())
+    sessions = {}
+    for alias, (email, password) in credentials(plan).items():
+        sessions[alias] = target_login_with_retry(prehrajto.login, email, password)
+    report = run(root, args.out, args.generation, sessions, probe=args.probe,
+                 max_pages=args.max_pages, delay=args.delay)
+    if report is not None and any(report['accounts'][a]['verdict'] != 'ok' for a in report['accounts']):
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
