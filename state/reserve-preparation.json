@@ -321361,16 +321361,19 @@
       "queue_rank": 26538
     },
     "9667:1:21": {
-      "at": "2026-12-02T23:11:59.944909+00:00",
+      "at": "2026-12-03T06:35:07.898079+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "inconclusive_audio",
-      "elapsed_seconds": 208.86,
-      "consecutive_failures": 14,
-      "retry_after": "2026-12-03T23:15:28.807688+00:00"
+      "observed_audio_language": "en",
+      "observed_language_probability": 0.791272833943367,
+      "observed_source_id": "31355901",
+      "reason": "verified_non_czech",
+      "elapsed_seconds": 142.65,
+      "consecutive_failures": 15,
+      "retry_after": "2026-12-04T06:37:30.550322+00:00"
     },
     "1055:2:11": {
       "at": "2026-10-19T10:44:53.093329+00:00",
@@ -1284915,68 +1284918,16 @@
       "queue_rank": 41588
     },
     "2543:1:6": {
-      "at": "2026-11-14T23:36:16.839906+00:00",
+      "at": "2026-12-03T06:37:31.479379+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
+      "czech_fallback_revision": 1,
       "reason": "no_matches",
-      "elapsed_seconds": 38.11,
-      "search_evidence": [
-        {
-          "path": "/kravataci-la-s01e06/s/-6",
-          "status": 200,
-          "response_bytes": 216289,
-          "boxes": 1,
-          "parsed_candidates": 1,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/suits-la-s01e06/s/-6",
-          "status": 200,
-          "response_bytes": 216196,
-          "boxes": 1,
-          "parsed_candidates": 1,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/kravataci-la-s01e06/s/-6",
-          "status": 200,
-          "response_bytes": 216281,
-          "boxes": 1,
-          "parsed_candidates": 1,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/kravataci-la/s/-6",
-          "status": 200,
-          "response_bytes": 244367,
-          "boxes": 24,
-          "parsed_candidates": 24,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/suits-la-s01e06/s/-6",
-          "status": 200,
-          "response_bytes": 216133,
-          "boxes": 1,
-          "parsed_candidates": 1,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/suits-la/s/-6",
-          "status": 200,
-          "response_bytes": 253803,
-          "boxes": 30,
-          "parsed_candidates": 30,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 1,
-      "retry_after": "2026-11-15T23:36:54.953968+00:00"
+      "elapsed_seconds": 28.68,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-04T06:38:00.158923+00:00"
     },
     "2543:1:8": {
       "at": "2026-11-15T03:44:01.061591+00:00",
@@ -1386469,9 +1386420,51 @@
       "elapsed_seconds": 53.2,
       "consecutive_failures": 1,
       "retry_after": "2026-12-04T06:31:19.719470+00:00"
+    },
+    "81:2:7": {
+      "at": "2026-12-03T06:35:08.830072+00:00",
+      "status": "prepared",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.968264639377594,
+      "observed_source_id": "27902757",
+      "elapsed_seconds": 92.93,
+      "source_id": "27902757",
+      "queue_rank": 47536
+    },
+    "81:2:8": {
+      "at": "2026-12-03T06:35:18.792888+00:00",
+      "status": "prepared",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9888824820518494,
+      "observed_source_id": "27902759",
+      "elapsed_seconds": 80.55,
+      "source_id": "27902759",
+      "queue_rank": 47537
+    },
+    "81:2:9": {
+      "at": "2026-12-03T06:37:11.668860+00:00",
+      "status": "prepared",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9846612811088562,
+      "observed_source_id": "27902762",
+      "elapsed_seconds": 51.44,
+      "source_id": "27902762",
+      "queue_rank": 47538
     }
   },
-  "updated_at": "2026-12-03T06:36:12.340211+00:00",
+  "updated_at": "2026-12-03T06:38:07.799956+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1391649,9 +1391642,10 @@
     },
     "9667": {
       "misses": [
-        "9667:1:17"
+        "9667:1:17",
+        "9667:1:21"
       ],
-      "updated_at": "2026-12-03T06:35:17.865421+00:00"
+      "updated_at": "2026-12-03T06:37:30.550351+00:00"
     },
     "702": {
       "misses": [
@@ -1397488,7 +1397482,7 @@
     },
     "81": {
       "misses": [],
-      "updated_at": "2026-12-03T06:31:19.719327+00:00"
+      "updated_at": "2026-12-03T06:38:03.111694+00:00"
     },
     "4460": {
       "misses": [
@@ -1397868,9 +1397862,10 @@
     },
     "2543": {
       "misses": [
-        "2543:1:2"
+        "2543:1:2",
+        "2543:1:6"
       ],
-      "updated_at": "2026-11-24T10:00:35.312615+00:00"
+      "updated_at": "2026-12-03T06:38:00.158962+00:00"
     },
     "1989": {
       "misses": [
@@ -1403795,12 +1403790,12 @@
     }
   },
   "discovery_progress": {
-    "last_series": 7395,
+    "last_series": 1989,
     "last_series_order": [
       false,
       -5.8,
-      -8481,
-      7395
+      -5660,
+      1989
     ]
   },
   "czech_fallback_revision": 1
