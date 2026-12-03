@@ -264,8 +264,15 @@ def main(argv=None):
     root = Path(args.root)
     plan = json.loads((root / 'dual' / args.generation / 'plan.json').read_text())
     sessions = {}
+    from sdilej_serialy.resilience import retry_target_reads
     for alias, (email, password) in credentials(plan).items():
-        sessions[alias] = target_login_with_retry(prehrajto.login, email, password)
+        # The SDK guards one account per module; set it per login, as the uploader does.
+        previous = prehrajto.EXPECTED_EMAIL
+        try:
+            prehrajto.EXPECTED_EMAIL = email.strip().casefold()
+            sessions[alias] = retry_target_reads(target_login_with_retry(prehrajto.login, email, password))
+        finally:
+            prehrajto.EXPECTED_EMAIL = previous
     report = run(root, args.out, args.generation, sessions, probe=args.probe,
                  max_pages=args.max_pages, delay=args.delay)
     if report is not None and any(report['accounts'][a]['verdict'] != 'ok' for a in report['accounts']):
