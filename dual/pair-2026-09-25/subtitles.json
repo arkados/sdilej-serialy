@@ -1062,12 +1062,34 @@
       "identity": "1778:1:3",
       "account": "a",
       "target_video_id": "31114912",
-      "status": "existing_czech_requires_review",
+      "status": "deferred",
       "processing_guard_revision": 1,
       "listing_page": 211,
       "detail_url": "https://prehraj.to/konflikti-s01e03-3-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/d0dd36d9fbfd155b",
-      "checked_at": "2026-12-02T17:46:41.258391+00:00",
-      "retry_after": "2026-12-02T18:01:41.258404+00:00"
+      "checked_at": "2026-12-04T10:31:42.127709+00:00",
+      "retry_after": "2026-12-04T10:46:42.127726+00:00",
+      "listing_search_offset": 4,
+      "error": {
+        "type": "TargetUnavailable",
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 250
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 242
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 98
+          }
+        ]
+      },
+      "reason": "owned_target_not_found_in_bounded_listing"
     },
     "31114961": {
       "identity": "1778:1:4",
@@ -4323,5 +4345,5 @@
       "retry_after": "2026-11-30T02:09:37.282198+00:00"
     }
   },
-  "updated_at": "2026-12-04T10:31:19.713604+00:00"
+  "updated_at": "2026-12-04T10:31:42.127734+00:00"
 }
