@@ -4412,12 +4412,34 @@
       "identity": "3396:1:14",
       "account": "a",
       "target_video_id": "31468552",
-      "status": "existing_czech_requires_review",
+      "status": "deferred",
       "processing_guard_revision": 1,
       "listing_page": 22,
       "detail_url": "https://prehraj.to/alchymie-duse-s01e14-14-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/d8af1b4851ce3eb6",
-      "checked_at": "2026-12-01T03:05:00.507678+00:00",
-      "retry_after": "2026-12-01T03:20:00.507697+00:00"
+      "checked_at": "2026-12-04T10:47:11.170943+00:00",
+      "retry_after": "2026-12-04T11:02:11.170959+00:00",
+      "listing_search_offset": 4,
+      "error": {
+        "type": "TargetUnavailable",
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 250
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 242
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 98
+          }
+        ]
+      },
+      "reason": "owned_target_not_found_in_bounded_listing"
     },
     "31470607": {
       "identity": "632:3:4",
@@ -4870,5 +4892,5 @@
       "retry_after": "2026-11-30T02:09:37.282198+00:00"
     }
   },
-  "updated_at": "2026-12-04T10:46:48.869418+00:00"
+  "updated_at": "2026-12-04T10:47:11.170967+00:00"
 }
