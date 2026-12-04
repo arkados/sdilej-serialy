@@ -5,27 +5,26 @@
   "prepared_this_run": 1,
   "reserve_total": 39626,
   "queue_total": 48061,
-  "updated_at": "2026-12-04T12:56:01.586741+00:00",
+  "updated_at": "2026-12-04T12:57:18.579965+00:00",
   "workers": 4,
-  "elapsed_seconds": 598.74,
-  "prepared_per_hour": 6.01,
+  "elapsed_seconds": 675.73,
+  "prepared_per_hour": 5.33,
   "available_this_run": 1,
-  "available_per_hour": 6.01,
+  "available_per_hour": 5.33,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
     "queue_total": 48061,
-    "ready": 1,
+    "ready": 0,
     "ready_by_account": {
-      "a": 1,
+      "a": 0,
       "b": 0
     },
     "categories": {
       "completed": 47202,
-      "allocated": 843,
+      "allocated": 844,
       "failed": 12,
-      "language_review": 3,
-      "ready": 1
+      "language_review": 3
     },
     "completed_by_account": {
       "a": 23597,
@@ -33,22 +32,22 @@
     },
     "uploads_last_24h": 466,
     "uploads_per_hour_24h": 19.42,
-    "stock_hours_24h": 0.05
+    "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "buffered",
+    "status": "waiting_for_sources",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 1335,
-      "b": 1320
+      "a": 1412,
+      "b": 1397
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 15,
+      "no_matches": 12,
       "verified_non_czech": 1,
       "inconclusive_subtitles": 1,
       "no_acceptable_original": 1,
       "source_search_unavailable": 2,
-      "prepared": 21
+      "prepared": 20
     }
   },
   "indexed_candidates_in_scan": 1016,
@@ -62,14 +61,15 @@
     ]
   },
   "cache": {
-    "search_miss": 40,
+    "search_miss": 41,
     "search_seconds": 1193.79,
     "search_hit": 4,
-    "media_hit": 13,
+    "media_hit": 18,
     "media_miss": 1,
     "media_seconds": 3.73,
     "audio_miss": 3,
-    "audio_seconds": 132.88
+    "audio_seconds": 132.88,
+    "audio_hit": 2
   },
   "audio_pipeline": {
     "sample_count": 2,
@@ -2877,7 +2877,7 @@
     "retry_seconds": 0,
     "failed_cycles_this_run": 0,
     "control_requests": 4,
-    "request_gap_seconds": 8,
+    "request_gap_seconds": 4.0,
     "restart_required": false,
     "last_request_limit": null,
     "resume_after": null,
