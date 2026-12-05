@@ -172,6 +172,8 @@ class EpisodeState:
         with self._lock:
             row = self.row(episode)
             row["upload"] = {"target_video_id": str(video_id), "display_name": name, "uploaded_at": now_iso()}
+            if receipt := row.get("transfer_receipt"):
+                row["upload"]["transfer_receipt"] = dict(receipt)
             row.pop("prepared_target", None)
             row.pop("transfer_receipt", None)
             row.pop("claim", None)

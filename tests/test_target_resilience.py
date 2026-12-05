@@ -78,7 +78,7 @@ def run_transfer(rows, state, stop, pause):
         recover_source_errors=True, recover_target_errors=True, stop_event=stop, transient_pause=pause)
 
 
-def test_accepted_transfer_waits_for_eventual_listing_without_halting_or_reposting(tmp_path, monkeypatch):
+def test_accepted_transfer_records_receipt_without_listing_or_reposting(tmp_path, monkeypatch):
     stub_transfer(monkeypatch, lambda c, **kw: c)
     row = source()
     episode = Episode.from_dict(row['episode'])
@@ -95,10 +95,10 @@ def test_accepted_transfer_waits_for_eventual_listing_without_halting_or_reposti
     monkeypatch.setattr(continuous, 'target_confirmed', lambda *a: False)
     stop, pause = Event(), Event()
     run_transfer([row], state, stop, pause)
-    assert not stop.is_set() and not state.uploaded(episode)
-    assert resilience.receipt_matches(state.row(episode))
-    state.row(episode)['attempts'][-1]['at'] = (datetime.now(UTC) - timedelta(minutes=16)).isoformat()
-    monkeypatch.setattr(continuous, 'target_confirmed', lambda *a: True)
+    assert not stop.is_set() and state.uploaded(episode)
+    assert state.row(episode)['upload']['transfer_receipt']['http_status'] == 201
+    monkeypatch.setattr(continuous.EpisodeSourceProvider, 'authenticated',
+                        lambda *_: pytest.fail('A ledger duplicate must not cause a network login'))
     run_transfer([row], state, Event(), Event())
     assert calls == [1] and state.row(episode)['upload']['target_video_id'] == '555'
 
@@ -169,15 +169,14 @@ def test_complete_receipt_reconciles_same_target_without_post(tmp_path, monkeypa
     assert 'transfer_receipt' not in state.row(episode)
 
 
-def test_statistics_504_after_success_does_not_lose_completed_upload(tmp_path, monkeypatch):
+def test_listing_and_statistics_504_do_not_stop_fresh_upload(tmp_path, monkeypatch):
     stub_transfer(monkeypatch, lambda c, **kw: c)
     calls = []
     def count(session):
         calls.append(1)
-        if len(calls) > 1:
-            raise http_error(504)
-        return 0
+        raise http_error(504)
     monkeypatch.setattr(continuous.prehrajto, 'uploaded_video_count', count)
+    monkeypatch.setattr(continuous, 'existing_episode', count)
     state = pipeline.EpisodeState(tmp_path / 'state.json')
     def relay(*args, on_prepared, **kwargs):
         on_prepared('555', 100)
@@ -189,7 +188,8 @@ def test_statistics_504_after_success_does_not_lose_completed_upload(tmp_path, m
     report = run_transfer([source()], state, stop, pause)
     assert report['target_video_count_after'] is None
     assert state.row(Episode.from_dict(source()['episode']))['upload']['target_video_id'] == '555'
-    assert pause.is_set() and not stop.is_set()
+    assert not pause.is_set() and not stop.is_set()
+    assert calls == []
 
 
 @pytest.mark.parametrize('status', [504, 522])
@@ -288,8 +288,8 @@ def test_listing_timeout_reconciles_only_full_receipt_and_matching_id(
     state = pipeline.EpisodeState(tmp_path / 'state.json')
     monkeypatch.setattr(continuous, 'target_confirmed', lambda *a: confirmed)
     calls = []
-    def relay(*args, on_prepared, upload_requester, confirmation_timeout_seconds):
-        assert confirmation_timeout_seconds == 0
+    def relay(*args, on_prepared, upload_requester, require_gateway_receipt):
+        assert require_gateway_receipt
         calls.append(1)
         on_prepared('555', 100)
         if receipt:

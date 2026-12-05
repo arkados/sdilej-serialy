@@ -65,7 +65,7 @@ def test_login_and_error_documents_cannot_be_uploaded(content_type):
 
 
 @pytest.mark.parametrize('mode', ['ok', 'expired', 'unavailable', 'changed_size', 'allocation_timeout'])
-def test_pinned_sdk_opens_current_source_after_checkpoint_and_statistics(tmp_path, monkeypatch, mode):
+def test_pinned_sdk_opens_current_source_after_checkpoint_without_statistics(tmp_path, monkeypatch, mode):
     """Exercise the real SDK relay, including its multipart upload thread."""
     row = source(size=SIZE)
     episode = Episode.from_dict(row['episode'])
@@ -116,10 +116,7 @@ def test_pinned_sdk_opens_current_source_after_checkpoint_and_statistics(tmp_pat
 
     def count(*args):
         counts[0] += 1
-        if counts[0] == 2:  # This call is inside the pinned SDK.
-            events.append('baseline')
-            revision[0] += 1
-        return 0
+        pytest.fail("A receipt-based transfer must not read target statistics")
 
     monkeypatch.setattr(continuous.prehrajto, 'uploaded_video_count', count)
 
@@ -146,7 +143,7 @@ def test_pinned_sdk_opens_current_source_after_checkpoint_and_statistics(tmp_pat
     stop, pause = Event(), Event()
     run_transfer([row], state, stop, pause)
     record = state.row(episode)
-    assert events[:6] == ['detail', 'probe', 'intent', 'baseline', 'detail', 'open']
+    assert events[:5] == ['detail', 'probe', 'intent', 'detail', 'open']
     assert all(stream.raw.closed for stream in streams)
     serialized = json.dumps(snapshots)
     assert 'cdn.example' not in serialized and 'download_url' not in serialized
