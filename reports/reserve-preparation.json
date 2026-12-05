@@ -5,9 +5,9 @@
   "prepared_this_run": 0,
   "reserve_total": 40088,
   "queue_total": 48523,
-  "updated_at": "2026-12-05T19:58:59.533635+00:00",
+  "updated_at": "2026-12-05T20:00:17.161827+00:00",
   "workers": 4,
-  "elapsed_seconds": 152.64,
+  "elapsed_seconds": 230.26,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -15,38 +15,37 @@
   "target_stock": 3000,
   "stock": {
     "queue_total": 48523,
-    "ready": 1,
+    "ready": 0,
     "ready_by_account": {
-      "a": 1,
+      "a": 0,
       "b": 0
     },
     "categories": {
-      "completed": 47662,
+      "completed": 47663,
       "allocated": 845,
       "failed": 12,
-      "language_review": 3,
-      "ready": 1
+      "language_review": 3
     },
     "completed_by_account": {
-      "a": 23826,
+      "a": 23827,
       "b": 23836
     },
-    "uploads_last_24h": 293,
-    "uploads_per_hour_24h": 12.21,
-    "stock_hours_24h": 0.08
+    "uploads_last_24h": 292,
+    "uploads_per_hour_24h": 12.17,
+    "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "buffered",
+    "status": "waiting_for_sources",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 200,
-      "b": 585
+      "a": 147,
+      "b": 662
     },
     "preparation_outcomes_last_hour": {
       "transient_original": 2,
-      "inconclusive_subtitles": 10,
       "no_acceptable_original": 3,
-      "prepared": 20,
+      "prepared": 18,
+      "inconclusive_subtitles": 9,
       "no_matches": 13,
       "inconclusive_audio": 2,
       "source_search_unavailable": 4,
@@ -64,12 +63,20 @@
     ]
   },
   "cache": {
-    "search_miss": 16,
+    "search_miss": 17,
     "search_seconds": 425.42,
-    "media_miss": 1,
-    "media_seconds": 3.44
+    "media_miss": 3,
+    "media_seconds": 7.58,
+    "media_hit": 2,
+    "audio_miss": 1,
+    "audio_seconds": 10.92
   },
-  "audio_pipeline": {},
+  "audio_pipeline": {
+    "sample_count": 1,
+    "download_seconds": 6.04,
+    "inference_wait_seconds": 0.0,
+    "inference_seconds": 4.88
+  },
   "productive_seasons": 86,
   "series_paused_this_run": 7,
   "saved_reviewed_this_run": 0,
