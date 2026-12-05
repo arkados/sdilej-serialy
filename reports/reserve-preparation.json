@@ -1,30 +1,31 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "47530325564",
-  "attempted_this_run": 0,
-  "prepared_this_run": 0,
-  "reserve_total": 39968,
-  "queue_total": 48403,
-  "updated_at": "2026-12-05T14:35:12.017995+00:00",
+  "attempted_this_run": 1,
+  "prepared_this_run": 1,
+  "reserve_total": 39969,
+  "queue_total": 48404,
+  "updated_at": "2026-12-05T14:36:27.459515+00:00",
   "workers": 4,
-  "elapsed_seconds": 68.04,
-  "prepared_per_hour": 0.0,
-  "available_this_run": 0,
-  "available_per_hour": 0.0,
+  "elapsed_seconds": 143.48,
+  "prepared_per_hour": 25.09,
+  "available_this_run": 1,
+  "available_per_hour": 25.09,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
-    "queue_total": 48403,
-    "ready": 0,
+    "queue_total": 48404,
+    "ready": 1,
     "ready_by_account": {
       "a": 0,
-      "b": 0
+      "b": 1
     },
     "categories": {
       "completed": 47545,
       "allocated": 843,
       "failed": 12,
-      "language_review": 3
+      "language_review": 3,
+      "ready": 1
     },
     "completed_by_account": {
       "a": 23769,
@@ -32,17 +33,17 @@
     },
     "uploads_last_24h": 310,
     "uploads_per_hour_24h": 12.92,
-    "stock_hours_24h": 0.0
+    "stock_hours_24h": 0.08
   },
   "health": {
-    "status": "waiting_for_sources",
+    "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 706,
-      "b": 744
+      "a": 781,
+      "b": 819
     },
     "preparation_outcomes_last_hour": {
-      "prepared": 12,
+      "prepared": 13,
       "inconclusive_audio": 6,
       "episode_already_assigned": 2,
       "inconclusive_subtitles": 1,
@@ -63,11 +64,20 @@
     ]
   },
   "cache": {
-    "search_miss": 11,
-    "search_seconds": 171.56
+    "search_miss": 15,
+    "search_seconds": 365.71,
+    "media_miss": 1,
+    "media_seconds": 1.63,
+    "audio_miss": 1,
+    "audio_seconds": 8.51
   },
-  "audio_pipeline": {},
-  "productive_seasons": 86,
+  "audio_pipeline": {
+    "sample_count": 1,
+    "download_seconds": 5.32,
+    "inference_wait_seconds": 0.0,
+    "inference_seconds": 3.19
+  },
+  "productive_seasons": 87,
   "series_paused_this_run": 4,
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
@@ -77,7 +87,7 @@
     "deferred": 38
   },
   "statuses": {
-    "prepared": 39968,
+    "prepared": 39969,
     "deferred": 39217
   },
   "requested_series": [
