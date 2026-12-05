@@ -5,28 +5,27 @@
   "prepared_this_run": 1,
   "reserve_total": 40102,
   "queue_total": 48537,
-  "updated_at": "2026-12-05T22:43:58.066204+00:00",
+  "updated_at": "2026-12-05T22:45:23.750472+00:00",
   "workers": 4,
-  "elapsed_seconds": 930.34,
-  "prepared_per_hour": 3.87,
+  "elapsed_seconds": 1016.02,
+  "prepared_per_hour": 3.54,
   "available_this_run": 1,
-  "available_per_hour": 3.87,
+  "available_per_hour": 3.54,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
     "queue_total": 48537,
-    "ready": 1,
+    "ready": 0,
     "ready_by_account": {
-      "a": 1,
+      "a": 0,
       "b": 0
     },
     "categories": {
       "completed": 47678,
       "allocated": 843,
-      "in_flight": 4,
-      "failed": 8,
+      "failed": 12,
       "language_review": 3,
-      "ready": 1
+      "in_flight": 1
     },
     "completed_by_account": {
       "a": 23835,
@@ -34,14 +33,16 @@
     },
     "uploads_last_24h": 278,
     "uploads_per_hour_24h": 11.58,
-    "stock_hours_24h": 0.09
+    "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "buffered",
-    "starved_accounts": [],
+    "status": "starved",
+    "starved_accounts": [
+      "a"
+    ],
     "seconds_since_upload": {
-      "a": 1804,
-      "b": 1572
+      "a": 1891,
+      "b": 1659
     },
     "preparation_outcomes_last_hour": {
       "no_matches": 6,
@@ -67,21 +68,22 @@
     ]
   },
   "cache": {
-    "search_miss": 51,
-    "search_seconds": 1255.42,
+    "search_miss": 54,
+    "search_seconds": 1311.72,
     "search_hit": 2,
-    "media_miss": 23,
-    "media_seconds": 265.35,
-    "media_hit": 20,
-    "audio_miss": 2,
-    "audio_seconds": 51.23,
-    "audio_hit": 10
+    "media_miss": 26,
+    "media_seconds": 274.56,
+    "media_hit": 25,
+    "audio_miss": 3,
+    "audio_seconds": 171.24,
+    "audio_hit": 12
   },
   "audio_pipeline": {
-    "sample_count": 4,
-    "download_seconds": 40.21,
+    "sample_count": 5,
+    "download_seconds": 160.21,
     "inference_wait_seconds": 0.0,
-    "inference_seconds": 10.97
+    "inference_seconds": 10.97,
+    "failures": 1
   },
   "productive_seasons": 83,
   "series_paused_this_run": 6,
