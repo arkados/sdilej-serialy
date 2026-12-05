@@ -59,6 +59,28 @@ def retry_target_reads(session):
     return session
 
 
+def accepted_gateway_response(response):
+    if response.status_code not in (200, 201):
+        return False
+    headers = getattr(response, "headers", {})
+    content_type = headers.get("Content-Type", "").lower()
+    if "text/html" in content_type:
+        return False
+    if "application/json" in content_type:
+        payload = response.json()
+        if not isinstance(payload, dict):
+            return False
+        files = payload.get("files", [])
+        records = [payload, *(files if isinstance(files, list) else [])]
+        for record in records:
+            if isinstance(record, dict) and (
+                record.get("error") or record.get("errors") or record.get("success") is False
+                or record.get("status") in ("error", "failed", "fail")
+            ):
+                return False
+    return True
+
+
 def receipt_requester(state, episode):
     finished = Event()
     finished.set()
@@ -68,7 +90,7 @@ def receipt_requester(state, episode):
             response = requests.post(url, **kwargs)
             encoder = kwargs['data']
             reader = encoder.fields[0][1][1]
-            if response.status_code in (200, 201) and reader.position == reader.total:
+            if accepted_gateway_response(response) and reader.position == reader.total:
                 with state._lock:
                     record = state.row(episode)
                     prepared = record.get('prepared_target') or {}

@@ -19,6 +19,7 @@ def stub_transfer(monkeypatch, refresh):
     monkeypatch.setattr(continuous, 'existing_episode', lambda *a: None)
     monkeypatch.setattr(continuous, 'target_confirmed', lambda *a: True)
     monkeypatch.setattr(continuous.prehrajto, 'uploaded_video_count', lambda _: 0)
+    monkeypatch.setattr(continuous.prehrajto, 'rename_video', lambda *a: None)
     monkeypatch.setattr(continuous.time, 'sleep', lambda _: None)
     monkeypatch.setattr(source_detail, 'resolve_original', lambda _, c: c)
 

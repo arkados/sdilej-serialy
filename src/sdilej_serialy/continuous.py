@@ -94,7 +94,15 @@ def upload_continuously(
         return claim_deadline is not None and time.monotonic() >= claim_deadline
 
     released = state.release_orphaned_claims()
-    pending = collections.deque(rows)
+    pending = collections.deque(
+        row for row in rows
+        if not state.uploaded(Episode.from_dict(row["episode"]))
+    )
+    if not pending and refill_rows is None:
+        return {"released_orphaned_claims": released, "queued": len(rows), "uploaded_or_reconciled": 0,
+                "target_video_count_before": None, "target_video_count_after": None,
+                "claim_deadline_reached": admission_closed()}
+
     known_identities = {str(row["identity"]) for row in rows}
     known_versions = {(str(row['identity']), row.get('_dispatch_repair_checksum')) for row in rows}
     queue_condition = threading.Condition()
@@ -114,7 +122,7 @@ def upload_continuously(
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
         pairs = list(executor.map(login_pair, range(workers)))
-        before = prehrajto.uploaded_video_count(pairs[0][1])
+        before = None if recover_target_errors else prehrajto.uploaded_video_count(pairs[0][1])
         execution = uuid.uuid4().hex
 
         def take_next_row() -> dict | None:
@@ -241,14 +249,15 @@ def upload_continuously(
                                 completed += 1
                                 continue
                         raise TargetPending('Allocated target requires confirmation; no new upload')
-                    existing = existing_episode(target, row["display_name"],
-                                                state.row(episode).get('prepared_target', {}).get('target_video_id'))
-                    if existing:
-                        if require_original_size and state.row(episode).get('prepared_target'):
-                            raise RuntimeError('Recovery transfer is uncertain; retain target for review')
-                        state.success(episode, existing, row["display_name"])
-                        completed += 1
-                        continue
+                    if not recover_target_errors:
+                        existing = existing_episode(target, row["display_name"],
+                                                    state.row(episode).get('prepared_target', {}).get('target_video_id'))
+                        if existing:
+                            if require_original_size and state.row(episode).get('prepared_target'):
+                                raise RuntimeError('Recovery transfer is uncertain; retain target for review')
+                            state.success(episode, existing, row["display_name"])
+                            completed += 1
+                            continue
                     if state.row(episode).get("prepared_target"):
                         raise RuntimeError("Existing upload requires reconciliation")
                     if select_source:
@@ -282,13 +291,7 @@ def upload_continuously(
                     state.row(episode)["prepared_target"] = {"creation_intent": True}
                     state.save()
                     upload_request = receipt_requester(state, episode) if recover_target_errors else None
-                    # The SDK's full-name listing check cannot find moved videos.
-                    # Do not spend five minutes repeating that check: on failure,
-                    # reconcile the accepted full transfer against the saved ID.
-                    options = {'upload_requester': upload_request,
-                               'confirmation_timeout_seconds': 0} if upload_request else {}
-                    # Checkpoints and the SDK's statistics can outlive a media
-                    # URL. Resolve again at its actual GET and retain that stream.
+                    options = dict(upload_requester=upload_request, require_gateway_receipt=True) if upload_request else {}
                     source_request = FreshSourceSession(provider, candidate,
                                                         require_original_size=require_original_size)
                     result = prehrajto.relay_upload(target, source_request, refreshed, row["display_name"], episode.description,
@@ -298,13 +301,18 @@ def upload_continuously(
                         # still awaiting a response. Keep this worker occupied
                         # and retain the allocation until acceptance is durable.
                         upload_request.finished.wait()
-                        if not receipt_matches(state.row(episode)):
+                        record = state.row(episode)
+                        if (not receipt_matches(record)
+                                or str(result.video_id) != str(record["transfer_receipt"]["target_video_id"])):
                             raise TargetPending('Relay returned without a complete accepted-transfer receipt')
-                    if not target_confirmed(target, result.video_id, row["display_name"]):
-                        if recover_target_errors and receipt_matches(state.row(episode)):
-                            raise TargetPending('Accepted transfer awaits matching target listing and statistics')
+                    elif not target_confirmed(target, result.video_id, row["display_name"]):
                         raise RuntimeError("Target listing and statistics did not confirm the uploaded episode")
                     state.success(episode, result.video_id, row["display_name"])
+                    if upload_request:
+                        try:
+                            prehrajto.rename_video(target, result.video_id, row["display_name"])
+                        except (prehrajto.PrehrajtoError, requests.RequestException) as error:
+                            print(f"target_rename_deferred video_id={result.video_id} error={type(error).__name__}", flush=True)
                     completed += 1
                 except Exception as error:
                     if source_request is not None and source_request.failure_before_return is error:
@@ -347,12 +355,12 @@ def upload_continuously(
                         reconciled = None
                         record = state.row(episode)
                         if require_original_size:
-                            if (recover_target_errors and isinstance(error, (prehrajto.PrehrajtoError, TargetPending))
+                            if (recover_target_errors and isinstance(error, prehrajto.PrehrajtoError)
                                     and receipt_matches(record)):
                                 saved_id = record['prepared_target']['target_video_id']
                                 if target_confirmed(target, saved_id, row['display_name']):
                                     reconciled = saved_id
-                        else:
+                        elif not recover_target_errors:
                             reconciled = existing_episode(target, row["display_name"],
                                 record.get('prepared_target', {}).get('target_video_id'))
                     except Exception:
@@ -372,7 +380,7 @@ def upload_continuously(
 
         completed = sum(executor.map(worker, range(workers)))
         try:
-            after = prehrajto.uploaded_video_count(pairs[0][1])
+            after = None if recover_target_errors else prehrajto.uploaded_video_count(pairs[0][1])
         except Exception as error:
             if not recover_target_errors or not transient_http(error):
                 raise

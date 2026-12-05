@@ -321,15 +321,16 @@ def test_real_workers_never_exceed_two_per_account(tmp_path, monkeypatch):
     monkeypatch.setattr(source_detail, 'resolve_original', lambda s, c: c)
     monkeypatch.setattr(continuous, 'existing_episode', lambda *a: None)
     monkeypatch.setattr(continuous, 'target_confirmed', lambda *a: True)
+    monkeypatch.setattr(continuous.prehrajto, 'rename_video', lambda *a: None)
     active = dict(a=0, b=0)
     peak = dict(a=0, b=0)
     lock = threading.Lock()
     barrier = threading.Barrier(4)
     calls = []
     monkeypatch.setattr(resilience.requests, 'post', lambda *a, **k: SimpleNamespace(status_code=201))
-    def relay(target, source, candidate, name, description, on_prepared, upload_requester, confirmation_timeout_seconds):
+    def relay(target, source, candidate, name, description, on_prepared, upload_requester, require_gateway_receipt):
         assert callable(upload_requester)
-        assert confirmation_timeout_seconds == 0
+        assert require_gateway_receipt
         alias = target.alias
         with lock:
             active[alias] += 1

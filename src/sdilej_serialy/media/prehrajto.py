@@ -254,6 +254,7 @@ def relay_upload(
     description: str = "",
     *,
     on_prepared: Callable[[str, int], None] | None = None,
+    require_gateway_receipt: bool = False,
     upload_requester: Callable[..., requests.Response] | None = None,
     stall_timeout_seconds: float = 300,
     monitor_interval_seconds: float = 10,
@@ -271,7 +272,7 @@ def relay_upload(
     mime_type = candidate.mime_type or mimetypes.guess_type(upload_name)[0]
     mime_type = mime_type or "application/octet-stream"
 
-    baseline_count = uploaded_video_count(target_session)
+    baseline_count = None if require_gateway_receipt else uploaded_video_count(target_session)
     source_response = source_session.get(
         candidate.download_url,
         headers={
@@ -344,7 +345,7 @@ def relay_upload(
                     ) from upload_result["error"]
                 response = upload_result["response"]
                 break
-            if reader.position < size:
+            if require_gateway_receipt or reader.position < size:
                 if time.monotonic() - reader.last_progress_at >= stall_timeout_seconds:
                     raise PrehrajtoError(
                         "Relay upload made no progress before timeout",
@@ -378,6 +379,8 @@ def relay_upload(
                 f"Source ended after {reader.position} of {size} bytes",
                 target_video_id=video_id,
             )
+        if require_gateway_receipt:
+            return UploadResult(video_id, size, reader.position)
         rename_video(target_session, video_id, display_name)
         confirmation_deadline = time.monotonic() + confirmation_timeout_seconds
         while not upload_confirmed_after_baseline(
