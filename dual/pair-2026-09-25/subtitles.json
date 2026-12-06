@@ -3715,11 +3715,12 @@
       "processing_guard_revision": 1,
       "listing_page": 26,
       "detail_url": "https://prehraj.to/monty-pythonuv-letajici-cirkus-s01e13-13-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/a6900c72ba399345",
-      "checked_at": "2026-12-06T01:23:21.528351+00:00",
-      "retry_after": "2026-12-06T01:38:21.528366+00:00",
+      "checked_at": "2026-12-06T18:26:00.668353+00:00",
+      "retry_after": "2026-12-06T18:41:00.668373+00:00",
       "listing_search_offset": 16,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -3734,7 +3735,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4936,5 +4947,5 @@
       "retry_after": "2026-11-30T02:09:37.282198+00:00"
     }
   },
-  "updated_at": "2026-12-06T18:24:04.603800+00:00"
+  "updated_at": "2026-12-06T18:26:00.668386+00:00"
 }
