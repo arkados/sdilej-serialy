@@ -134663,16 +134663,46 @@
       "queue_rank": 48678
     },
     "51:2:6": {
-      "at": "2026-12-06T08:03:54.242645+00:00",
+      "at": "2026-12-06T14:17:59.910153+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "transient_original",
-      "elapsed_seconds": 712.87,
+      "reason": "source_search_unavailable",
+      "error": {
+        "type": "SearchUnavailable",
+        "frames": [
+          {
+            "file": "episodes.py",
+            "function": "_inspect",
+            "line": 370
+          },
+          {
+            "file": "source_audit.py",
+            "function": "_get",
+            "line": 118
+          },
+          {
+            "file": "episodes.py",
+            "function": "_get",
+            "line": 258
+          },
+          {
+            "file": "search_health.py",
+            "function": "wait",
+            "line": 202
+          },
+          {
+            "file": "search_health.py",
+            "function": "wait",
+            "line": 84
+          }
+        ]
+      },
+      "elapsed_seconds": 516.59,
       "consecutive_failures": 11,
-      "retry_after": "2026-12-06T14:16:52.136291+00:00"
+      "retry_after": "2026-12-06T14:35:38.794751+00:00"
     },
     "51:2:8": {
       "at": "2026-12-06T08:57:08.421280+00:00",
@@ -1405276,7 +1405306,7 @@
       "queue_rank": 48694
     }
   },
-  "updated_at": "2026-12-06T14:26:16.108905+00:00",
+  "updated_at": "2026-12-06T14:26:40.833435+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
