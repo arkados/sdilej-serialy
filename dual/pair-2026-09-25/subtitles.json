@@ -3626,8 +3626,8 @@
       "processing_guard_revision": 1,
       "listing_page": 27,
       "detail_url": "https://prehraj.to/vinland-saga-s01e16-16-epizoda-sd-cz-titulky-titulky-cekaji-mp4/0577eb1abf7092a7",
-      "checked_at": "2026-12-06T01:22:59.221574+00:00",
-      "retry_after": "2026-12-06T01:37:59.221587+00:00",
+      "checked_at": "2026-12-06T18:24:04.603768+00:00",
+      "retry_after": "2026-12-06T18:39:04.603788+00:00",
       "intent": {
         "filename": "episode-31453120-cs-3980a1e0ead932cc.srt",
         "sha256": "3980a1e0ead932cca3e626507ccbd0c035a0c0bcbde62cca8f6c8f2d872bd807",
@@ -3636,7 +3636,8 @@
       },
       "listing_search_offset": 16,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -3651,7 +3652,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4925,5 +4936,5 @@
       "retry_after": "2026-11-30T02:09:37.282198+00:00"
     }
   },
-  "updated_at": "2026-12-06T18:22:26.012157+00:00"
+  "updated_at": "2026-12-06T18:24:04.603800+00:00"
 }
