@@ -126528,14 +126528,16 @@
       "retry_after": "2026-11-29T08:23:34.933534+00:00"
     },
     "8048:1:2": {
-      "at": "2026-10-10T15:54:39.510628+00:00",
+      "at": "2026-12-06T05:01:48.073149+00:00",
       "status": "deferred",
-      "preparation_revision": 3,
       "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
       "reason": "no_matches",
-      "elapsed_seconds": 11.75,
-      "consecutive_failures": 1,
-      "retry_after": "2026-10-11T15:54:54.338212+00:00"
+      "elapsed_seconds": 47.11,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-07T05:02:35.183326+00:00"
     },
     "8048:1:3": {
       "at": "2026-10-10T15:54:54.338582+00:00",
@@ -1404165,9 +1404167,23 @@
       "elapsed_seconds": 530.28,
       "source_id": "29662628",
       "queue_rank": 48599
+    },
+    "156:2:7": {
+      "at": "2026-12-06T04:57:10.066589+00:00",
+      "status": "prepared",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9636510014533997,
+      "observed_source_id": "29780401",
+      "elapsed_seconds": 277.25,
+      "source_id": "29780401",
+      "queue_rank": 48600
     }
   },
-  "updated_at": "2026-12-06T05:01:19.867671+00:00",
+  "updated_at": "2026-12-06T05:02:41.297881+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1411231,7 +1411247,7 @@
     },
     "156": {
       "misses": [],
-      "updated_at": "2026-12-06T05:01:03.049895+00:00"
+      "updated_at": "2026-12-06T05:01:47.316573+00:00"
     },
     "1565": {
       "misses": [],
@@ -1419718,9 +1419734,10 @@
     },
     "8048": {
       "misses": [
-        "8048:1:1"
+        "8048:1:1",
+        "8048:1:2"
       ],
-      "updated_at": "2026-11-28T08:23:34.933543+00:00"
+      "updated_at": "2026-12-06T05:02:35.183358+00:00"
     },
     "8152": {
       "misses": [
@@ -1422090,12 +1422107,12 @@
     }
   },
   "discovery_progress": {
-    "last_series": 5886,
+    "last_series": 8152,
     "last_series_order": [
       false,
       -8.6,
-      -3239,
-      5886
+      -2327,
+      8152
     ]
   },
   "czech_fallback_revision": 1
