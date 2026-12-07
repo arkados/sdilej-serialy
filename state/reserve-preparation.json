@@ -34258,19 +34258,46 @@
       "retry_after": "2026-12-08T00:19:31.261497+00:00"
     },
     "201:6:4": {
-      "at": "2026-12-06T17:33:53.025551+00:00",
+      "at": "2026-12-07T17:50:33.495016+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "observed_audio_language": "en",
-      "observed_language_probability": 0.988698422908783,
-      "observed_source_id": "21026121",
-      "reason": "inconclusive_subtitles",
-      "elapsed_seconds": 778.75,
+      "reason": "source_search_unavailable",
+      "error": {
+        "type": "SearchUnavailable",
+        "frames": [
+          {
+            "file": "episodes.py",
+            "function": "_inspect",
+            "line": 370
+          },
+          {
+            "file": "source_audit.py",
+            "function": "_get",
+            "line": 118
+          },
+          {
+            "file": "episodes.py",
+            "function": "_get",
+            "line": 258
+          },
+          {
+            "file": "search_health.py",
+            "function": "wait",
+            "line": 202
+          },
+          {
+            "file": "search_health.py",
+            "function": "wait",
+            "line": 84
+          }
+        ]
+      },
+      "elapsed_seconds": 433.21,
       "consecutive_failures": 17,
-      "retry_after": "2026-12-07T17:48:12.342702+00:00"
+      "retry_after": "2026-12-07T18:07:36.935014+00:00"
     },
     "201:6:5": {
       "at": "2026-12-06T22:32:11.463950+00:00",
@@ -1409534,7 +1409561,7 @@
       "retry_after": "2026-12-07T18:07:36.935000+00:00"
     }
   },
-  "updated_at": "2026-12-07T17:57:49.368041+00:00",
+  "updated_at": "2026-12-07T17:58:23.464130+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
