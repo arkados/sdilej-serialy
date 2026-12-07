@@ -7777,7 +7777,7 @@
       "retry_after": "2026-11-27T18:43:03.747797+00:00"
     },
     "4815:1:2": {
-      "at": "2026-12-07T21:34:43.262340+00:00",
+      "at": "2026-12-07T22:35:21.955275+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
@@ -7787,9 +7787,9 @@
       "observed_language_probability": 0.964043915271759,
       "observed_source_id": "11913819",
       "reason": "inconclusive_subtitles",
-      "elapsed_seconds": 854.42,
-      "consecutive_failures": 81,
-      "retry_after": "2026-12-08T21:48:57.681334+00:00"
+      "elapsed_seconds": 748.61,
+      "consecutive_failures": 82,
+      "retry_after": "2026-12-08T22:47:50.563455+00:00"
     },
     "4815:1:3": {
       "at": "2026-12-05T16:48:11.978908+00:00",
@@ -42676,16 +42676,16 @@
       "queue_rank": 47261
     },
     "2216:1:1": {
-      "at": "2026-12-07T21:37:41.892469+00:00",
+      "at": "2026-12-07T22:46:30.146342+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
       "reason": "no_matches",
-      "elapsed_seconds": 288.61,
-      "consecutive_failures": 196,
-      "retry_after": "2026-12-08T21:42:30.499930+00:00"
+      "elapsed_seconds": 90.74,
+      "consecutive_failures": 197,
+      "retry_after": "2026-12-08T22:48:00.884430+00:00"
     },
     "2216:1:2": {
       "at": "2026-12-07T21:42:31.312061+00:00",
@@ -60868,7 +60868,7 @@
       "retry_after": "2026-12-08T22:36:01.866842+00:00"
     },
     "1103:3:18": {
-      "at": "2026-12-07T21:08:43.125179+00:00",
+      "at": "2026-12-07T22:43:22.883261+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
@@ -60877,10 +60877,35 @@
       "observed_audio_language": "en",
       "observed_language_probability": 0.9787792563438416,
       "observed_source_id": "33320357",
-      "reason": "inconclusive_subtitles",
-      "elapsed_seconds": 252.76,
-      "consecutive_failures": 17,
-      "retry_after": "2026-12-08T21:14:47.149483+00:00"
+      "reason": "SubtitleUnavailable",
+      "error": {
+        "type": "SubtitleUnavailable",
+        "frames": [
+          {
+            "file": "czech_fallback.py",
+            "function": "inspect_episode",
+            "line": 40
+          },
+          {
+            "file": "subtitle_policy.py",
+            "function": "discover_subtitled",
+            "line": 107
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "inspect_burned_in",
+            "line": 117
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "run_private",
+            "line": 29
+          }
+        ]
+      },
+      "elapsed_seconds": 251.03,
+      "consecutive_failures": 18,
+      "retry_after": "2026-12-08T22:47:40.591403+00:00"
     },
     "47:11:22": {
       "at": "2026-10-05T09:12:43.424968+00:00",
@@ -1409923,7 +1409948,7 @@
       "retry_after": "2026-12-07T22:57:10.660854+00:00"
     }
   },
-  "updated_at": "2026-12-07T22:47:17.023060+00:00",
+  "updated_at": "2026-12-07T22:48:45.059509+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1424128,7 +1424153,7 @@
       "misses": [
         "4815:1:2"
       ],
-      "updated_at": "2026-12-07T21:48:57.681364+00:00"
+      "updated_at": "2026-12-07T22:47:50.563480+00:00"
     },
     "2302": {
       "misses": [
@@ -1425596,12 +1425621,12 @@
     },
     "1103": {
       "misses": [
-        "1103:3:17",
         "1103:3:3",
-        "1103:3:15"
+        "1103:3:15",
+        "1103:3:18"
       ],
-      "updated_at": "2026-12-07T22:46:29.173240+00:00",
-      "retry_after": "2026-12-07T23:16:29.173240+00:00"
+      "updated_at": "2026-12-07T22:47:40.591437+00:00",
+      "retry_after": "2026-12-07T23:17:40.591437+00:00"
     },
     "1072": {
       "misses": [
@@ -1426370,7 +1426395,7 @@
         "2216:1:1",
         "2216:1:2"
       ],
-      "updated_at": "2026-12-07T21:44:34.720208+00:00"
+      "updated_at": "2026-12-07T22:48:00.884458+00:00"
     },
     "137": {
       "misses": [
