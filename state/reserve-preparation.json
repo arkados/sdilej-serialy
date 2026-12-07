@@ -158167,16 +158167,46 @@
       "queue_rank": 17643
     },
     "955:1:3": {
-      "at": "2026-12-07T00:48:58.758814+00:00",
+      "at": "2026-12-07T07:04:30.152791+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "transient_original",
-      "elapsed_seconds": 921.22,
+      "reason": "source_search_unavailable",
+      "error": {
+        "type": "SearchUnavailable",
+        "frames": [
+          {
+            "file": "episodes.py",
+            "function": "_inspect",
+            "line": 370
+          },
+          {
+            "file": "source_audit.py",
+            "function": "_get",
+            "line": 118
+          },
+          {
+            "file": "episodes.py",
+            "function": "_get",
+            "line": 258
+          },
+          {
+            "file": "search_health.py",
+            "function": "wait",
+            "line": 202
+          },
+          {
+            "file": "search_health.py",
+            "function": "wait",
+            "line": 84
+          }
+        ]
+      },
+      "elapsed_seconds": 477.81,
       "consecutive_failures": 22,
-      "retry_after": "2026-12-07T07:04:19.981208+00:00"
+      "retry_after": "2026-12-07T07:22:06.173209+00:00"
     },
     "955:1:4": {
       "at": "2026-11-12T05:21:05.139592+00:00",
@@ -1408434,9 +1408464,21 @@
       "elapsed_seconds": 318.82,
       "consecutive_failures": 0,
       "retry_after": "2026-12-07T07:22:06.173209+00:00"
+    },
+    "2727:2:15": {
+      "at": "2026-12-07T07:12:05.962217+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "source_search_unavailable",
+      "elapsed_seconds": 13.02,
+      "consecutive_failures": 0,
+      "retry_after": "2026-12-07T07:22:06.173217+00:00"
     }
   },
-  "updated_at": "2026-12-07T07:12:18.646693+00:00",
+  "updated_at": "2026-12-07T07:12:32.453001+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
