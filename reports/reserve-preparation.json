@@ -1,16 +1,16 @@
 {
   "generation": "pair-2026-09-25",
-  "run_id": "47715146262",
-  "attempted_this_run": 88,
-  "prepared_this_run": 37,
+  "run_id": "47723858388",
+  "attempted_this_run": 0,
+  "prepared_this_run": 0,
   "reserve_total": 40437,
   "queue_total": 48872,
-  "updated_at": "2026-12-07T00:39:05.395664+00:00",
+  "updated_at": "2026-12-07T00:50:00.586078+00:00",
   "workers": 4,
-  "elapsed_seconds": 4448.38,
-  "prepared_per_hour": 29.94,
-  "available_this_run": 37,
-  "available_per_hour": 29.94,
+  "elapsed_seconds": 69.54,
+  "prepared_per_hour": 0.0,
+  "available_this_run": 0,
+  "available_per_hour": 0.0,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
@@ -39,22 +39,22 @@
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 289,
-      "b": 199
+      "a": 944,
+      "b": 854
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 20,
       "inconclusive_audio": 4,
-      "inconclusive_subtitles": 7,
-      "prepared": 36,
+      "inconclusive_subtitles": 5,
       "no_acceptable_original": 4,
+      "prepared": 30,
       "source_search_unavailable": 4,
-      "verified_non_czech": 2,
+      "no_matches": 16,
+      "verified_non_czech": 1,
       "transient_original": 1,
       "transient_search": 1
     }
   },
-  "indexed_candidates_in_scan": 628,
+  "indexed_candidates_in_scan": 551,
   "discovery_progress": {
     "last_series": 571,
     "last_series_order": [
@@ -65,25 +65,13 @@
     ]
   },
   "cache": {
-    "search_miss": 442,
-    "search_seconds": 4293.04,
-    "search_hit": 18,
-    "media_miss": 248,
-    "media_seconds": 1102.64,
-    "audio_miss": 125,
-    "media_hit": 115,
-    "audio_seconds": 3690.7,
-    "audio_hit": 36
+    "search_miss": 11,
+    "search_seconds": 174.23,
+    "search_hit": 1
   },
-  "audio_pipeline": {
-    "sample_count": 214,
-    "download_seconds": 2970.61,
-    "inference_wait_seconds": 56.01,
-    "inference_seconds": 662.81,
-    "failures": 8
-  },
+  "audio_pipeline": {},
   "productive_seasons": 78,
-  "series_paused_this_run": 8,
+  "series_paused_this_run": 9,
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
@@ -2874,48 +2862,15 @@
     }
   ],
   "search_health": {
-    "status": "paused",
+    "status": "probe_due",
     "consecutive_failures": 2,
-    "retry_seconds": 565,
-    "failed_cycles_this_run": 2,
-    "control_requests": 32,
+    "retry_seconds": 0,
+    "failed_cycles_this_run": 0,
+    "control_requests": 0,
     "request_gap_seconds": 8,
-    "restart_required": true,
+    "restart_required": false,
     "last_request_limit": null,
-    "resume_after": "2026-12-07T00:48:30.282478+00:00",
-    "controls": [
-      {
-        "path": "/teorie-velkeho-tresku/s/-6",
-        "status": 200,
-        "response_bytes": 189439,
-        "parsed_candidates": 0,
-        "body_sha256": "1207f22012c1730f579c1ab4b0061b7f7b7fa329914bed85846ebf2fd2d613db",
-        "video_box_count": 0,
-        "heading_matches_query": true,
-        "password_field_present": false,
-        "fallback_notice_present": false,
-        "request_limit_notice_present": false,
-        "cache_age_seconds": null,
-        "response_path": "/teorie-velkeho-tresku/s/-6",
-        "unexpected_origin": false,
-        "checked_at": "2026-12-07T00:38:26.271595+00:00"
-      },
-      {
-        "path": "/doktor-martin/s/-6",
-        "status": 200,
-        "response_bytes": 189271,
-        "parsed_candidates": 0,
-        "body_sha256": "bbf9c2adbe98ccbaa62880122dffa38af713af38ddd0eb76b1c4b8e6c22d7d51",
-        "video_box_count": 0,
-        "heading_matches_query": true,
-        "password_field_present": false,
-        "fallback_notice_present": false,
-        "request_limit_notice_present": false,
-        "cache_age_seconds": null,
-        "response_path": "/doktor-martin/s/-6",
-        "unexpected_origin": false,
-        "checked_at": "2026-12-07T00:38:30.282415+00:00"
-      }
-    ]
+    "resume_after": null,
+    "controls": []
   }
 }
