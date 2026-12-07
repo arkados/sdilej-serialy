@@ -5,9 +5,9 @@
   "prepared_this_run": 0,
   "reserve_total": 40437,
   "queue_total": 48872,
-  "updated_at": "2026-12-07T00:59:36.953228+00:00",
+  "updated_at": "2026-12-07T01:03:23.390430+00:00",
   "workers": 4,
-  "elapsed_seconds": 645.91,
+  "elapsed_seconds": 872.35,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -15,18 +15,18 @@
   "target_stock": 3000,
   "stock": {
     "queue_total": 48872,
-    "ready": 2,
+    "ready": 1,
     "ready_by_account": {
       "a": 1,
-      "b": 1
+      "b": 0
     },
     "categories": {
       "completed": 48012,
       "allocated": 843,
-      "failed": 9,
-      "in_flight": 3,
+      "failed": 12,
       "language_review": 3,
-      "ready": 2
+      "ready": 1,
+      "in_flight": 1
     },
     "completed_by_account": {
       "a": 24002,
@@ -34,20 +34,20 @@
     },
     "uploads_last_24h": 299,
     "uploads_per_hour_24h": 12.46,
-    "stock_hours_24h": 0.16
+    "stock_hours_24h": 0.08
   },
   "health": {
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 1520,
-      "b": 1430
+      "a": 1747,
+      "b": 1657
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 15,
+      "no_matches": 12,
       "inconclusive_audio": 3,
-      "inconclusive_subtitles": 5,
-      "prepared": 21,
+      "inconclusive_subtitles": 3,
+      "prepared": 19,
       "source_search_unavailable": 4,
       "no_acceptable_original": 3,
       "verified_non_czech": 1,
@@ -66,16 +66,23 @@
     ]
   },
   "cache": {
-    "search_miss": 28,
-    "search_seconds": 859.91,
+    "search_miss": 32,
+    "search_seconds": 902.19,
     "search_hit": 2,
-    "media_miss": 9,
-    "media_seconds": 26.7,
-    "media_hit": 15
+    "media_miss": 15,
+    "media_seconds": 47.66,
+    "media_hit": 29,
+    "audio_miss": 2,
+    "audio_hit": 8,
+    "audio_seconds": 120.1
   },
-  "audio_pipeline": {},
+  "audio_pipeline": {
+    "sample_count": 1,
+    "download_seconds": 120.1,
+    "failures": 1
+  },
   "productive_seasons": 78,
-  "series_paused_this_run": 7,
+  "series_paused_this_run": 6,
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
@@ -2871,7 +2878,7 @@
     "retry_seconds": 0,
     "failed_cycles_this_run": 0,
     "control_requests": 2,
-    "request_gap_seconds": 8,
+    "request_gap_seconds": 4.0,
     "restart_required": false,
     "last_request_limit": null,
     "resume_after": null,
