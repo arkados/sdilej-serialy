@@ -163725,21 +163725,46 @@
       "retry_after": "2026-11-02T02:36:33.778710+00:00"
     },
     "1299:1:2": {
-      "at": "2026-11-12T11:23:38.543927+00:00",
+      "at": "2026-12-07T09:31:19.335034+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
-      "reason": "verified_non_czech",
-      "observed_audio_language": "en",
-      "observed_language_probability": 0.9918199777603149,
-      "observed_source_id": "34910510",
-      "elapsed_seconds": 401.05,
+      "czech_fallback_revision": 1,
+      "reason": "source_search_unavailable",
+      "error": {
+        "type": "SearchUnavailable",
+        "frames": [
+          {
+            "file": "episodes.py",
+            "function": "_inspect",
+            "line": 370
+          },
+          {
+            "file": "source_audit.py",
+            "function": "_get",
+            "line": 118
+          },
+          {
+            "file": "episodes.py",
+            "function": "_get",
+            "line": 258
+          },
+          {
+            "file": "search_health.py",
+            "function": "wait",
+            "line": 202
+          },
+          {
+            "file": "search_health.py",
+            "function": "wait",
+            "line": 84
+          }
+        ]
+      },
+      "elapsed_seconds": 472.69,
       "consecutive_failures": 6,
-      "retry_after": "2026-11-13T11:30:20.431535+00:00"
+      "retry_after": "2026-12-07T09:49:08.211429+00:00"
     },
     "1299:1:5": {
       "at": "2026-11-11T11:57:06.720267+00:00",
@@ -1408582,9 +1408607,21 @@
       "elapsed_seconds": 72.69,
       "source_id": "10022028",
       "queue_rank": 49017
+    },
+    "2727:4:23": {
+      "at": "2026-12-07T09:34:49.738705+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "source_search_unavailable",
+      "elapsed_seconds": 258.47,
+      "consecutive_failures": 0,
+      "retry_after": "2026-12-07T09:49:08.211419+00:00"
     }
   },
-  "updated_at": "2026-12-07T09:38:13.173983+00:00",
+  "updated_at": "2026-12-07T09:39:24.129250+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
