@@ -166078,14 +166078,44 @@
       "retry_after": "2026-12-09T19:32:11.780779+00:00"
     },
     "1491:1:1": {
-      "at": "2026-10-18T15:41:49.289717+00:00",
+      "at": "2026-12-08T19:31:26.585886+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
-      "reason": "verified_non_czech",
-      "elapsed_seconds": 78.06,
-      "consecutive_failures": 6,
-      "retry_after": "2026-10-19T15:43:07.351445+00:00"
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "en",
+      "observed_language_probability": 0.9915207028388977,
+      "observed_source_id": "30455223",
+      "reason": "SubtitleUnavailable",
+      "error": {
+        "type": "SubtitleUnavailable",
+        "frames": [
+          {
+            "file": "czech_fallback.py",
+            "function": "inspect_episode",
+            "line": 40
+          },
+          {
+            "file": "subtitle_policy.py",
+            "function": "discover_subtitled",
+            "line": 107
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "inspect_burned_in",
+            "line": 117
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "run_private",
+            "line": 29
+          }
+        ]
+      },
+      "elapsed_seconds": 192.13,
+      "consecutive_failures": 7,
+      "retry_after": "2026-12-09T19:34:39.772534+00:00"
     },
     "161:3:17": {
       "at": "2026-10-17T01:07:55.414271+00:00",
@@ -183906,82 +183936,44 @@
       "retry_after": "2026-10-24T07:15:20.587615+00:00"
     },
     "9969:2:2": {
-      "at": "2026-10-24T06:14:55.256508+00:00",
+      "at": "2026-12-08T19:31:24.256395+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 1,
-      "method": "discovery",
-      "reason": "transient_search",
-      "elapsed_seconds": 65.31,
-      "search_evidence": [
-        {
-          "path": "/bojite-se-tmy-s02e02/s/-6",
-          "status": 200,
-          "response_bytes": 189598,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/bojite-se-tmy/s/-6",
-          "status": 200,
-          "response_bytes": 189451,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/are-you-afraid-of-the-dark-s02e02/s/-6",
-          "status": 200,
-          "response_bytes": 189871,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/are-you-afraid-of-the-dark/s/-6",
-          "status": 200,
-          "response_bytes": 189724,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/bojite-se-tmy-s02e02/s/-6",
-          "status": 200,
-          "response_bytes": 189598,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/bojite-se-tmy/s/-6",
-          "status": 200,
-          "response_bytes": 189451,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/are-you-afraid-of-the-dark-s02e02/s/-6",
-          "status": 200,
-          "response_bytes": 189871,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/are-you-afraid-of-the-dark/s/-6",
-          "status": 200,
-          "response_bytes": 189724,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 3,
-      "retry_after": "2026-10-24T07:16:00.569429+00:00"
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "en",
+      "observed_language_probability": 0.9900994896888733,
+      "observed_source_id": "32093719",
+      "reason": "SubtitleUnavailable",
+      "error": {
+        "type": "SubtitleUnavailable",
+        "frames": [
+          {
+            "file": "czech_fallback.py",
+            "function": "inspect_episode",
+            "line": 40
+          },
+          {
+            "file": "subtitle_policy.py",
+            "function": "discover_subtitled",
+            "line": 107
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "inspect_burned_in",
+            "line": 117
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "run_private",
+            "line": 29
+          }
+        ]
+      },
+      "elapsed_seconds": 194.31,
+      "consecutive_failures": 4,
+      "retry_after": "2026-12-09T19:34:38.567964+00:00"
     },
     "9689:1:2": {
       "at": "2026-10-22T04:35:04.926626+00:00",
@@ -1413179,7 +1413171,7 @@
       "queue_rank": 49414
     }
   },
-  "updated_at": "2026-12-08T19:33:38.860258+00:00",
+  "updated_at": "2026-12-08T19:34:52.631427+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1417835,9 +1417827,10 @@
     },
     "1491": {
       "misses": [
-        "1491:2:9"
+        "1491:2:9",
+        "1491:1:1"
       ],
-      "updated_at": "2026-12-08T17:02:26.442293+00:00"
+      "updated_at": "2026-12-08T19:34:39.772574+00:00"
     },
     "2866": {
       "misses": [
@@ -1431906,9 +1431899,10 @@
     },
     "9969": {
       "misses": [
-        "9969:2:1"
+        "9969:2:1",
+        "9969:2:2"
       ],
-      "updated_at": "2026-12-08T19:15:01.889596+00:00"
+      "updated_at": "2026-12-08T19:34:38.568000+00:00"
     },
     "2966": {
       "misses": [
