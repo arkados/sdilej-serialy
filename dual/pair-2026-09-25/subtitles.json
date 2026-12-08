@@ -457,11 +457,12 @@
       "processing_guard_revision": 1,
       "listing_page": 284,
       "detail_url": "https://prehraj.to/lov-s01e02-v-moci-rocnich-obdobi-1080p-cz-titulky-titulky-cekaji-mp4/f8ebd239920b5f22",
-      "checked_at": "2026-12-08T08:22:28.600709+00:00",
-      "retry_after": "2026-12-08T08:37:28.600725+00:00",
+      "checked_at": "2026-12-08T20:42:50.087798+00:00",
+      "retry_after": "2026-12-08T20:57:50.087819+00:00",
       "listing_search_offset": 4,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -476,7 +477,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4925,5 +4936,5 @@
       "retry_after": "2026-11-30T02:09:37.282198+00:00"
     }
   },
-  "updated_at": "2026-12-08T20:40:52.246566+00:00"
+  "updated_at": "2026-12-08T20:42:50.087832+00:00"
 }
