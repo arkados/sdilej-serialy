@@ -1,16 +1,16 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "48037547571",
-  "attempted_this_run": 21,
+  "attempted_this_run": 23,
   "prepared_this_run": 2,
   "reserve_total": 40865,
   "queue_total": 49300,
-  "updated_at": "2026-12-08T10:53:09.813045+00:00",
+  "updated_at": "2026-12-08T10:54:28.554154+00:00",
   "workers": 4,
-  "elapsed_seconds": 1851.0,
-  "prepared_per_hour": 3.89,
+  "elapsed_seconds": 1929.74,
+  "prepared_per_hour": 3.73,
   "available_this_run": 2,
-  "available_per_hour": 3.89,
+  "available_per_hour": 3.73,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
@@ -21,25 +21,25 @@
       "b": 0
     },
     "categories": {
-      "completed": 48441,
-      "allocated": 844,
+      "completed": 48442,
+      "allocated": 843,
       "failed": 12,
       "language_review": 3
     },
     "completed_by_account": {
       "a": 24217,
-      "b": 24224
+      "b": 24225
     },
-    "uploads_last_24h": 281,
-    "uploads_per_hour_24h": 11.71,
+    "uploads_last_24h": 282,
+    "uploads_per_hour_24h": 11.75,
     "stock_hours_24h": 0.0
   },
   "health": {
     "status": "waiting_for_sources",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 639,
-      "b": 1436
+      "a": 718,
+      "b": 116
     },
     "preparation_outcomes_last_hour": {
       "no_matches": 4,
@@ -48,9 +48,9 @@
       "SubtitleUnavailable": 1,
       "inconclusive_audio": 1,
       "prepared": 6,
-      "transient_search": 4,
+      "transient_search": 5,
       "transient_original": 4,
-      "source_search_unavailable": 2,
+      "source_search_unavailable": 3,
       "no_english_czech_subtitles": 1,
       "source_already_assigned": 1
     }
@@ -66,11 +66,11 @@
     ]
   },
   "cache": {
-    "search_miss": 139,
-    "search_seconds": 2265.77,
+    "search_miss": 146,
+    "search_seconds": 2339.14,
     "media_miss": 56,
     "media_seconds": 301.71,
-    "media_hit": 118,
+    "media_hit": 122,
     "audio_miss": 12,
     "audio_seconds": 376.47,
     "audio_hit": 34,
@@ -2875,23 +2875,23 @@
     }
   ],
   "search_health": {
-    "status": "healthy",
-    "consecutive_failures": 0,
-    "retry_seconds": 0,
-    "failed_cycles_this_run": 0,
-    "control_requests": 7,
-    "request_gap_seconds": 2,
+    "status": "paused",
+    "consecutive_failures": 1,
+    "retry_seconds": 259,
+    "failed_cycles_this_run": 1,
+    "control_requests": 11,
+    "request_gap_seconds": 4,
     "restart_required": false,
     "last_request_limit": null,
-    "resume_after": null,
+    "resume_after": "2026-12-08T10:58:47.534523+00:00",
     "controls": [
       {
         "path": "/teorie-velkeho-tresku/s/-6",
         "status": 200,
-        "response_bytes": 724906,
-        "parsed_candidates": 412,
-        "body_sha256": "5186bb5fbae1c3259cbfc4c9fc9fc0524479b616b9d203f482f09a0215507509",
-        "video_box_count": 465,
+        "response_bytes": 189439,
+        "parsed_candidates": 0,
+        "body_sha256": "4b720ae1c069581a7c8d999dde0ca96d6eb3958c01ad20a96f781e82f16bfde9",
+        "video_box_count": 0,
         "heading_matches_query": true,
         "password_field_present": false,
         "fallback_notice_present": false,
@@ -2899,7 +2899,23 @@
         "cache_age_seconds": null,
         "response_path": "/teorie-velkeho-tresku/s/-6",
         "unexpected_origin": false,
-        "checked_at": "2026-12-08T10:52:27.421657+00:00"
+        "checked_at": "2026-12-08T10:53:43.561888+00:00"
+      },
+      {
+        "path": "/doktor-martin/s/-6",
+        "status": 200,
+        "response_bytes": 189271,
+        "parsed_candidates": 0,
+        "body_sha256": "56128b2cf704a05b13242a42fd32fa0887465eac1d941ca381df49ad630fe6a8",
+        "video_box_count": 0,
+        "heading_matches_query": true,
+        "password_field_present": false,
+        "fallback_notice_present": false,
+        "request_limit_notice_present": false,
+        "cache_age_seconds": null,
+        "response_path": "/doktor-martin/s/-6",
+        "unexpected_origin": false,
+        "checked_at": "2026-12-08T10:53:47.534457+00:00"
       }
     ]
   }
