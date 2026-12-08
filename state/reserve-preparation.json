@@ -60878,7 +60878,7 @@
       "retry_after": "2026-12-09T14:35:22.249378+00:00"
     },
     "1103:3:18": {
-      "at": "2026-12-08T12:52:34.194615+00:00",
+      "at": "2026-12-08T14:32:13.739269+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
@@ -60887,10 +60887,35 @@
       "observed_audio_language": "en",
       "observed_language_probability": 0.9830629825592041,
       "observed_source_id": "33320357",
-      "reason": "inconclusive_subtitles",
-      "elapsed_seconds": 177.73,
-      "consecutive_failures": 30,
-      "retry_after": "2026-12-09T12:55:36.475708+00:00"
+      "reason": "SubtitleUnavailable",
+      "error": {
+        "type": "SubtitleUnavailable",
+        "frames": [
+          {
+            "file": "czech_fallback.py",
+            "function": "inspect_episode",
+            "line": 40
+          },
+          {
+            "file": "subtitle_policy.py",
+            "function": "discover_subtitled",
+            "line": 107
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "inspect_burned_in",
+            "line": 117
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "run_private",
+            "line": 29
+          }
+        ]
+      },
+      "elapsed_seconds": 284.64,
+      "consecutive_failures": 31,
+      "retry_after": "2026-12-09T14:37:13.154604+00:00"
     },
     "47:11:22": {
       "at": "2026-10-05T09:12:43.424968+00:00",
@@ -63071,7 +63096,7 @@
       "queue_rank": 12568
     },
     "1103:3:19": {
-      "at": "2026-12-08T11:28:21.018706+00:00",
+      "at": "2026-12-08T14:32:17.155469+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
@@ -63081,9 +63106,9 @@
       "observed_language_probability": 0.993616059422493,
       "observed_source_id": "35701968",
       "reason": "inconclusive_subtitles",
-      "elapsed_seconds": 217.65,
-      "consecutive_failures": 28,
-      "retry_after": "2026-12-09T11:31:58.670535+00:00"
+      "elapsed_seconds": 282.63,
+      "consecutive_failures": 29,
+      "retry_after": "2026-12-09T14:37:14.280366+00:00"
     },
     "1103:3:20": {
       "at": "2026-12-07T10:10:20.315008+00:00",
@@ -1341326,16 +1341351,16 @@
       "retry_after": "2026-12-08T13:53:49.647898+00:00"
     },
     "9670:1:4": {
-      "at": "2026-12-07T13:46:48.031340+00:00",
+      "at": "2026-12-08T14:36:58.580607+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
       "reason": "no_acceptable_original",
-      "elapsed_seconds": 80.65,
-      "consecutive_failures": 11,
-      "retry_after": "2026-12-08T13:48:31.821527+00:00"
+      "elapsed_seconds": 45.67,
+      "consecutive_failures": 12,
+      "retry_after": "2026-12-09T14:37:44.255220+00:00"
     },
     "447:1:2": {
       "at": "2026-11-21T02:01:03.806882+00:00",
@@ -1412340,7 +1412365,7 @@
       "queue_rank": 49345
     }
   },
-  "updated_at": "2026-12-08T14:37:03.481963+00:00",
+  "updated_at": "2026-12-08T14:38:18.719756+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1417093,12 +1417118,9 @@
     },
     "9670": {
       "misses": [
-        "9670:1:23",
-        "9670:1:26",
-        "9670:1:2"
+        "9670:1:4"
       ],
-      "updated_at": "2026-12-08T10:06:23.059289+00:00",
-      "retry_after": "2026-12-08T14:06:23.059289+00:00"
+      "updated_at": "2026-12-08T14:37:44.255248+00:00"
     },
     "5329": {
       "misses": [
@@ -1428007,12 +1428029,12 @@
     },
     "1103": {
       "misses": [
-        "1103:3:3",
-        "1103:3:15",
-        "1103:3:17"
+        "1103:3:17",
+        "1103:3:18",
+        "1103:3:19"
       ],
-      "updated_at": "2026-12-08T14:35:22.249410+00:00",
-      "retry_after": "2026-12-08T15:05:22.249410+00:00"
+      "updated_at": "2026-12-08T14:37:14.280394+00:00",
+      "retry_after": "2026-12-08T15:07:14.280394+00:00"
     },
     "1072": {
       "misses": [
