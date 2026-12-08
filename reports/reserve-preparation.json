@@ -5,9 +5,9 @@
   "prepared_this_run": 0,
   "reserve_total": 40809,
   "queue_total": 49244,
-  "updated_at": "2026-12-08T06:32:19.557377+00:00",
+  "updated_at": "2026-12-08T06:33:57.903210+00:00",
   "workers": 4,
-  "elapsed_seconds": 67.75,
+  "elapsed_seconds": 166.1,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -40,18 +40,17 @@
       "a"
     ],
     "seconds_since_upload": {
-      "a": 1906,
-      "b": 1579
+      "a": 2004,
+      "b": 1677
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 7,
+      "no_matches": 4,
       "SubtitleUnavailable": 2,
       "no_acceptable_original": 1,
       "inconclusive_audio": 3,
       "source_search_unavailable": 7,
       "inconclusive_subtitles": 4,
-      "no_english_czech_subtitles": 1,
-      "prepared": 5
+      "prepared": 3
     }
   },
   "indexed_candidates_in_scan": 577,
@@ -65,9 +64,11 @@
     ]
   },
   "cache": {
-    "search_miss": 11,
-    "search_seconds": 164.73,
-    "search_hit": 2
+    "search_miss": 16,
+    "search_seconds": 364.47,
+    "search_hit": 3,
+    "media_miss": 2,
+    "media_seconds": 8.06
   },
   "audio_pipeline": {},
   "productive_seasons": 86,
@@ -2862,15 +2863,32 @@
     }
   ],
   "search_health": {
-    "status": "probe_due",
-    "consecutive_failures": 2,
+    "status": "healthy",
+    "consecutive_failures": 0,
     "retry_seconds": 0,
     "failed_cycles_this_run": 0,
-    "control_requests": 0,
+    "control_requests": 1,
     "request_gap_seconds": 8,
     "restart_required": false,
     "last_request_limit": null,
     "resume_after": null,
-    "controls": []
+    "controls": [
+      {
+        "path": "/teorie-velkeho-tresku/s/-6",
+        "status": 200,
+        "response_bytes": 724905,
+        "parsed_candidates": 412,
+        "body_sha256": "55ba5508bfd5cb7f3ba1bc31312f6aa1d6397a401ea91b1b682cff42ab861e65",
+        "video_box_count": 465,
+        "heading_matches_query": true,
+        "password_field_present": false,
+        "fallback_notice_present": false,
+        "request_limit_notice_present": false,
+        "cache_age_seconds": null,
+        "response_path": "/teorie-velkeho-tresku/s/-6",
+        "unexpected_origin": false,
+        "checked_at": "2026-12-08T06:33:02.877305+00:00"
+      }
+    ]
   }
 }
