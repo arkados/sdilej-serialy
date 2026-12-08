@@ -165224,18 +165224,16 @@
       "queue_rank": 17985
     },
     "9201:1:5": {
-      "at": "2026-11-16T14:29:02.702531+00:00",
+      "at": "2026-12-08T14:54:48.396106+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
+      "czech_fallback_revision": 1,
       "reason": "inconclusive_audio",
-      "elapsed_seconds": 908.16,
-      "consecutive_failures": 18,
-      "retry_after": "2026-11-17T14:44:10.860209+00:00"
+      "elapsed_seconds": 444.72,
+      "consecutive_failures": 19,
+      "retry_after": "2026-12-09T15:05:53.962902+00:00"
     },
     "2243:1:1": {
       "at": "2026-10-12T00:50:59.884653+00:00",
@@ -1412616,9 +1412614,77 @@
       "elapsed_seconds": 137.19,
       "source_id": "12904915",
       "queue_rank": 49366
+    },
+    "1136:2:8": {
+      "at": "2026-12-08T14:56:13.020263+00:00",
+      "status": "prepared",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9607498645782471,
+      "observed_source_id": "12819141",
+      "elapsed_seconds": 66.23,
+      "source_id": "12819141",
+      "queue_rank": 49368
+    },
+    "1136:2:9": {
+      "at": "2026-12-08T14:56:52.198707+00:00",
+      "status": "prepared",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9472232460975647,
+      "observed_source_id": "12819182",
+      "elapsed_seconds": 60.5,
+      "source_id": "12819182",
+      "queue_rank": 49369
+    },
+    "1136:2:2": {
+      "at": "2026-12-08T14:57:05.126065+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "en",
+      "observed_language_probability": 0.9065108895301819,
+      "observed_source_id": "12816717",
+      "reason": "SubtitleUnavailable",
+      "error": {
+        "type": "SubtitleUnavailable",
+        "frames": [
+          {
+            "file": "czech_fallback.py",
+            "function": "inspect_episode",
+            "line": 40
+          },
+          {
+            "file": "subtitle_policy.py",
+            "function": "discover_subtitled",
+            "line": 107
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "inspect_burned_in",
+            "line": 108
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "run_private",
+            "line": 31
+          }
+        ]
+      },
+      "elapsed_seconds": 142.47,
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-09T15:05:53.963165+00:00"
     }
   },
-  "updated_at": "2026-12-08T14:57:16.678003+00:00",
+  "updated_at": "2026-12-08T15:06:59.452032+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1431122,8 +1431188,10 @@
       "updated_at": "2026-12-08T13:52:30.374774+00:00"
     },
     "1136": {
-      "misses": [],
-      "updated_at": "2026-12-08T14:56:11.601445+00:00"
+      "misses": [
+        "1136:2:2"
+      ],
+      "updated_at": "2026-12-08T15:05:53.963176+00:00"
     },
     "5105": {
       "misses": [
@@ -1431178,15 +1431246,21 @@
         "3700:1:1"
       ],
       "updated_at": "2026-12-08T14:55:29.411372+00:00"
+    },
+    "9201": {
+      "misses": [
+        "9201:1:5"
+      ],
+      "updated_at": "2026-12-08T15:05:53.962936+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 9201,
+    "last_series": 2358,
     "last_series_order": [
       false,
       -8.2,
-      -26168,
-      9201
+      -26128,
+      2358
     ]
   },
   "czech_fallback_revision": 1
