@@ -1,20 +1,20 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "48333571659",
-  "attempted_this_run": 19,
-  "prepared_this_run": 2,
-  "reserve_total": 41277,
-  "queue_total": 49712,
-  "updated_at": "2026-12-09T15:45:36.577601+00:00",
+  "attempted_this_run": 21,
+  "prepared_this_run": 3,
+  "reserve_total": 41278,
+  "queue_total": 49713,
+  "updated_at": "2026-12-09T15:47:25.050487+00:00",
   "workers": 4,
-  "elapsed_seconds": 1776.59,
-  "prepared_per_hour": 4.05,
-  "available_this_run": 2,
-  "available_per_hour": 4.05,
+  "elapsed_seconds": 1885.06,
+  "prepared_per_hour": 5.73,
+  "available_this_run": 3,
+  "available_per_hour": 5.73,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
-    "queue_total": 49712,
+    "queue_total": 49713,
     "ready": 2,
     "ready_by_account": {
       "a": 1,
@@ -22,7 +22,7 @@
     },
     "categories": {
       "completed": 48851,
-      "allocated": 844,
+      "allocated": 845,
       "failed": 12,
       "language_review": 3,
       "ready": 2
@@ -39,45 +39,45 @@
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 1911,
-      "b": 1650
+      "a": 2020,
+      "b": 1758
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 10,
+      "no_matches": 11,
       "inconclusive_subtitles": 8,
       "inconclusive_audio": 4,
       "transient_original": 2,
-      "prepared": 12,
+      "prepared": 9,
       "source_search_unavailable": 2,
       "no_acceptable_original": 2
     }
   },
   "indexed_candidates_in_scan": 1057,
   "discovery_progress": {
-    "last_series": 5404,
+    "last_series": 1186,
     "last_series_order": [
       false,
       -8.1,
-      -24645,
-      5404
+      -24498,
+      1186
     ]
   },
   "cache": {
-    "search_miss": 135,
-    "search_seconds": 2230.43,
-    "media_hit": 123,
+    "search_miss": 139,
+    "search_seconds": 2249.24,
+    "media_hit": 127,
     "media_miss": 22,
     "media_seconds": 216.68,
-    "audio_miss": 28,
-    "audio_seconds": 854.17,
-    "audio_hit": 51,
+    "audio_miss": 40,
+    "audio_seconds": 1042.78,
+    "audio_hit": 52,
     "search_hit": 5
   },
   "audio_pipeline": {
-    "sample_count": 45,
-    "download_seconds": 777.52,
-    "inference_wait_seconds": 1.9,
-    "inference_seconds": 86.4,
+    "sample_count": 63,
+    "download_seconds": 917.77,
+    "inference_wait_seconds": 3.7,
+    "inference_seconds": 121.02,
     "failures": 4
   },
   "productive_seasons": 124,
@@ -90,8 +90,8 @@
     "deferred": 38
   },
   "statuses": {
-    "prepared": 41277,
-    "deferred": 38867
+    "prepared": 41278,
+    "deferred": 38866
   },
   "requested_series": [
     {
@@ -2877,23 +2877,23 @@
     }
   ],
   "search_health": {
-    "status": "healthy",
-    "consecutive_failures": 0,
-    "retry_seconds": 0,
-    "failed_cycles_this_run": 0,
-    "control_requests": 8,
-    "request_gap_seconds": 2,
+    "status": "paused",
+    "consecutive_failures": 1,
+    "retry_seconds": 247,
+    "failed_cycles_this_run": 1,
+    "control_requests": 12,
+    "request_gap_seconds": 4,
     "restart_required": false,
     "last_request_limit": null,
-    "resume_after": null,
+    "resume_after": "2026-12-09T15:51:32.228560+00:00",
     "controls": [
       {
         "path": "/teorie-velkeho-tresku/s/-6",
         "status": 200,
-        "response_bytes": 724867,
-        "parsed_candidates": 412,
-        "body_sha256": "98f46063d320cd4e9f708e5ac72598be63ad29be40193bb262b763073889ef77",
-        "video_box_count": 465,
+        "response_bytes": 189441,
+        "parsed_candidates": 0,
+        "body_sha256": "429f144d7ab05a5d83806f701b8aa5f6262a82308a5761e0021f9eedb17609cc",
+        "video_box_count": 0,
         "heading_matches_query": true,
         "password_field_present": false,
         "fallback_notice_present": false,
@@ -2901,7 +2901,23 @@
         "cache_age_seconds": null,
         "response_path": "/teorie-velkeho-tresku/s/-6",
         "unexpected_origin": false,
-        "checked_at": "2026-12-09T15:44:59.831007+00:00"
+        "checked_at": "2026-12-09T15:46:29.339042+00:00"
+      },
+      {
+        "path": "/doktor-martin/s/-6",
+        "status": 200,
+        "response_bytes": 189273,
+        "parsed_candidates": 0,
+        "body_sha256": "9a917435526ef1308b90883840d2a8ea034f17be2821ce976c34a8bbcbbba43e",
+        "video_box_count": 0,
+        "heading_matches_query": true,
+        "password_field_present": false,
+        "fallback_notice_present": false,
+        "request_limit_notice_present": false,
+        "cache_age_seconds": null,
+        "response_path": "/doktor-martin/s/-6",
+        "unexpected_origin": false,
+        "checked_at": "2026-12-09T15:46:32.228443+00:00"
       }
     ]
   }
