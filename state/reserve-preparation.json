@@ -171240,14 +171240,16 @@
       "retry_after": "2026-10-13T06:48:35.496348+00:00"
     },
     "1186:1:1": {
-      "at": "2026-10-18T07:11:08.561454+00:00",
+      "at": "2026-12-09T15:46:19.863457+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
-      "reason": "verified_non_czech",
-      "elapsed_seconds": 158.22,
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "source_search_unavailable",
+      "elapsed_seconds": 336.8,
       "consecutive_failures": 3,
-      "retry_after": "2026-10-19T07:13:49.570222+00:00"
+      "retry_after": "2026-12-09T16:01:56.665627+00:00"
     },
     "4118:1:1": {
       "at": "2026-10-18T04:43:47.759041+00:00",
@@ -297945,20 +297947,19 @@
       "retry_after": "2026-10-19T10:22:49.825953+00:00"
     },
     "1316:1:5": {
-      "at": "2026-10-24T08:13:50.320670+00:00",
+      "at": "2026-12-09T15:42:37.344062+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 1,
-      "audio_sampling_revision": 1,
-      "method": "discovery",
-      "reason": "verified_non_czech",
+      "czech_fallback_revision": 1,
       "observed_audio_language": "en",
       "observed_language_probability": 0.8176369816064835,
       "observed_source_id": "24664425",
-      "elapsed_seconds": 263.22,
-      "consecutive_failures": 2,
-      "retry_after": "2026-10-25T08:18:13.536023+00:00"
+      "reason": "transient_search",
+      "elapsed_seconds": 559.32,
+      "consecutive_failures": 3,
+      "retry_after": "2026-12-09T16:51:56.666745+00:00"
     },
     "1316:1:6": {
       "at": "2026-11-13T16:21:38.947670+00:00",
@@ -309866,16 +309867,19 @@
       "retry_after": "2026-10-19T19:40:28.512340+00:00"
     },
     "133:1:8": {
-      "at": "2026-12-09T14:02:11.729267+00:00",
+      "at": "2026-12-09T15:39:09.428347+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "inconclusive_audio",
-      "elapsed_seconds": 904.31,
-      "consecutive_failures": 5,
-      "retry_after": "2026-12-10T06:17:16.043976+00:00"
+      "observed_audio_language": "en",
+      "observed_language_probability": 0.9829773902893066,
+      "observed_source_id": "26303824",
+      "reason": "transient_search",
+      "elapsed_seconds": 767.24,
+      "consecutive_failures": 6,
+      "retry_after": "2026-12-09T21:51:56.666981+00:00"
     },
     "133:1:10": {
       "at": "2026-12-09T11:35:59.086820+00:00",
@@ -1411977,44 +1411981,16 @@
       "queue_rank": 49369
     },
     "1136:2:2": {
-      "at": "2026-12-08T14:57:05.126065+00:00",
+      "at": "2026-12-09T15:46:20.628973+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "observed_audio_language": "en",
-      "observed_language_probability": 0.9065108895301819,
-      "observed_source_id": "12816717",
-      "reason": "SubtitleUnavailable",
-      "error": {
-        "type": "SubtitleUnavailable",
-        "frames": [
-          {
-            "file": "czech_fallback.py",
-            "function": "inspect_episode",
-            "line": 40
-          },
-          {
-            "file": "subtitle_policy.py",
-            "function": "discover_subtitled",
-            "line": 107
-          },
-          {
-            "file": "subtitle_visual.py",
-            "function": "inspect_burned_in",
-            "line": 108
-          },
-          {
-            "file": "subtitle_visual.py",
-            "function": "run_private",
-            "line": 31
-          }
-        ]
-      },
-      "elapsed_seconds": 142.47,
+      "reason": "source_search_unavailable",
+      "elapsed_seconds": 336.04,
       "consecutive_failures": 1,
-      "retry_after": "2026-12-09T15:05:53.963165+00:00"
+      "retry_after": "2026-12-09T16:01:56.665627+00:00"
     },
     "3855:1:3": {
       "at": "2026-12-08T15:05:57.553683+00:00",
@@ -1415042,7 +1415018,7 @@
       "queue_rank": 49696
     }
   },
-  "updated_at": "2026-12-09T15:51:48.277171+00:00",
+  "updated_at": "2026-12-09T15:52:00.225357+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1430365,8 +1430341,8 @@
         "133:3:5",
         "133:1:2"
       ],
-      "updated_at": "2026-12-09T15:31:18.061469+00:00",
-      "retry_after": "2026-12-09T16:01:18.061469+00:00"
+      "updated_at": "2026-12-09T15:51:56.666987+00:00",
+      "retry_after": "2026-12-09T16:21:56.666987+00:00"
     },
     "2370": {
       "misses": [
@@ -1434537,8 +1434513,10 @@
       "updated_at": "2026-12-09T15:02:45.833833+00:00"
     },
     "1316": {
-      "misses": [],
-      "updated_at": "2026-12-09T15:46:18.879937+00:00"
+      "misses": [
+        "1316:1:5"
+      ],
+      "updated_at": "2026-12-09T15:51:56.666761+00:00"
     },
     "2307": {
       "misses": [
