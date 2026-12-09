@@ -1,31 +1,30 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "48413992695",
-  "attempted_this_run": 54,
+  "attempted_this_run": 58,
   "prepared_this_run": 22,
   "reserve_total": 41379,
   "queue_total": 49814,
-  "updated_at": "2026-12-09T22:58:45.859682+00:00",
+  "updated_at": "2026-12-09T22:59:07.556524+00:00",
   "workers": 4,
-  "elapsed_seconds": 3616.73,
-  "prepared_per_hour": 21.9,
+  "elapsed_seconds": 3638.43,
+  "prepared_per_hour": 21.77,
   "available_this_run": 22,
-  "available_per_hour": 21.9,
+  "available_per_hour": 21.77,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
     "queue_total": 49814,
-    "ready": 2,
+    "ready": 0,
     "ready_by_account": {
-      "a": 1,
-      "b": 1
+      "a": 0,
+      "b": 0
     },
     "categories": {
       "completed": 48953,
-      "allocated": 844,
+      "allocated": 846,
       "failed": 12,
-      "language_review": 3,
-      "ready": 2
+      "language_review": 3
     },
     "completed_by_account": {
       "a": 24473,
@@ -33,20 +32,21 @@
     },
     "uploads_last_24h": 330,
     "uploads_per_hour_24h": 13.75,
-    "stock_hours_24h": 0.15
+    "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "buffered",
+    "status": "waiting_for_sources",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 90,
-      "b": 83
+      "a": 112,
+      "b": 104
     },
     "preparation_outcomes_last_hour": {
       "no_matches": 7,
       "inconclusive_subtitles": 10,
       "no_acceptable_original": 4,
       "inconclusive_audio": 4,
+      "source_search_unavailable": 4,
       "transient_original": 1,
       "prepared": 21,
       "transient_search": 1,
@@ -64,8 +64,8 @@
     ]
   },
   "cache": {
-    "search_miss": 319,
-    "search_seconds": 3088.24,
+    "search_miss": 322,
+    "search_seconds": 4390.88,
     "media_miss": 136,
     "media_seconds": 701.45,
     "audio_miss": 45,
@@ -92,7 +92,7 @@
   },
   "statuses": {
     "prepared": 41379,
-    "deferred": 38779
+    "deferred": 38780
   },
   "requested_series": [
     {
@@ -2873,22 +2873,22 @@
     }
   ],
   "search_health": {
-    "status": "probe_due",
-    "consecutive_failures": 1,
-    "retry_seconds": 0,
-    "failed_cycles_this_run": 1,
-    "control_requests": 20,
-    "request_gap_seconds": 4,
-    "restart_required": false,
+    "status": "paused",
+    "consecutive_failures": 2,
+    "retry_seconds": 589,
+    "failed_cycles_this_run": 2,
+    "control_requests": 23,
+    "request_gap_seconds": 8,
+    "restart_required": true,
     "last_request_limit": null,
-    "resume_after": null,
+    "resume_after": "2026-12-09T23:08:56.060343+00:00",
     "controls": [
       {
         "path": "/teorie-velkeho-tresku/s/-6",
         "status": 200,
         "response_bytes": 189441,
         "parsed_candidates": 0,
-        "body_sha256": "39ba83ce3eceac6c6e344e0b8ea7ead27ab4ef82c39a02964ac921984f739c83",
+        "body_sha256": "152d22368c92e4bce119e485432b3479445b007a9f69e70966dbd3a27e124761",
         "video_box_count": 0,
         "heading_matches_query": true,
         "password_field_present": false,
@@ -2897,14 +2897,14 @@
         "cache_age_seconds": null,
         "response_path": "/teorie-velkeho-tresku/s/-6",
         "unexpected_origin": false,
-        "checked_at": "2026-12-09T22:58:44.568637+00:00"
+        "checked_at": "2026-12-09T22:58:52.040950+00:00"
       },
       {
         "path": "/doktor-martin/s/-6",
         "status": 200,
         "response_bytes": 189273,
         "parsed_candidates": 0,
-        "body_sha256": "e39d943577f6223f81c5f33e8e7816668b5103e1b3e9ad0d4ae06c2db461afc3",
+        "body_sha256": "a4231fcd349c0c8a00e52827cf0a313ba984b6c545ec5da3ddeac4fd25a24396",
         "video_box_count": 0,
         "heading_matches_query": true,
         "password_field_present": false,
@@ -2913,7 +2913,7 @@
         "cache_age_seconds": null,
         "response_path": "/doktor-martin/s/-6",
         "unexpected_origin": false,
-        "checked_at": "2026-12-09T22:53:39.532524+00:00"
+        "checked_at": "2026-12-09T22:58:56.060269+00:00"
       }
     ]
   }
