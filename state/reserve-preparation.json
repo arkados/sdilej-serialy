@@ -60879,7 +60879,7 @@
       "retry_after": "2026-12-10T05:59:38.189603+00:00"
     },
     "1103:3:18": {
-      "at": "2026-12-09T05:56:42.542460+00:00",
+      "at": "2026-12-09T07:21:58.936685+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
@@ -60888,10 +60888,35 @@
       "observed_audio_language": "en",
       "observed_language_probability": 0.9830629825592041,
       "observed_source_id": "33320357",
-      "reason": "inconclusive_subtitles",
-      "elapsed_seconds": 244.17,
-      "consecutive_failures": 43,
-      "retry_after": "2026-12-10T06:00:46.712222+00:00"
+      "reason": "SubtitleUnavailable",
+      "error": {
+        "type": "SubtitleUnavailable",
+        "frames": [
+          {
+            "file": "czech_fallback.py",
+            "function": "inspect_episode",
+            "line": 40
+          },
+          {
+            "file": "subtitle_policy.py",
+            "function": "discover_subtitled",
+            "line": 107
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "inspect_burned_in",
+            "line": 117
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "run_private",
+            "line": 29
+          }
+        ]
+      },
+      "elapsed_seconds": 255.09,
+      "consecutive_failures": 44,
+      "retry_after": "2026-12-10T07:26:14.025432+00:00"
     },
     "47:11:22": {
       "at": "2026-10-05T09:12:43.424968+00:00",
@@ -1414760,7 +1414785,7 @@
       "queue_rank": 49584
     }
   },
-  "updated_at": "2026-12-09T07:25:24.011857+00:00",
+  "updated_at": "2026-12-09T07:26:49.705961+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1430423,9 +1430448,11 @@
     "1103": {
       "misses": [
         "1103:3:3",
-        "1103:3:15"
+        "1103:3:15",
+        "1103:3:18"
       ],
-      "updated_at": "2026-12-09T07:21:51.531778+00:00"
+      "updated_at": "2026-12-09T07:26:14.025473+00:00",
+      "retry_after": "2026-12-09T07:56:14.025473+00:00"
     },
     "1072": {
       "misses": [
