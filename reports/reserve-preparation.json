@@ -1,55 +1,54 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "48394889693",
-  "attempted_this_run": 35,
+  "attempted_this_run": 39,
   "prepared_this_run": 11,
   "reserve_total": 41350,
   "queue_total": 49785,
-  "updated_at": "2026-12-09T21:05:50.330744+00:00",
+  "updated_at": "2026-12-09T21:06:35.964196+00:00",
   "workers": 4,
-  "elapsed_seconds": 2616.13,
-  "prepared_per_hour": 15.14,
+  "elapsed_seconds": 2661.76,
+  "prepared_per_hour": 14.88,
   "available_this_run": 11,
-  "available_per_hour": 15.14,
+  "available_per_hour": 14.88,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
     "queue_total": 49785,
-    "ready": 1,
+    "ready": 0,
     "ready_by_account": {
-      "a": 1,
+      "a": 0,
       "b": 0
     },
     "categories": {
-      "completed": 48924,
+      "completed": 48925,
       "allocated": 845,
       "failed": 12,
-      "language_review": 3,
-      "ready": 1
+      "language_review": 3
     },
     "completed_by_account": {
       "a": 24459,
-      "b": 24465
+      "b": 24466
     },
-    "uploads_last_24h": 336,
-    "uploads_per_hour_24h": 14.0,
-    "stock_hours_24h": 0.07
+    "uploads_last_24h": 337,
+    "uploads_per_hour_24h": 14.04,
+    "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "buffered",
+    "status": "waiting_for_sources",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 149,
-      "b": 104
+      "a": 195,
+      "b": 74
     },
     "preparation_outcomes_last_hour": {
       "no_matches": 5,
       "inconclusive_subtitles": 7,
       "no_acceptable_original": 3,
       "inconclusive_audio": 6,
+      "source_search_unavailable": 5,
       "verified_non_czech": 1,
       "prepared": 11,
-      "source_search_unavailable": 1,
       "source_already_assigned": 1,
       "transient_search": 1
     }
@@ -65,8 +64,8 @@
     ]
   },
   "cache": {
-    "search_miss": 229,
-    "search_seconds": 2371.72,
+    "search_miss": 233,
+    "search_seconds": 3303.92,
     "search_hit": 10,
     "media_hit": 116,
     "audio_hit": 48,
@@ -2877,21 +2876,21 @@
   ],
   "search_health": {
     "status": "paused",
-    "consecutive_failures": 1,
-    "retry_seconds": 19,
-    "failed_cycles_this_run": 1,
-    "control_requests": 16,
-    "request_gap_seconds": 4,
-    "restart_required": false,
+    "consecutive_failures": 2,
+    "retry_seconds": 594,
+    "failed_cycles_this_run": 2,
+    "control_requests": 18,
+    "request_gap_seconds": 8,
+    "restart_required": true,
     "last_request_limit": null,
-    "resume_after": "2026-12-09T21:06:09.629122+00:00",
+    "resume_after": "2026-12-09T21:16:30.009657+00:00",
     "controls": [
       {
         "path": "/teorie-velkeho-tresku/s/-6",
         "status": 200,
         "response_bytes": 189441,
         "parsed_candidates": 0,
-        "body_sha256": "fefef0b4a389cb19db23e7caf80112e4675cbb9d2788b88418c785e1289b9184",
+        "body_sha256": "937c9a444d4dcbe195fe84d3c52d8427dbd0c3842d3be43c1e0cb232a9541f71",
         "video_box_count": 0,
         "heading_matches_query": true,
         "password_field_present": false,
@@ -2900,14 +2899,14 @@
         "cache_age_seconds": null,
         "response_path": "/teorie-velkeho-tresku/s/-6",
         "unexpected_origin": false,
-        "checked_at": "2026-12-09T21:01:06.719670+00:00"
+        "checked_at": "2026-12-09T21:06:25.997942+00:00"
       },
       {
         "path": "/doktor-martin/s/-6",
         "status": 200,
         "response_bytes": 189273,
         "parsed_candidates": 0,
-        "body_sha256": "a8100155fde070e3bad1aaab3cdcb00ef83eb006a43e6397bf0cdab53ffd495f",
+        "body_sha256": "03aa9699a3aa8bc1777a05f10b97172525b5224d2ee76ecb1517f85204f32de0",
         "video_box_count": 0,
         "heading_matches_query": true,
         "password_field_present": false,
@@ -2916,7 +2915,7 @@
         "cache_age_seconds": null,
         "response_path": "/doktor-martin/s/-6",
         "unexpected_origin": false,
-        "checked_at": "2026-12-09T21:01:09.629006+00:00"
+        "checked_at": "2026-12-09T21:06:30.009578+00:00"
       }
     ]
   }
