@@ -177515,14 +177515,16 @@
       "queue_rank": 50113
     },
     "3606:1:1": {
-      "at": "2026-10-12T15:52:54.007107+00:00",
+      "at": "2026-12-10T22:59:28.905631+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
-      "reason": "no_matches",
-      "elapsed_seconds": 21.09,
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "source_search_unavailable",
+      "elapsed_seconds": 157.97,
       "consecutive_failures": 1,
-      "retry_after": "2026-10-13T15:53:15.098187+00:00"
+      "retry_after": "2026-12-10T23:12:06.877738+00:00"
     },
     "124:2:2": {
       "at": "2026-10-12T15:51:32.234586+00:00",
@@ -228384,14 +228386,16 @@
       "queue_rank": 21848
     },
     "3400:1:2": {
-      "at": "2026-10-14T13:11:46.884173+00:00",
+      "at": "2026-12-10T22:57:14.565742+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
-      "reason": "verified_non_czech",
-      "elapsed_seconds": 81.28,
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "source_search_unavailable",
+      "elapsed_seconds": 292.31,
       "consecutive_failures": 1,
-      "retry_after": "2026-10-15T13:13:08.159663+00:00"
+      "retry_after": "2026-12-10T23:12:06.877739+00:00"
     },
     "118:10:11": {
       "at": "2026-10-14T13:12:58.415824+00:00",
@@ -230120,14 +230124,16 @@
       "retry_after": "2026-10-19T15:55:52.373646+00:00"
     },
     "3400:1:3": {
-      "at": "2026-10-20T08:38:45.272511+00:00",
+      "at": "2026-12-10T22:57:15.726870+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
-      "reason": "no_matches",
-      "elapsed_seconds": 19.51,
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "source_search_unavailable",
+      "elapsed_seconds": 291.15,
       "consecutive_failures": 2,
-      "retry_after": "2026-10-21T08:39:14.265425+00:00"
+      "retry_after": "2026-12-10T23:12:06.877739+00:00"
     },
     "3400:1:4": {
       "at": "2026-10-20T08:40:39.544878+00:00",
@@ -1408693,19 +1408699,46 @@
       "retry_after": "2026-12-10T22:30:37.865056+00:00"
     },
     "2021:2:1": {
-      "at": "2026-12-09T22:18:09.358259+00:00",
+      "at": "2026-12-10T22:53:12.540077+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "observed_audio_language": "cs",
-      "observed_language_probability": 0.9931414723396301,
-      "observed_source_id": "34511093",
-      "elapsed_seconds": 547.55,
-      "reason": "source_already_assigned",
+      "reason": "source_search_unavailable",
+      "error": {
+        "type": "SearchUnavailable",
+        "frames": [
+          {
+            "file": "episodes.py",
+            "function": "_inspect",
+            "line": 370
+          },
+          {
+            "file": "source_audit.py",
+            "function": "_get",
+            "line": 118
+          },
+          {
+            "file": "episodes.py",
+            "function": "_get",
+            "line": 258
+          },
+          {
+            "file": "search_health.py",
+            "function": "wait",
+            "line": 202
+          },
+          {
+            "file": "search_health.py",
+            "function": "wait",
+            "line": 84
+          }
+        ]
+      },
+      "elapsed_seconds": 536.29,
       "consecutive_failures": 3,
-      "retry_after": "2026-12-10T22:30:37.864939+00:00"
+      "retry_after": "2026-12-10T23:12:06.877742+00:00"
     },
     "2021:2:4": {
       "at": "2026-12-10T00:59:09.901674+00:00",
@@ -1417359,7 +1417392,7 @@
       "queue_rank": 50109
     }
   },
-  "updated_at": "2026-12-10T23:00:32.344142+00:00",
+  "updated_at": "2026-12-10T23:02:13.348645+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
