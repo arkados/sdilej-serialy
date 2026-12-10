@@ -5,12 +5,12 @@
   "prepared_this_run": 1,
   "reserve_total": 41439,
   "queue_total": 49874,
-  "updated_at": "2026-12-10T06:40:01.807491+00:00",
+  "updated_at": "2026-12-10T06:42:27.279055+00:00",
   "workers": 4,
-  "elapsed_seconds": 604.94,
-  "prepared_per_hour": 5.95,
+  "elapsed_seconds": 750.41,
+  "prepared_per_hour": 4.8,
   "available_this_run": 1,
-  "available_per_hour": 5.95,
+  "available_per_hour": 4.8,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
@@ -23,7 +23,8 @@
     "categories": {
       "completed": 49014,
       "allocated": 844,
-      "failed": 12,
+      "failed": 9,
+      "in_flight": 3,
       "language_review": 3,
       "ready": 1
     },
@@ -31,20 +32,20 @@
       "a": 24504,
       "b": 24510
     },
-    "uploads_last_24h": 302,
-    "uploads_per_hour_24h": 12.58,
+    "uploads_last_24h": 300,
+    "uploads_per_hour_24h": 12.5,
     "stock_hours_24h": 0.08
   },
   "health": {
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 1239,
-      "b": 1359
+      "a": 1384,
+      "b": 1505
     },
     "preparation_outcomes_last_hour": {
       "no_matches": 22,
-      "prepared": 20,
+      "prepared": 19,
       "transient_original": 1,
       "source_search_unavailable": 3,
       "inconclusive_audio": 1,
@@ -64,14 +65,14 @@
     ]
   },
   "cache": {
-    "search_miss": 41,
-    "search_seconds": 1135.77,
-    "media_miss": 4,
-    "media_seconds": 24.45,
+    "search_miss": 46,
+    "search_seconds": 1299.63,
+    "media_miss": 6,
+    "media_seconds": 84.52,
     "audio_miss": 4,
     "audio_seconds": 264.75,
-    "media_hit": 11,
-    "audio_hit": 2
+    "media_hit": 16,
+    "audio_hit": 4
   },
   "audio_pipeline": {
     "sample_count": 4,
@@ -81,7 +82,7 @@
     "failures": 2
   },
   "productive_seasons": 128,
-  "series_paused_this_run": 9,
+  "series_paused_this_run": 8,
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
@@ -2881,7 +2882,7 @@
     "retry_seconds": 0,
     "failed_cycles_this_run": 0,
     "control_requests": 4,
-    "request_gap_seconds": 8,
+    "request_gap_seconds": 4.0,
     "restart_required": false,
     "last_request_limit": null,
     "resume_after": null,
