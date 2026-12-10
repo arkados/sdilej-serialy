@@ -172806,14 +172806,16 @@
       "retry_after": "2026-12-11T01:59:50.052527+00:00"
     },
     "1262:1:1": {
-      "at": "2026-10-12T10:20:46.362127+00:00",
+      "at": "2026-12-10T02:42:08.018609+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
       "reason": "no_matches",
-      "elapsed_seconds": 21.38,
-      "consecutive_failures": 1,
-      "retry_after": "2026-10-13T10:21:11.377585+00:00"
+      "elapsed_seconds": 33.37,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-11T02:42:41.389834+00:00"
     },
     "1030:1:1": {
       "at": "2026-10-12T10:21:12.102596+00:00",
@@ -1415692,9 +1415694,37 @@
       "elapsed_seconds": 299.74,
       "consecutive_failures": 1,
       "retry_after": "2026-12-11T02:26:13.133443+00:00"
+    },
+    "685:1:3": {
+      "at": "2026-12-10T02:39:19.419972+00:00",
+      "status": "prepared",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9588285684585571,
+      "observed_source_id": "32233737",
+      "elapsed_seconds": 130.03,
+      "source_id": "32233737",
+      "queue_rank": 49831
+    },
+    "685:1:4": {
+      "at": "2026-12-10T02:39:39.057742+00:00",
+      "status": "prepared",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9495687484741211,
+      "observed_source_id": "32233739",
+      "elapsed_seconds": 147.98,
+      "source_id": "32233739",
+      "queue_rank": 49832
     }
   },
-  "updated_at": "2026-12-10T02:41:31.166231+00:00",
+  "updated_at": "2026-12-10T02:42:53.193699+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1435531,15 +1435561,25 @@
     "1126": {
       "misses": [],
       "updated_at": "2026-12-10T02:39:18.331326+00:00"
+    },
+    "685": {
+      "misses": [],
+      "updated_at": "2026-12-10T02:42:07.037442+00:00"
+    },
+    "1262": {
+      "misses": [
+        "1262:1:1"
+      ],
+      "updated_at": "2026-12-10T02:42:41.389864+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 2969,
+    "last_series": 1030,
     "last_series_order": [
       false,
       -8.1,
-      -7618,
-      2969
+      -7165,
+      1030
     ]
   },
   "czech_fallback_revision": 1
