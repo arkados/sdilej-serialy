@@ -175868,46 +175868,16 @@
       "retry_after": "2026-10-13T13:49:54.103729+00:00"
     },
     "606:2:7": {
-      "at": "2026-12-10T12:06:20.572187+00:00",
+      "at": "2026-12-10T12:36:28.211642+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "source_search_unavailable",
-      "error": {
-        "type": "SearchUnavailable",
-        "frames": [
-          {
-            "file": "episodes.py",
-            "function": "_inspect",
-            "line": 370
-          },
-          {
-            "file": "source_audit.py",
-            "function": "_get",
-            "line": 118
-          },
-          {
-            "file": "episodes.py",
-            "function": "_get",
-            "line": 258
-          },
-          {
-            "file": "search_health.py",
-            "function": "wait",
-            "line": 202
-          },
-          {
-            "file": "search_health.py",
-            "function": "wait",
-            "line": 84
-          }
-        ]
-      },
-      "elapsed_seconds": 444.61,
-      "consecutive_failures": 5,
-      "retry_after": "2026-12-10T12:23:40.811886+00:00"
+      "reason": "transient_original",
+      "elapsed_seconds": 374.49,
+      "consecutive_failures": 6,
+      "retry_after": "2026-12-10T18:43:13.731848+00:00"
     },
     "1638:1:2": {
       "at": "2026-11-12T11:12:58.037371+00:00",
@@ -313620,50 +313590,18 @@
       "retry_after": "2026-10-19T21:48:24.596283+00:00"
     },
     "2595:1:9": {
-      "at": "2026-10-24T06:16:50.875304+00:00",
-      "status": "deferred",
+      "at": "2026-12-10T12:40:56.870894+00:00",
+      "status": "prepared",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 1,
-      "method": "discovery",
-      "reason": "transient_search",
-      "elapsed_seconds": 31.98,
-      "search_evidence": [
-        {
-          "path": "/leverage-redemption-s01e09/s/-6",
-          "status": 200,
-          "response_bytes": 189724,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/leverage-redemption/s/-6",
-          "status": 200,
-          "response_bytes": 189577,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/leverage-redemption-s01e09/s/-6",
-          "status": 200,
-          "response_bytes": 189724,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/leverage-redemption/s/-6",
-          "status": 200,
-          "response_bytes": 189577,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 3,
-      "retry_after": "2026-10-24T07:17:22.850843+00:00"
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "en",
+      "observed_language_probability": 0.9993409514427185,
+      "observed_source_id": "32369179",
+      "elapsed_seconds": 118.13,
+      "source_id": "32369179",
+      "queue_rank": 49963
     },
     "2069:1:5": {
       "at": "2026-10-18T21:48:05.725818+00:00",
@@ -1416082,7 +1416020,7 @@
       "queue_rank": 49958
     }
   },
-  "updated_at": "2026-12-10T12:42:33.409156+00:00",
+  "updated_at": "2026-12-10T12:44:19.097559+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1435618,7 +1435556,7 @@
     },
     "2595": {
       "misses": [],
-      "updated_at": "2026-12-10T12:42:27.144453+00:00"
+      "updated_at": "2026-12-10T12:43:14.037891+00:00"
     },
     "2404": {
       "misses": [
@@ -1436313,15 +1436251,21 @@
         "30:1:6"
       ],
       "updated_at": "2026-12-10T11:56:36.992748+00:00"
+    },
+    "606": {
+      "misses": [
+        "606:2:7"
+      ],
+      "updated_at": "2026-12-10T12:43:13.731887+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 122,
+    "last_series": 29,
     "last_series_order": [
       false,
       -8.0,
-      -249772,
-      122
+      -207306,
+      29
     ]
   },
   "czech_fallback_revision": 1
