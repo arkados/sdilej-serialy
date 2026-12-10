@@ -92792,16 +92792,16 @@
       "queue_rank": 15634
     },
     "6815:3:3": {
-      "at": "2026-12-10T02:26:19.087401+00:00",
+      "at": "2026-12-10T03:34:51.881799+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
       "reason": "inconclusive_audio",
-      "elapsed_seconds": 466.52,
-      "consecutive_failures": 269,
-      "retry_after": "2026-12-11T02:34:05.603174+00:00"
+      "elapsed_seconds": 346.94,
+      "consecutive_failures": 270,
+      "retry_after": "2026-12-11T03:41:09.178110+00:00"
     },
     "6815:3:4": {
       "at": "2026-10-06T21:00:06.782333+00:00",
@@ -172906,14 +172906,16 @@
       "queue_rank": 49842
     },
     "4841:1:1": {
-      "at": "2026-10-12T10:46:22.976575+00:00",
+      "at": "2026-12-10T03:40:27.484926+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
       "reason": "no_matches",
-      "elapsed_seconds": 20.49,
-      "consecutive_failures": 1,
-      "retry_after": "2026-10-13T10:46:43.466609+00:00"
+      "elapsed_seconds": 13.68,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-11T03:41:09.178249+00:00"
     },
     "3719:1:5": {
       "at": "2026-10-12T10:46:16.179354+00:00",
@@ -1412309,7 +1412311,7 @@
       "retry_after": "2026-12-10T03:32:52.658417+00:00"
     },
     "1136:2:10": {
-      "at": "2026-12-08T20:29:39.880297+00:00",
+      "at": "2026-12-10T03:40:33.054894+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
@@ -1412318,35 +1412320,10 @@
       "observed_audio_language": "en",
       "observed_language_probability": 0.9859159588813782,
       "observed_source_id": "12813912",
-      "reason": "SubtitleUnavailable",
-      "error": {
-        "type": "SubtitleUnavailable",
-        "frames": [
-          {
-            "file": "czech_fallback.py",
-            "function": "inspect_episode",
-            "line": 40
-          },
-          {
-            "file": "subtitle_policy.py",
-            "function": "discover_subtitled",
-            "line": 107
-          },
-          {
-            "file": "subtitle_visual.py",
-            "function": "inspect_burned_in",
-            "line": 117
-          },
-          {
-            "file": "subtitle_visual.py",
-            "function": "run_private",
-            "line": 29
-          }
-        ]
-      },
-      "elapsed_seconds": 75.91,
-      "consecutive_failures": 2,
-      "retry_after": "2026-12-09T20:31:33.277943+00:00"
+      "reason": "inconclusive_subtitles",
+      "elapsed_seconds": 73.22,
+      "consecutive_failures": 3,
+      "retry_after": "2026-12-10T07:41:46.273548+00:00"
     },
     "3855:1:4": {
       "at": "2026-12-08T15:11:03.656917+00:00",
@@ -1415828,7 +1415805,7 @@
       "retry_after": "2026-12-10T03:55:31.671743+00:00"
     }
   },
-  "updated_at": "2026-12-10T03:40:38.799330+00:00",
+  "updated_at": "2026-12-10T03:42:14.905638+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1431230,7 +1431207,7 @@
         "6815:3:3",
         "6815:3:1"
       ],
-      "updated_at": "2026-12-10T02:34:05.603206+00:00"
+      "updated_at": "2026-12-10T03:41:09.178159+00:00"
     },
     "5575": {
       "misses": [
@@ -1434320,12 +1434297,9 @@
     },
     "1136": {
       "misses": [
-        "1136:2:2",
-        "1136:2:5",
-        "1136:2:23"
+        "1136:2:10"
       ],
-      "updated_at": "2026-12-09T23:33:05.132253+00:00",
-      "retry_after": "2026-12-10T03:33:05.132253+00:00"
+      "updated_at": "2026-12-10T03:41:46.273575+00:00"
     },
     "5105": {
       "misses": [
@@ -1435702,6 +1435676,12 @@
     "3719": {
       "misses": [],
       "updated_at": "2026-12-10T03:40:26.335411+00:00"
+    },
+    "4841": {
+      "misses": [
+        "4841:1:1"
+      ],
+      "updated_at": "2026-12-10T03:41:09.178269+00:00"
     }
   },
   "discovery_progress": {
