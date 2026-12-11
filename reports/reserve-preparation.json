@@ -1,16 +1,16 @@
 {
   "generation": "pair-2026-09-25",
-  "run_id": "48786508917",
-  "attempted_this_run": 73,
-  "prepared_this_run": 24,
+  "run_id": "48798818139",
+  "attempted_this_run": 0,
+  "prepared_this_run": 0,
   "reserve_total": 41882,
   "queue_total": 50317,
-  "updated_at": "2026-12-11T14:06:13.080797+00:00",
+  "updated_at": "2026-12-11T14:17:19.288118+00:00",
   "workers": 4,
-  "elapsed_seconds": 3813.17,
-  "prepared_per_hour": 22.66,
-  "available_this_run": 24,
-  "available_per_hour": 22.66,
+  "elapsed_seconds": 68.51,
+  "prepared_per_hour": 0.0,
+  "available_this_run": 0,
+  "available_per_hour": 0.0,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
@@ -23,7 +23,8 @@
     "categories": {
       "completed": 49457,
       "allocated": 845,
-      "failed": 12,
+      "in_flight": 4,
+      "failed": 8,
       "language_review": 3
     },
     "completed_by_account": {
@@ -38,13 +39,11 @@
     "status": "waiting_for_sources",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 333,
-      "b": 531
+      "a": 999,
+      "b": 1197
     },
     "preparation_outcomes_last_hour": {
-      "no_acceptable_original": 1,
-      "inconclusive_subtitles": 7,
-      "SubtitleUnavailable": 1,
+      "inconclusive_subtitles": 4,
       "inconclusive_audio": 11,
       "no_matches": 18,
       "source_search_unavailable": 5,
@@ -52,7 +51,7 @@
       "prepared": 23
     }
   },
-  "indexed_candidates_in_scan": 540,
+  "indexed_candidates_in_scan": 512,
   "discovery_progress": {
     "last_series": 9124,
     "last_series_order": [
@@ -63,25 +62,13 @@
     ]
   },
   "cache": {
-    "search_miss": 368,
-    "search_seconds": 3995.87,
-    "search_hit": 16,
-    "media_miss": 84,
-    "media_seconds": 485.94,
-    "audio_miss": 55,
-    "media_hit": 128,
-    "audio_seconds": 3054.62,
-    "audio_hit": 37
+    "search_miss": 12,
+    "search_seconds": 173.05,
+    "search_hit": 1
   },
-  "audio_pipeline": {
-    "sample_count": 64,
-    "download_seconds": 2931.2,
-    "inference_wait_seconds": 0.28,
-    "inference_seconds": 122.68,
-    "failures": 22
-  },
-  "productive_seasons": 101,
-  "series_paused_this_run": 9,
+  "audio_pipeline": {},
+  "productive_seasons": 98,
+  "series_paused_this_run": 8,
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
@@ -2870,48 +2857,15 @@
     }
   ],
   "search_health": {
-    "status": "paused",
+    "status": "probe_due",
     "consecutive_failures": 2,
-    "retry_seconds": 580,
-    "failed_cycles_this_run": 2,
-    "control_requests": 20,
+    "retry_seconds": 0,
+    "failed_cycles_this_run": 0,
+    "control_requests": 0,
     "request_gap_seconds": 8,
-    "restart_required": true,
+    "restart_required": false,
     "last_request_limit": null,
-    "resume_after": "2026-12-11T14:15:52.552224+00:00",
-    "controls": [
-      {
-        "path": "/teorie-velkeho-tresku/s/-6",
-        "status": 200,
-        "response_bytes": 189441,
-        "parsed_candidates": 0,
-        "body_sha256": "295ae0c877dd2fb21f3b275b46f7e3ee51c6d665b4a4248b0517c910922cc469",
-        "video_box_count": 0,
-        "heading_matches_query": true,
-        "password_field_present": false,
-        "fallback_notice_present": false,
-        "request_limit_notice_present": false,
-        "cache_age_seconds": null,
-        "response_path": "/teorie-velkeho-tresku/s/-6",
-        "unexpected_origin": false,
-        "checked_at": "2026-12-11T14:05:44.566485+00:00"
-      },
-      {
-        "path": "/doktor-martin/s/-6",
-        "status": 200,
-        "response_bytes": 189273,
-        "parsed_candidates": 0,
-        "body_sha256": "881021a4b1d1e74780c341b3dcc04b44c932c0209f02c4475f28cd53cb42017e",
-        "video_box_count": 0,
-        "heading_matches_query": true,
-        "password_field_present": false,
-        "fallback_notice_present": false,
-        "request_limit_notice_present": false,
-        "cache_age_seconds": null,
-        "response_path": "/doktor-martin/s/-6",
-        "unexpected_origin": false,
-        "checked_at": "2026-12-11T14:05:52.552126+00:00"
-      }
-    ]
+    "resume_after": null,
+    "controls": []
   }
 }
