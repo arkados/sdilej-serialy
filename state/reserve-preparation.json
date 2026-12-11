@@ -179166,16 +179166,16 @@
       "retry_after": "2026-12-12T13:51:14.528890+00:00"
     },
     "7750:1:2": {
-      "at": "2026-12-11T07:21:31.125210+00:00",
+      "at": "2026-12-11T13:53:41.477746+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "source_search_unavailable",
-      "elapsed_seconds": 362.89,
-      "consecutive_failures": 1,
-      "retry_after": "2026-12-11T07:37:34.010316+00:00"
+      "reason": "no_matches",
+      "elapsed_seconds": 28.47,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-12T13:54:09.948956+00:00"
     },
     "8725:1:2": {
       "at": "2026-12-11T09:21:55.038587+00:00",
@@ -375189,50 +375189,18 @@
       "retry_after": "2026-12-10T01:23:26.952527+00:00"
     },
     "2595:1:15": {
-      "at": "2026-10-24T03:59:55.871722+00:00",
-      "status": "deferred",
+      "at": "2026-12-11T13:52:13.238966+00:00",
+      "status": "prepared",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 1,
-      "method": "discovery",
-      "reason": "transient_search",
-      "elapsed_seconds": 31.24,
-      "search_evidence": [
-        {
-          "path": "/leverage-redemption-s01e15/s/-6",
-          "status": 200,
-          "response_bytes": 189724,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/leverage-redemption/s/-6",
-          "status": 200,
-          "response_bytes": 189577,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/leverage-redemption-s01e15/s/-6",
-          "status": 200,
-          "response_bytes": 189724,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/leverage-redemption/s/-6",
-          "status": 200,
-          "response_bytes": 189577,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 2,
-      "retry_after": "2026-10-24T04:30:27.108217+00:00"
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "en",
+      "observed_language_probability": 0.9969521760940552,
+      "observed_source_id": "22023126",
+      "elapsed_seconds": 41.74,
+      "source_id": "22023126",
+      "queue_rank": 50317
     },
     "7447:1:7": {
       "at": "2026-10-20T15:14:17.054708+00:00",
@@ -1149407,36 +1149375,19 @@
       "retry_after": "2026-11-08T18:02:45.536606+00:00"
     },
     "77:1:1": {
-      "at": "2026-11-06T16:36:33.135380+00:00",
+      "at": "2026-12-11T13:52:43.263114+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
-      "reason": "no_matches",
-      "elapsed_seconds": 21.17,
-      "search_evidence": [
-        {
-          "path": "/bambulkine-dobrodruzstva-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 186113,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/bambulkine-dobrodruzstva/s/-6",
-          "status": 200,
-          "response_bytes": 185966,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 1,
-      "retry_after": "2026-11-07T16:36:54.306574+00:00"
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "pl",
+      "observed_language_probability": 0.7669804394245148,
+      "observed_source_id": "34103248",
+      "reason": "no_english_czech_subtitles",
+      "elapsed_seconds": 53.4,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-11T14:53:40.488115+00:00"
     },
     "2552:8:1": {
       "at": "2026-12-11T13:52:33.589282+00:00",
@@ -1418224,7 +1418175,7 @@
       "queue_rank": 50315
     }
   },
-  "updated_at": "2026-12-11T13:52:58.328179+00:00",
+  "updated_at": "2026-12-11T13:54:47.292925+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1437756,7 +1437707,7 @@
     },
     "2595": {
       "misses": [],
-      "updated_at": "2026-12-11T13:52:32.580335+00:00"
+      "updated_at": "2026-12-11T13:53:40.487993+00:00"
     },
     "2404": {
       "misses": [
@@ -1439378,6 +1439329,18 @@
         "2552:8:1"
       ],
       "updated_at": "2026-12-11T13:52:42.237079+00:00"
+    },
+    "77": {
+      "misses": [
+        "77:1:1"
+      ],
+      "updated_at": "2026-12-11T13:53:40.488137+00:00"
+    },
+    "7750": {
+      "misses": [
+        "7750:1:2"
+      ],
+      "updated_at": "2026-12-11T13:54:09.948987+00:00"
     }
   },
   "discovery_progress": {
