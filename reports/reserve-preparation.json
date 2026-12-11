@@ -5,9 +5,9 @@
   "prepared_this_run": 0,
   "reserve_total": 42026,
   "queue_total": 50461,
-  "updated_at": "2026-12-11T23:30:44.264339+00:00",
+  "updated_at": "2026-12-11T23:32:01.674989+00:00",
   "workers": 4,
-  "elapsed_seconds": 68.88,
+  "elapsed_seconds": 146.29,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -38,8 +38,8 @@
     "status": "waiting_for_sources",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 564,
-      "b": 645
+      "a": 642,
+      "b": 722
     },
     "preparation_outcomes_last_hour": {
       "no_matches": 3,
@@ -62,9 +62,12 @@
     ]
   },
   "cache": {
-    "search_miss": 12,
-    "search_seconds": 170.92,
-    "search_hit": 1
+    "search_miss": 16,
+    "search_seconds": 387.69,
+    "search_hit": 1,
+    "media_miss": 1,
+    "media_seconds": 2.4,
+    "audio_miss": 1
   },
   "audio_pipeline": {},
   "productive_seasons": 110,
@@ -2857,15 +2860,32 @@
     }
   ],
   "search_health": {
-    "status": "probe_due",
-    "consecutive_failures": 2,
+    "status": "healthy",
+    "consecutive_failures": 0,
     "retry_seconds": 0,
     "failed_cycles_this_run": 0,
-    "control_requests": 0,
+    "control_requests": 1,
     "request_gap_seconds": 8,
     "restart_required": false,
     "last_request_limit": null,
     "resume_after": null,
-    "controls": []
+    "controls": [
+      {
+        "path": "/teorie-velkeho-tresku/s/-6",
+        "status": 200,
+        "response_bytes": 724819,
+        "parsed_candidates": 412,
+        "body_sha256": "91d2befc080f2d1762b9558e8c7cf51d1fb52aabb99b83313e0a18938b9ac3ab",
+        "video_box_count": 465,
+        "heading_matches_query": true,
+        "password_field_present": false,
+        "fallback_notice_present": false,
+        "request_limit_notice_present": false,
+        "cache_age_seconds": null,
+        "response_path": "/teorie-velkeho-tresku/s/-6",
+        "unexpected_origin": false,
+        "checked_at": "2026-12-11T23:31:34.632740+00:00"
+      }
+    ]
   }
 }
