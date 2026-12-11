@@ -179805,78 +179805,28 @@
       "queue_rank": 49339
     },
     "6855:1:1": {
-      "at": "2026-10-12T17:19:10.685873+00:00",
+      "at": "2026-12-11T11:02:19.472804+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
-      "reason": "no_matches",
-      "elapsed_seconds": 26.54,
-      "consecutive_failures": 1,
-      "retry_after": "2026-10-13T17:19:37.230875+00:00"
-    },
-    "3713:1:1": {
-      "at": "2026-11-03T15:36:02.222569+00:00",
-      "status": "deferred",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
+      "czech_fallback_revision": 1,
       "reason": "no_matches",
-      "elapsed_seconds": 14.88,
-      "search_evidence": [
-        {
-          "path": "/nemocnice-dobra-karma-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 216171,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/the-good-karma-hospital-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 216264,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/nemocnice-dobra-karma-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 216298,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/nemocnice-dobra-karma/s/-6",
-          "status": 200,
-          "response_bytes": 221136,
-          "boxes": 5,
-          "parsed_candidates": 5,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/the-good-karma-hospital-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 216161,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/the-good-karma-hospital/s/-6",
-          "status": 200,
-          "response_bytes": 216169,
-          "boxes": 1,
-          "parsed_candidates": 1,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 3,
-      "retry_after": "2026-11-04T15:36:17.098938+00:00"
+      "elapsed_seconds": 24.88,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-12T11:02:44.352864+00:00"
+    },
+    "3713:1:1": {
+      "at": "2026-12-11T11:01:04.639706+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "no_matches",
+      "elapsed_seconds": 57.78,
+      "consecutive_failures": 4,
+      "retry_after": "2026-12-12T11:02:18.492079+00:00"
     },
     "4814:1:3": {
       "at": "2026-12-08T13:52:31.285093+00:00",
@@ -366565,16 +366515,16 @@
       "retry_after": "2026-12-11T09:47:30.707694+00:00"
     },
     "5944:1:7": {
-      "at": "2026-12-11T10:08:11.230621+00:00",
+      "at": "2026-12-11T11:02:20.452726+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
-      "reason": "source_search_unavailable",
-      "elapsed_seconds": 350.63,
-      "consecutive_failures": 2,
-      "retry_after": "2026-12-11T10:24:01.857536+00:00"
+      "reason": "no_matches",
+      "elapsed_seconds": 57.99,
+      "consecutive_failures": 3,
+      "retry_after": "2026-12-12T11:03:18.446065+00:00"
     },
     "3169:1:7": {
       "at": "2026-10-20T11:34:51.826843+00:00",
@@ -1418125,9 +1418075,33 @@
       "elapsed_seconds": 60.55,
       "source_id": "19623629",
       "queue_rank": 50253
+    },
+    "1120:8:3": {
+      "at": "2026-12-11T11:00:47.889312+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "transient_original",
+      "elapsed_seconds": 66.7,
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-11T11:17:18.491975+00:00"
+    },
+    "1120:8:1": {
+      "at": "2026-12-11T11:00:46.917868+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "transient_original",
+      "elapsed_seconds": 94.89,
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-11T11:17:21.811468+00:00"
     }
   },
-  "updated_at": "2026-12-11T11:01:52.564836+00:00",
+  "updated_at": "2026-12-11T11:03:23.113898+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1425853,9 +1425827,12 @@
     },
     "1120": {
       "misses": [
-        "1120:2:15"
+        "1120:2:15",
+        "1120:8:3",
+        "1120:8:1"
       ],
-      "updated_at": "2026-12-11T10:51:00.469530+00:00"
+      "updated_at": "2026-12-11T11:02:21.811494+00:00",
+      "retry_after": "2026-12-11T11:32:21.811494+00:00"
     },
     "562": {
       "misses": [],
@@ -1437986,12 +1437963,9 @@
     },
     "5944": {
       "misses": [
-        "5944:1:8",
-        "5944:1:9",
-        "5944:1:10"
+        "5944:1:7"
       ],
-      "updated_at": "2026-12-11T05:36:22.061776+00:00",
-      "retry_after": "2026-12-11T09:36:22.061776+00:00"
+      "updated_at": "2026-12-11T11:03:18.446094+00:00"
     },
     "3719": {
       "misses": [],
@@ -1439031,15 +1439005,27 @@
     "5259": {
       "misses": [],
       "updated_at": "2026-12-11T10:54:26.539533+00:00"
+    },
+    "3713": {
+      "misses": [
+        "3713:1:1"
+      ],
+      "updated_at": "2026-12-11T11:02:18.492089+00:00"
+    },
+    "6855": {
+      "misses": [
+        "6855:1:1"
+      ],
+      "updated_at": "2026-12-11T11:02:44.352896+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 3713,
+    "last_series": 6855,
     "last_series_order": [
       false,
       -8.0,
-      -3545,
-      3713
+      -3315,
+      6855
     ]
   },
   "czech_fallback_revision": 1
