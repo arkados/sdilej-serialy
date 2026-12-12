@@ -1,6 +1,6 @@
 {
   "generation": "pair-2026-09-25",
-  "run_id": "48983686557",
+  "run_id": "48996280840",
   "total": 50567,
   "completed": 49691,
   "completed_by_account": {
@@ -12,9 +12,13 @@
     "a": {
       "source_unavailable": true,
       "source_error": {
-        "type": "HTTPError",
-        "http_status": 429,
+        "type": "SdilejError",
         "frames": [
+          {
+            "file": "episodes.py",
+            "function": "authenticated",
+            "line": 254
+          },
           {
             "file": "episodes.py",
             "function": "<lambda>",
@@ -33,60 +37,22 @@
           {
             "file": "sdilej.py",
             "function": "login",
-            "line": 234
-          },
-          {
-            "file": "models.py",
-            "function": "raise_for_status",
-            "line": 1167
-          }
-        ]
-      }
-    },
-    "b": {
-      "source_unavailable": true,
-      "source_error": {
-        "type": "HTTPError",
-        "http_status": 429,
-        "frames": [
-          {
-            "file": "episodes.py",
-            "function": "<lambda>",
-            "line": 253
-          },
-          {
-            "file": "auth.py",
-            "function": "source_login_with_retry",
-            "line": 46
-          },
-          {
-            "file": "auth.py",
-            "function": "login_with_retry",
-            "line": 89
-          },
-          {
-            "file": "sdilej.py",
-            "function": "login",
-            "line": 234
-          },
-          {
-            "file": "models.py",
-            "function": "raise_for_status",
-            "line": 1167
+            "line": 238
           }
         ]
       }
     }
   },
   "halted": false,
-  "updated_at": "2026-12-12T16:15:26.190320+00:00",
+  "updated_at": "2026-12-12T16:20:49.970956+00:00",
   "source_login_resume_at": "2026-12-12T16:45:26.173135+00:00",
   "source_login_verified": [],
+  "selected_account": "a",
   "retry_deferred": 0,
   "transient_pause": false,
   "target_login_unavailable": false,
   "retry_delay_seconds": 300,
-  "stop_claiming_at": 1797097173.0,
+  "stop_claiming_at": 1797105037.0,
   "claim_deadline_reached": false,
   "pending_confirmation": 845
 }
