@@ -209,6 +209,38 @@ def test_dual_batch_authenticates_source_once_for_both_accounts(tmp_path, monkey
         assert closed == ['master']
 
 
+
+def test_dual_batch_does_not_log_in_again_during_persisted_source_cooldown(tmp_path, monkeypatch):
+    directory, _, _ = setup_plan(tmp_path, monkeypatch)
+    stub_live(monkeypatch)
+    logins = []
+
+    def authenticate(email, password):
+        logins.append(email)
+        response = requests.Response()
+        response.status_code = 429
+        response.headers['Retry-After'] = '2400'
+        raise requests.HTTPError(response=response)
+
+    def upload(batch, state, *, source_provider, **kwargs):
+        source_provider()
+
+    monkeypatch.setattr(dual.EpisodeSourceProvider, 'authenticated', authenticate)
+    monkeypatch.setattr(dual, 'upload_continuously', upload)
+    first = dual.run(tmp_path, 'test', 'pilot')
+    second = dual.run(tmp_path, 'test', 'pilot')
+    assert logins == ['source']
+    assert first['accounts']['a']['source_error']['http_status'] == 429
+    assert first['source_login_resume_at'] == second['source_login_resume_at']
+    assert all(result['source_unavailable'] for result in second['accounts'].values())
+    assert not second['halted']
+
+    second['source_login_resume_at'] = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
+    pipeline.atomic_json(directory / 'report.json', second)
+    dual.run(tmp_path, 'test', 'pilot')
+    assert logins == ['source', 'source']
+
+
 def test_source_profile_preserves_forbidden_status():
     from sdilej_serialy.media import sdilej
 

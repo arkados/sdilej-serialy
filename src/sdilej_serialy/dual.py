@@ -11,6 +11,7 @@ import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
@@ -18,7 +19,7 @@ from sdilej_serialy.media import prehrajto
 from sdilej_serialy.media.sdilej import SdilejError
 from sdilej_serialy.media.models import Candidate
 
-from .auth import TargetLoginUnavailable
+from .auth import TargetLoginUnavailable, source_login_deadline, source_retry_after
 from .catalog import load_jsonl
 from .continuous import SourceUnavailable, upload_continuously, uploaded_identities
 from .episodes import EpisodeSourceProvider
@@ -376,19 +377,23 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
     source_lock = threading.Lock()
     source_master = None
     source_error = None
+    source_resume_at = source_login_deadline(root, generation, datetime.now(UTC))
 
     def source_provider():
         # All workers use the same source account. Authenticate once, then
         # give each worker its own cookie jar and connection pool.
-        nonlocal source_master, source_error
+        nonlocal source_master, source_error, source_resume_at
         with source_lock:
             if source_error is not None:
                 raise SourceUnavailable('Source login unavailable') from source_error
+            if source_resume_at and datetime.now(UTC) < source_resume_at:
+                raise SourceUnavailable('Source login is in its cooldown window')
             if source_master is None:
                 try:
                     source_master = EpisodeSourceProvider.authenticated(source_email, source_password)
                 except (SdilejError, requests.RequestException) as error:
                     source_error = error
+                    source_resume_at = source_retry_after(error, datetime.now(UTC))
                     raise SourceUnavailable('Source login unavailable') from error
                 source_sessions.callback(source_master.session.close)
             worker = source_master.fork_worker()
@@ -507,6 +512,8 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                       completed_by_account={a: completed[a] for a in ACCOUNTS},
                       remaining=len(rows) - sum(completed.values()), accounts=results,
                       halted=bool(state.data.get('halted_at')), updated_at=now_iso())
+        if source_resume_at:
+            report['source_login_resume_at'] = source_resume_at.isoformat()
         report['retry_deferred'] = len(state.retry_deferred_identities())
         report['transient_pause'] = transient_pause.is_set()
         report['target_login_unavailable'] = target_login_unavailable

@@ -1,3 +1,6 @@
+from datetime import UTC, datetime, timedelta
+import json
+
 import pytest
 from sdilej_serialy.source_access import account_status, check
 from types import SimpleNamespace
@@ -19,3 +22,23 @@ def test_other_account_cards_and_pricing_pages_do_not_prove_entitlement():
 def test_login_redirect_cannot_be_accepted_as_an_active_account():
     response = SimpleNamespace(status_code=302, text='Aktivní', raise_for_status=lambda:None)
     assert check(SimpleNamespace(get=lambda *a,**k:response)) == 'unknown'
+
+def test_reserve_check_observes_upload_login_cooldown(tmp_path, monkeypatch):
+    from sdilej_serialy import source_access
+
+    monkeypatch.setenv('GITHUB_WORKSPACE', str(tmp_path))
+    monkeypatch.setenv('DUAL_GENERATION', 'test')
+    monkeypatch.delenv('GITHUB_OUTPUT', raising=False)
+    report = tmp_path / 'dual/test/report.json'
+    report.parent.mkdir(parents=True)
+    (tmp_path / 'reports').mkdir()
+    resume_at = (datetime.now(UTC) + timedelta(minutes=25)).isoformat()
+    report.write_text(json.dumps({'source_login_resume_at': resume_at}))
+    monkeypatch.setattr(source_access, 'persist_source_checkpoint', lambda *_: None)
+    monkeypatch.setattr(source_access, 'source_login_with_retry',
+                        lambda *_: pytest.fail('Reserve check ignored the uploader cooldown'))
+    source_access.main()
+    saved = json.loads((tmp_path / 'reports/source-access.json').read_text())
+    assert saved['status'] == 'rate_limited'
+    assert saved['source_login_resume_at'] == resume_at
+    assert not saved['available']

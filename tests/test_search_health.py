@@ -447,7 +447,7 @@ def test_restored_pause_is_observed_before_source_login(monkeypatch):
     def sleep(seconds): now[0] += seconds
     circuit = SearchCircuit(clock=lambda: now[0], sleep=sleep)
     circuit.failure()
-    monkeypatch.setattr(episodes,'login_with_retry',lambda *a: calls.append(now[0]) or Session(lambda _: POSITIVE))
+    monkeypatch.setattr(episodes,'source_login_with_retry',lambda *a: calls.append(now[0]) or Session(lambda _: POSITIVE))
     p = EpisodeSourceProvider.authenticated('source@example.test','test',detector=object(),search_circuit=circuit)
     assert calls == [400]
     p.session.close()
