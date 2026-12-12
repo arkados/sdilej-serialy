@@ -37,6 +37,21 @@ def check(session):
     return account_status(response.text) if response.status_code == 200 else 'unknown'
 
 
+def access_error_evidence(error):
+    evidence = error_evidence(error)
+    response = getattr(error, 'response', None)
+    if evidence.get('http_status') not in (403, 429):
+        return evidence
+    # Keep only recognized methods and booleans. Headers, redirect URLs and
+    # bodies may contain identifiers or credentials.
+    method = getattr(getattr(response, 'request', None), 'method', None)
+    if method in ('GET', 'POST'):
+        evidence['request_method'] = method
+    evidence['cloudflare_ray_present'] = 'CF-Ray' in response.headers
+    evidence['cloudflare_challenge'] = response.headers.get('CF-Mitigated', '').lower() == 'challenge'
+    return evidence
+
+
 def output_available(available):
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
@@ -63,7 +78,7 @@ def verified_source(root, generation, connect):
                 report['source_session_restored'] = bool(getattr(session, 'source_session_restored', False))
                 streak = 0
             except Exception as error:
-                report.update(status='check_failed', error=error_evidence(error))
+                report.update(status='check_failed', error=access_error_evidence(error))
                 if report['error'].get('http_status') == 429:
                     streak = min(streak + 1, 3)
                     resume_at = source_retry_after(error, datetime.now(UTC),

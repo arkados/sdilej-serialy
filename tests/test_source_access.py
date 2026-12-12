@@ -122,3 +122,30 @@ def test_repeated_limits_increase_durable_cooldown_without_extra_logins(tmp_path
     with source_access.verified_source(tmp_path, 'test', lambda: nullcontext('session')) as session:
         assert session == 'session'
     assert 'rate_limit_streak' not in json.loads(report.read_text())
+
+
+@pytest.mark.parametrize('challenge', ['', 'challenge'])
+def test_forbidden_source_report_records_challenge_without_private_http_data(tmp_path, monkeypatch, challenge):
+    import requests
+    from sdilej_serialy import source_access
+
+    monkeypatch.setattr(source_access, 'persist_source_checkpoint', lambda *_: None)
+    monkeypatch.delenv('GITHUB_OUTPUT', raising=False)
+
+    def rejected():
+        response = requests.Response()
+        response.status_code = 403
+        response.request = requests.Request('GET', 'https://sdilej.cz/prihlasit?secret=private-token').prepare()
+        response.headers.update({'CF-Ray': 'private-ray', 'CF-Mitigated': challenge,
+                                 'Set-Cookie': 'SDILEJ=private-cookie'})
+        raise requests.HTTPError('private-message', response=response)
+
+    with source_access.verified_source(tmp_path, 'test', rejected) as session:
+        assert session is None
+    content = (tmp_path / 'reports/source-access.json').read_text()
+    report = json.loads(content)
+    assert 'private-' not in content
+    assert report['error']['http_status'] == 403
+    assert report['error']['request_method'] == 'GET'
+    assert report['error']['cloudflare_ray_present'] is True
+    assert report['error']['cloudflare_challenge'] is (challenge == 'challenge')
