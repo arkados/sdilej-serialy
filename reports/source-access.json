@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-12T20:41:52.015628+00:00",
-  "run_id": "49023610270",
+  "checked_at": "2026-12-12T20:55:22.833929+00:00",
+  "run_id": "49025000123",
   "status": "check_failed",
   "error": {
     "type": "HTTPError",
-    "http_status": 403,
+    "http_status": 429,
     "frames": [
       {
         "file": "replenish.py",
@@ -14,17 +14,17 @@
       {
         "file": "auth.py",
         "function": "source_login_with_retry",
-        "line": 46
+        "line": 58
       },
       {
         "file": "auth.py",
         "function": "login_with_retry",
-        "line": 89
+        "line": 108
       },
       {
         "file": "sdilej.py",
         "function": "login",
-        "line": 226
+        "line": 234
       },
       {
         "file": "models.py",
@@ -33,6 +33,7 @@
       }
     ]
   },
-  "rate_limit_streak": 1,
+  "rate_limit_streak": 2,
+  "source_login_resume_at": "2026-12-12T21:55:24.692086+00:00",
   "available": false
 }
