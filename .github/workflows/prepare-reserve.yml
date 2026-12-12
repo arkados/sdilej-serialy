@@ -86,11 +86,21 @@ jobs:
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python -m sdilej_serialy.catalog_refresh --persist-git-state
+      - name: Restore encrypted Sdilej sessions
+        id: source-sessions
+        uses: actions/cache/restore@v4
+        if: steps.reserve.outputs.needed == 'true' && steps.cooldown.outputs.available == 'true'
+        with:
+          path: ${{ runner.temp }}/sdilej-sessions
+          key: sdilej-sessions-v1-reserve-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sdilej-sessions-v1-reserve-
       - name: Prepare new originals from cached catalog and append reserve
         id: prepare
         if: steps.reserve.outputs.needed == 'true' && steps.cooldown.outputs.available == 'true'
         shell: bash
         env:
+          SDILEJ_SESSION_CACHE_KEY: ${{ secrets.SDILEJ_SESSION_CACHE_KEY }}
+          SDILEJ_SESSION_CACHE_DIR: ${{ runner.temp }}/sdilej-sessions
           SDILEJ_EMAIL: ${{ secrets.SDILEJ_EMAIL }}
           SDILEJ_PASSWORD: ${{ secrets.SDILEJ_PASSWORD }}
         run: |
@@ -106,6 +116,21 @@ jobs:
             done
           fi
           python -m sdilej_serialy.replenish "${preparation_options[@]}"
+      - name: Check for encrypted Sdilej sessions
+        id: saved-source-sessions
+        if: always() && !cancelled()
+        env:
+          CACHE_DIR: ${{ runner.temp }}/sdilej-sessions
+        run: |
+          if compgen -G "$CACHE_DIR/*.fernet" >/dev/null; then
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save encrypted Sdilej sessions
+        if: always() && !cancelled() && steps.saved-source-sessions.outputs.available == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/sdilej-sessions
+          key: ${{ steps.source-sessions.outputs.cache-primary-key }}
       - name: Hand off completed preparation without waiting for cron
         if: success() && steps.prepare.outputs.available == 'true'
         env:

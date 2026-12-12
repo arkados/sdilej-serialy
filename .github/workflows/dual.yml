@@ -8,6 +8,10 @@ on:
         options: [pilot, full]
         default: pilot
         required: true
+      max_minutes:
+        description: Maximum time to start transfers, including during a short production check
+        type: number
+        default: 210
       account:
         type: choice
         options: [all, a, b]
@@ -33,6 +37,7 @@ jobs:
       DUAL_GENERATION: ${{ vars.DUAL_GENERATION }}
       DUAL_MODE: ${{ inputs.mode || 'full' }}
       DUAL_ACCOUNT: ${{ inputs.account || 'all' }}
+      DUAL_MAX_MINUTES: ${{ inputs.max_minutes || 210 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,9 +53,18 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Restore encrypted Sdilej sessions
+        id: source-sessions
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/sdilej-sessions
+          key: sdilej-sessions-v1-dual-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sdilej-sessions-v1-dual-
       - name: Upload a shared queue with two workers per account
         shell: bash
         env:
+          SDILEJ_SESSION_CACHE_KEY: ${{ secrets.SDILEJ_SESSION_CACHE_KEY }}
+          SDILEJ_SESSION_CACHE_DIR: ${{ runner.temp }}/sdilej-sessions
           SDILEJ_EMAIL: ${{ secrets.SDILEJ_EMAIL }}
           SDILEJ_PASSWORD: ${{ secrets.SDILEJ_PASSWORD }}
           SDILEJ_A_EMAIL: ${{ secrets.SDILEJ_A_EMAIL }}
@@ -68,7 +82,10 @@ jobs:
           DUAL_ACCOUNT=${DUAL_ACCOUNT:-all}
           [[ "$DUAL_ACCOUNT" =~ ^(all|a|b)$ ]]
           # Leave at least two hours for active relays to finish and persist receipts.
-          dual_deadline=$(( $(date +%s) + 210 * 60 ))
+          DUAL_MAX_MINUTES=${DUAL_MAX_MINUTES:-210}
+          [[ "$DUAL_MAX_MINUTES" =~ ^[1-9][0-9]{0,2}$ ]]
+          (( DUAL_MAX_MINUTES <= 210 ))
+          dual_deadline=$(( $(date +%s) + DUAL_MAX_MINUTES * 60 ))
           if [[ "$DUAL_ACCOUNT" != all ]]; then
             python -m sdilej_serialy.dual run --generation "$DUAL_GENERATION" --mode "$DUAL_MODE" \
               --account "$DUAL_ACCOUNT" --limit-per-account 5 --idle-refill-seconds 0 \
@@ -100,6 +117,9 @@ jobs:
             if (( remaining == 0 )); then
               exit 0
             fi
+            if (( $(date +%s) + retry_delay >= dual_deadline )); then
+              break
+            fi
             if (( target_login_unavailable )); then
               target_login_failures=$((target_login_failures + 1))
             else
@@ -113,6 +133,21 @@ jobs:
               break
             fi
           done
+      - name: Check for encrypted Sdilej sessions
+        id: saved-source-sessions
+        if: always() && !cancelled()
+        env:
+          CACHE_DIR: ${{ runner.temp }}/sdilej-sessions
+        run: |
+          if compgen -G "$CACHE_DIR/*.fernet" >/dev/null; then
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save encrypted Sdilej sessions
+        if: always() && !cancelled() && steps.saved-source-sessions.outputs.available == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/sdilej-sessions
+          key: ${{ steps.source-sessions.outputs.cache-primary-key }}
       - name: Preserve progress after interruption
         if: always()
         shell: bash
@@ -130,7 +165,7 @@ jobs:
           done
           exit 1
       - name: Hand off completed upload work without waiting for cron
-        if: success() && env.DUAL_ACCOUNT == 'all'
+        if: success() && env.DUAL_ACCOUNT == 'all' && env.DUAL_MAX_MINUTES == '210'
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_PREPARATION_ENABLED: ${{ vars.SOURCE_PREPARATION_ENABLED }}

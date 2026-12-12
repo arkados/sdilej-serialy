@@ -28,6 +28,10 @@ def account_status(html):
 
 
 def check(session):
+    settings = getattr(session, 'source_settings_html', None)
+    if settings is not None:
+        del session.source_settings_html
+        return account_status(settings)
     response = session.get('https://sdilej.cz/nastaveni', allow_redirects=False, timeout=30)
     response.raise_for_status()
     return account_status(response.text) if response.status_code == 200 else 'unknown'
@@ -56,6 +60,7 @@ def verified_source(root, generation, connect):
             try:
                 session = stack.enter_context(connect())
                 report['status'] = check(session)
+                report['source_session_restored'] = bool(getattr(session, 'source_session_restored', False))
                 streak = 0
             except Exception as error:
                 report.update(status='check_failed', error=error_evidence(error))
