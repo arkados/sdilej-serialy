@@ -1,0 +1,30 @@
+name: Verify configured dual source identity
+
+on:
+  push:
+    branches: [verify/dual-source-account-987]
+    paths: [.github/workflows/verify-dual-source-account.yml]
+
+permissions: {}
+
+jobs:
+  verify-source-identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare configured identity without printing it
+        env:
+          SDILEJ_EMAIL: ${{ secrets.SDILEJ_EMAIL }}
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import os
+
+          account = os.environ.get('SDILEJ_EMAIL', '').strip().casefold().encode()
+          if not account:
+              print('Configured source identity: missing')
+              raise SystemExit(2)
+          match = hashlib.sha256(account).hexdigest() == 'f44581389e05831467ba4d4847cd6748fdc4a227c637030a087ac2a17f52e5f2'
+          print(f'Configured source identity matches the expected account: {str(match).lower()}')
+          raise SystemExit(0 if match else 1)
+          PY
