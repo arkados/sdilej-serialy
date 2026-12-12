@@ -10,14 +10,18 @@ import threading
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
 from pathlib import Path
 
+import requests
 from sdilej_serialy.media import prehrajto
+from sdilej_serialy.media.sdilej import SdilejError
 from sdilej_serialy.media.models import Candidate
 
 from .auth import TargetLoginUnavailable
 from .catalog import load_jsonl
 from .continuous import SourceUnavailable, upload_continuously, uploaded_identities
+from .episodes import EpisodeSourceProvider
 from .git_state import GitCheckpointPersister, CheckpointError
 from .manifest import SourceManifest
 from .models import Episode
@@ -368,6 +372,29 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
     if not source_email or not source_password:
         raise RuntimeError('Source credentials are required')
     sessions = {}
+    source_sessions = ExitStack()
+    source_lock = threading.Lock()
+    source_master = None
+    source_error = None
+
+    def source_provider():
+        # All workers use the same source account. Authenticate once, then
+        # give each worker its own cookie jar and connection pool.
+        nonlocal source_master, source_error
+        with source_lock:
+            if source_error is not None:
+                raise SourceUnavailable('Source login unavailable') from source_error
+            if source_master is None:
+                try:
+                    source_master = EpisodeSourceProvider.authenticated(source_email, source_password)
+                except (SdilejError, requests.RequestException) as error:
+                    source_error = error
+                    raise SourceUnavailable('Source login unavailable') from error
+                source_sessions.callback(source_master.session.close)
+            worker = source_master.fork_worker()
+            source_sessions.callback(worker.session.close)
+            return worker
+
     stop = threading.Event()
     transient_pause = threading.Event()
     target_login_unavailable = False
@@ -420,17 +447,17 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                 return upload_continuously(batches[alias], state, workers=2,
                     source_email=source_email, source_password=source_password,
                     target_email=email, target_password=password, require_original_size=True,
-                    target_login=worker_login, stop_event=stop,
+                    target_login=worker_login, source_provider=source_provider, stop_event=stop,
                     select_source=select_source, recover_source_errors=True,
                     recover_target_errors=True, transient_pause=transient_pause,
                     claim_deadline=claim_deadline,
                     **({'refill_rows': lambda: reserve.take(alias), 'idle_refill_seconds': idle_refill_seconds,
                         'keep_waiting': lambda: state.other_account_active(alias)}
                        if mode == 'full' else {}))
-            except SourceUnavailable:
+            except SourceUnavailable as error:
                 # No target was allocated in this account worker. The other
                 # account may continue; the next batch retries source login.
-                return {'source_unavailable': True}
+                return {'source_unavailable': True, 'source_error': error_evidence(error.__cause__ or error)}
             except Exception as error:
                 if transient_http(error):
                     transient_pause.set()
@@ -473,6 +500,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
             state.save()
             raise
     finally:
+        source_sessions.close()
         completed = Counter(r['target_account'] for r in state.data['episodes'].values() if r.get('upload'))
         report = dict(generation=generation, run_id=os.environ.get('GITHUB_RUN_ID'),
                       total=len(rows), completed=sum(completed.values()),

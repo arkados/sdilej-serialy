@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 import threading
@@ -160,6 +161,67 @@ def test_source_login_outage_does_not_persist_global_halt(tmp_path, monkeypatch)
     assert 'halted_at' not in pipeline.EpisodeState(state.path).data
     assert not dual.run(tmp_path, 'test', 'full')['halted']
 
+
+
+@pytest.mark.parametrize('forbidden', [False, True])
+def test_dual_batch_authenticates_source_once_for_both_accounts(tmp_path, monkeypatch, forbidden):
+    setup_plan(tmp_path, monkeypatch)
+    stub_live(monkeypatch)
+    logins = []
+    workers = []
+    closed = []
+
+    def make_session(label):
+        session = requests.Session()
+        session.close = lambda: closed.append(label)
+        return session
+
+    def authenticate(email, password):
+        logins.append(email)
+        if forbidden:
+            response = requests.Response()
+            response.status_code = 403
+            raise requests.HTTPError('private response', response=response)
+        master = make_session('master')
+        master.cookies.set('SDILEJ', 'test-session')
+        return dual.EpisodeSourceProvider(master, detector=object())
+
+    def upload(batch, state, *, source_provider, **kwargs):
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            providers = list(executor.map(lambda _: source_provider(), range(2)))
+        assert all(p.session.cookies['SDILEJ'] == 'test-session' for p in providers)
+        workers.extend(providers)
+        return {}
+
+    monkeypatch.setattr(dual.EpisodeSourceProvider, 'authenticated', authenticate)
+    monkeypatch.setattr(dual, 'upload_continuously', upload)
+    report = dual.run(tmp_path, 'test', 'pilot')
+
+    assert logins == ['source']
+    assert not report['halted']
+    if forbidden:
+        for result in report['accounts'].values():
+            assert result['source_unavailable']
+            assert result['source_error']['http_status'] == 403
+        assert 'private response' not in str(report)
+    else:
+        assert len({id(p.session) for p in workers}) == 4
+        assert closed == ['master']
+
+
+def test_source_profile_preserves_forbidden_status():
+    from sdilej_serialy.media import sdilej
+
+    allowed = requests.Response()
+    allowed.status_code = 200
+    forbidden = requests.Response()
+    forbidden.status_code = 403
+    gets = iter([allowed, forbidden])
+    session = SimpleNamespace(headers={}, cookies={'SDILEJ': 'test-session'},
+                              get=lambda *_a, **_kw: next(gets), post=lambda *_a, **_kw: allowed)
+    with pytest.raises(requests.HTTPError) as raised:
+        sdilej.login('source', 'password', session=session)
+    assert raised.value.response.status_code == 403
 
 def test_source_deferred_pilot_can_be_resumed_without_permanent_halt(tmp_path, monkeypatch):
     directory, _, _ = setup_plan(tmp_path, monkeypatch)

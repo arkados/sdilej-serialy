@@ -233,6 +233,7 @@ def login(
     )
     response.raise_for_status()
     profile = client.get(f"{BASE_URL}/nastaveni", allow_redirects=False, timeout=30)
+    profile.raise_for_status()
     if profile.status_code != 200 or "SDILEJ" not in client.cookies:
         raise SdilejError("Sdilej.cz login verification failed")
     return client

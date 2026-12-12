@@ -316,8 +316,16 @@ def test_real_workers_never_exceed_two_per_account(tmp_path, monkeypatch):
     from sdilej_serialy import source_detail, resilience
     directory, _, rows = setup_plan(tmp_path, monkeypatch)
     videos, sessions = stub_live(monkeypatch)
-    monkeypatch.setattr(continuous.EpisodeSourceProvider, 'authenticated', lambda *a: SimpleNamespace(
-        session=object(), refresh=lambda c, **k: c))
+    import requests
+
+    logins = []
+    def authenticate(email, password):
+        logins.append(email)
+        session = requests.Session()
+        session.cookies.set('SDILEJ', 'test-session')
+        return continuous.EpisodeSourceProvider(session, detector=object())
+    monkeypatch.setattr(continuous.EpisodeSourceProvider, 'authenticated', authenticate)
+    monkeypatch.setattr(continuous.EpisodeSourceProvider, 'refresh', lambda _, candidate, **kwargs: candidate)
     monkeypatch.setattr(source_detail, 'resolve_original', lambda s, c: c)
     monkeypatch.setattr(continuous, 'existing_episode', lambda *a: None)
     monkeypatch.setattr(continuous, 'target_confirmed', lambda *a: True)
@@ -347,6 +355,7 @@ def test_real_workers_never_exceed_two_per_account(tmp_path, monkeypatch):
         return SimpleNamespace(video_id=candidate.source_id)
     monkeypatch.setattr(continuous.prehrajto, 'relay_upload', relay)
     result = dual.run(tmp_path, 'test', 'pilot')
+    assert logins == ['source']
     assert result['completed_by_account'] == {'a': 2, 'b': 2}
     assert peak == {'a': 2, 'b': 2}
     assert len({c[1] for c in calls}) == 4
