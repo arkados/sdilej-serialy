@@ -8,6 +8,10 @@ on:
         options: [pilot, full]
         default: pilot
         required: true
+      account:
+        type: choice
+        options: [all, a, b]
+        default: all
   schedule:
     - cron: '13 * * * *'
 
@@ -28,6 +32,7 @@ jobs:
       DUAL_ENABLED: ${{ vars.DUAL_ENABLED }}
       DUAL_GENERATION: ${{ vars.DUAL_GENERATION }}
       DUAL_MODE: ${{ inputs.mode || 'full' }}
+      DUAL_ACCOUNT: ${{ inputs.account || 'all' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,6 +53,10 @@ jobs:
         env:
           SDILEJ_EMAIL: ${{ secrets.SDILEJ_EMAIL }}
           SDILEJ_PASSWORD: ${{ secrets.SDILEJ_PASSWORD }}
+          SDILEJ_A_EMAIL: ${{ secrets.SDILEJ_A_EMAIL }}
+          SDILEJ_A_PASSWORD: ${{ secrets.SDILEJ_A_PASSWORD }}
+          SDILEJ_B_EMAIL: ${{ secrets.SDILEJ_B_EMAIL }}
+          SDILEJ_B_PASSWORD: ${{ secrets.SDILEJ_B_PASSWORD }}
           PREHRAJTO_A_EMAIL: ${{ secrets.PREHRAJTO_A_EMAIL }}
           PREHRAJTO_A_PASSWORD: ${{ secrets.PREHRAJTO_A_PASSWORD }}
           PREHRAJTO_B_EMAIL: ${{ secrets.PREHRAJTO_B_EMAIL }}
@@ -56,13 +65,20 @@ jobs:
           set -euo pipefail
           [[ "$DUAL_GENERATION" =~ ^[a-z0-9][a-z0-9-]{0,63}$ ]]
           [[ "$DUAL_MODE" == pilot || "$DUAL_MODE" == full ]]
+          DUAL_ACCOUNT=${DUAL_ACCOUNT:-all}
+          [[ "$DUAL_ACCOUNT" =~ ^(all|a|b)$ ]]
+          # Leave at least two hours for active relays to finish and persist receipts.
+          dual_deadline=$(( $(date +%s) + 210 * 60 ))
+          if [[ "$DUAL_ACCOUNT" != all ]]; then
+            python -m sdilej_serialy.dual run --generation "$DUAL_GENERATION" --mode "$DUAL_MODE" \
+              --account "$DUAL_ACCOUNT" --limit-per-account 5 --idle-refill-seconds 0 \
+              --persist-git-state --stop-claiming-at "$dual_deadline"
+            exit 0
+          fi
           if [[ "$DUAL_MODE" == pilot ]]; then
             python -m sdilej_serialy.dual run --generation "$DUAL_GENERATION" --mode pilot --persist-git-state
             exit 0
           fi
-          # Stop admission well before the 350-minute runner limit. This leaves
-          # over two hours to finish active relays and persist their receipts.
-          dual_deadline=$(( $(date +%s) + 210 * 60 ))
           target_login_failures=0
           while [ "$(date +%s)" -lt "$dual_deadline" ]; do
             git pull --rebase origin main
@@ -114,7 +130,7 @@ jobs:
           done
           exit 1
       - name: Hand off completed upload work without waiting for cron
-        if: success()
+        if: success() && env.DUAL_ACCOUNT == 'all'
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_PREPARATION_ENABLED: ${{ vars.SOURCE_PREPARATION_ENABLED }}

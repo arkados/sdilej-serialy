@@ -286,9 +286,9 @@ class SharedState(EpisodeState):
             return super().claim(episode, worker_id, **kwargs)
 
 
-def credentials(plan):
+def credentials(plan, accounts=ACCOUNTS):
     result = {}
-    for alias in ACCOUNTS:
+    for alias in accounts:
         email = os.environ.get(f'PREHRAJTO_{alias.upper()}_EMAIL', '')
         password = os.environ.get(f'PREHRAJTO_{alias.upper()}_PASSWORD', '')
         if not password or account_digest(email) != plan['account_hashes'][alias]:
@@ -324,12 +324,15 @@ def verify_pilot(rows, state, sessions):
 
 
 def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refill_seconds=0,
-         stop_claiming_at=None):
+         stop_claiming_at=None, account=None):
     if os.environ.get('DUAL_ENABLED') != 'true':
         raise RuntimeError('Dual upload is disabled')
     if (mode not in ('pilot', 'full') or not 1 <= limit_per_account <= 25
             or mode == 'pilot' and limit_per_account < 2 or not 0 <= idle_refill_seconds <= 300):
         raise ValueError('Invalid dual run mode or batch limit')
+    if account is not None and (account not in ACCOUNTS or mode != 'full'):
+        raise ValueError('An individual account requires full mode')
+    active_accounts = (account,) if account else ACCOUNTS
     if stop_claiming_at is not None and (not math.isfinite(stop_claiming_at) or stop_claiming_at <= 0):
         raise ValueError('Invalid workflow claim deadline')
     # One absolute job deadline survives batch restarts. Convert it once so a
@@ -366,37 +369,51 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
         raise RuntimeError('Dual queue halted after an error; manual review is required')
     if mode == 'full' and not state.data.get('pilot_verified_at'):
         raise RuntimeError('A verified four-episode pilot is required')
-    creds = credentials(plan)
+    creds = credentials(plan, active_accounts)
     metadata_path = root / 'state/series-metadata.json'
     series_metadata = json.loads(metadata_path.read_text()) if metadata_path.exists() else {}
-    source_email, source_password = os.environ.get('SDILEJ_EMAIL'), os.environ.get('SDILEJ_PASSWORD')
-    if not source_email or not source_password:
-        raise RuntimeError('Source credentials are required')
+    shared_credentials = os.environ.get('SDILEJ_EMAIL'), os.environ.get('SDILEJ_PASSWORD')
+    source_credentials = {None: shared_credentials}
+    source_for = {}
+    for alias in active_accounts:
+        prefix = f'SDILEJ_{alias.upper()}'
+        dedicated = os.environ.get(prefix + '_EMAIL'), os.environ.get(prefix + '_PASSWORD')
+        if any(dedicated) and not all(dedicated):
+            raise RuntimeError(f'Incomplete dedicated source credentials for target {alias}')
+        if all(dedicated):
+            source_credentials[alias] = dedicated
+        else:
+            if account is not None:
+                raise RuntimeError(f'Dedicated source credentials are required for target {alias}')
+            if not all(shared_credentials):
+                raise RuntimeError('Source credentials are required')
+        source_for[alias] = alias if all(dedicated) else None
     sessions = {}
     source_sessions = ExitStack()
     source_lock = threading.Lock()
-    source_master = None
-    source_error = None
-    source_resume_at = source_login_deadline(root, generation, datetime.now(UTC))
+    source_masters, source_errors = {}, {}
+    now = datetime.now(UTC)
+    source_deadlines = {slot: source_login_deadline(root, generation, now, slot)
+                        for slot in (None, *ACCOUNTS)}
 
-    def source_provider():
-        # All workers use the same source account. Authenticate once, then
-        # give each worker its own cookie jar and connection pool.
-        nonlocal source_master, source_error, source_resume_at
+    def source_provider(slot):
+        # Workers for the same source account share one authentication attempt.
         with source_lock:
-            if source_error is not None:
-                raise SourceUnavailable('Source login unavailable') from source_error
-            if source_resume_at and datetime.now(UTC) < source_resume_at:
+            if slot in source_errors:
+                raise SourceUnavailable('Source login unavailable') from source_errors[slot]
+            deadline = source_deadlines[slot]
+            if deadline and datetime.now(UTC) < deadline:
                 raise SourceUnavailable('Source login is in its cooldown window')
-            if source_master is None:
+            if slot not in source_masters:
                 try:
-                    source_master = EpisodeSourceProvider.authenticated(source_email, source_password)
+                    master = EpisodeSourceProvider.authenticated(*source_credentials[slot])
                 except (SdilejError, requests.RequestException) as error:
-                    source_error = error
-                    source_resume_at = source_retry_after(error, datetime.now(UTC))
+                    source_errors[slot] = error
+                    source_deadlines[slot] = source_retry_after(error, datetime.now(UTC))
                     raise SourceUnavailable('Source login unavailable') from error
-                source_sessions.callback(source_master.session.close)
-            worker = source_master.fork_worker()
+                source_masters[slot] = master
+                source_sessions.callback(master.session.close)
+            worker = source_masters[slot].fork_worker()
             source_sessions.callback(worker.session.close)
             return worker
 
@@ -410,9 +427,9 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
             sessions[alias] = target_session(email, password, expected_email=email)
         counts = {a: prehrajto.uploaded_video_count(s) for a, s in sessions.items()}
         if any(c is None for c in counts.values()):
-            raise RuntimeError('Cannot verify both account statistics')
+            raise RuntimeError('Cannot verify selected account statistics')
         if not state.data.get('initialized_at'):
-            if any(counts.values()) or state.data['episodes']:
+            if account is not None or any(counts.values()) or state.data['episodes']:
                 raise RuntimeError('New generation requires two empty accounts')
             state.data['initialized_at'] = now_iso()
             state.save()
@@ -442,6 +459,9 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
 
         def account_worker(alias):
             email, password = creds[alias]
+            slot = source_for[alias]
+            source_email, source_password = source_credentials[slot]
+
             def worker_login():
                 client = target_session(email, password, expected_email=email)
                 if mode == 'full':
@@ -452,7 +472,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                 return upload_continuously(batches[alias], state, workers=2,
                     source_email=source_email, source_password=source_password,
                     target_email=email, target_password=password, require_original_size=True,
-                    target_login=worker_login, source_provider=source_provider, stop_event=stop,
+                    target_login=worker_login, source_provider=lambda: source_provider(slot), stop_event=stop,
                     select_source=select_source, recover_source_errors=True,
                     recover_target_errors=True, transient_pause=transient_pause,
                     claim_deadline=claim_deadline,
@@ -471,7 +491,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                 raise
 
         with ThreadPoolExecutor(max_workers=2) as executor:
-            futures = {a: executor.submit(account_worker, a) for a in ACCOUNTS
+            futures = {a: executor.submit(account_worker, a) for a in active_accounts
                        if batches[a] or mode == 'full' and idle_refill_seconds > 0}
             for alias, future in futures.items():
                 results[alias] = future.result()
@@ -512,8 +532,16 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                       completed_by_account={a: completed[a] for a in ACCOUNTS},
                       remaining=len(rows) - sum(completed.values()), accounts=results,
                       halted=bool(state.data.get('halted_at')), updated_at=now_iso())
-        if source_resume_at:
-            report['source_login_resume_at'] = source_resume_at.isoformat()
+        if source_deadlines[None]:
+            report['source_login_resume_at'] = source_deadlines[None].isoformat()
+        dedicated_deadlines = {alias: source_deadlines[alias].isoformat() for alias in ACCOUNTS
+                               if source_deadlines[alias]}
+        if dedicated_deadlines:
+            report['dedicated_source_resume_at'] = dedicated_deadlines
+        report['source_login_verified'] = [alias for alias in active_accounts
+                                           if source_for[alias] in source_masters]
+        if account:
+            report['selected_account'] = account
         report['retry_deferred'] = len(state.retry_deferred_identities())
         report['transient_pause'] = transient_pause.is_set()
         report['target_login_unavailable'] = target_login_unavailable
@@ -532,7 +560,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
 
 
 def run(root, generation, mode, limit_per_account=25, persist=False, idle_refill_seconds=0,
-        stop_claiming_at=None):
+        stop_claiming_at=None, account=None):
     # Actions concurrency serializes runners; this lock also rejects two local
     # processes using the same working tree. Never lock a file replaced by save.
     import fcntl
@@ -542,7 +570,8 @@ def run(root, generation, mode, limit_per_account=25, persist=False, idle_refill
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError('Another process owns this dual queue') from None
-        return _run(root, generation, mode, limit_per_account, persist, idle_refill_seconds, stop_claiming_at)
+        return _run(root, generation, mode, limit_per_account, persist, idle_refill_seconds,
+                    stop_claiming_at, account)
 
 
 def main():
@@ -552,6 +581,7 @@ def main():
     parser.add_argument('--generation', required=True)
     parser.add_argument('--mode', choices=('pilot', 'full'), default='pilot')
     parser.add_argument('--limit-per-account', type=int, default=25)
+    parser.add_argument('--account', choices=ACCOUNTS)
     parser.add_argument('--persist-git-state', action='store_true')
     parser.add_argument('--idle-refill-seconds', type=float, default=300)
     parser.add_argument('--stop-claiming-at', type=float,
@@ -564,7 +594,7 @@ def main():
                          [os.environ[f'PREHRAJTO_{a.upper()}_EMAIL'] for a in ACCOUNTS])
     else:
         result = run(root, args.generation, args.mode, args.limit_per_account, args.persist_git_state,
-                     args.idle_refill_seconds, args.stop_claiming_at)
+                     args.idle_refill_seconds, args.stop_claiming_at, args.account)
     print(json.dumps(result))
 
 
