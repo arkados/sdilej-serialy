@@ -755,7 +755,7 @@ def test_empty_reserve_publishes_first_original_before_searching_for_next(tmp_pa
     state_path = directory / 'state.json'
     state = json.loads(state_path.read_text())
     state['episodes'] = {
-        row['identity']: {'upload': {'target_video_id': str(index)}}
+        row['identity']: {'target_account': row['target_account'], 'upload': {'target_video_id': str(index)}}
         for index, row in enumerate(rows, start=1)
     }
     pipeline.atomic_json(state_path, state)
