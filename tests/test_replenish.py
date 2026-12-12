@@ -473,6 +473,34 @@ def test_preparation_workflow_has_no_production_db_or_target_credentials():
     assert 'sdilej-serialy-source-preparation' in text
 
 
+def test_cold_reserve_session_is_saved_before_expensive_setup():
+    workflow = Path('.github/workflows/prepare-reserve.yml').read_text()
+    steps = dict(
+        (name, body)
+        for name, body in (step.split('\n', 1) for step in workflow.split('      - name: ')[1:])
+    )
+    restore = 'Restore encrypted Sdilej sessions'
+    bootstrap = 'Establish source session on a cold cache'
+    save = 'Save first verified Sdilej session immediately'
+    install = 'Install original-media and Czech audio inspection tools'
+    prepare = 'Prepare new originals from cached catalog and append reserve'
+    order = list(steps)
+    assert order.index(restore) < order.index(bootstrap) < order.index(save) < order.index(install)
+    assert "steps.cooldown.outputs.available == 'true'" in steps[bootstrap]
+    assert "steps.source-sessions.outputs.cache-matched-key == ''" in steps[bootstrap]
+    assert 'run: python -m sdilej_serialy.source_access\n' in steps[bootstrap]
+    assert "steps.bootstrap-source-session.outputs.available == 'true'" in steps[save]
+    assert 'uses: actions/cache/save@v4' in steps[save]
+    assert 'steps.source-sessions.outputs.cache-primary-key }}-bootstrap' in steps[save]
+    assert 'path: ${{ runner.temp }}/sdilej-sessions' in steps[restore]
+    assert 'path: ${{ runner.temp }}/sdilej-sessions' in steps[save]
+    for step in (bootstrap, prepare):
+        assert 'SDILEJ_SESSION_CACHE_KEY: ${{ secrets.SDILEJ_SESSION_CACHE_KEY }}' in steps[step]
+        assert 'SDILEJ_SESSION_CACHE_DIR: ${{ runner.temp }}/sdilej-sessions' in steps[step]
+    for step in (install, prepare):
+        assert "steps.bootstrap-source-session.outputs.available != 'false'" in steps[step]
+
+
 @pytest.mark.parametrize('requested,expected', [
     ('', []),
     ('1:1:5', ['1:1:5']),
