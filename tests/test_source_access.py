@@ -42,3 +42,41 @@ def test_reserve_check_observes_upload_login_cooldown(tmp_path, monkeypatch):
     assert saved['status'] == 'rate_limited'
     assert saved['source_login_resume_at'] == resume_at
     assert not saved['available']
+
+
+def test_verified_session_is_reused_and_closed_after_preparation(tmp_path, monkeypatch):
+    from sdilej_serialy import source_access
+
+    calls = []
+
+    class Session:
+        def __enter__(self):
+            calls.append('login')
+            return self
+
+        def __exit__(self, *_):
+            calls.append('close')
+
+    session = Session()
+    monkeypatch.setattr(source_access, 'check', lambda client: 'active' if client is session else 'unknown')
+    monkeypatch.setattr(source_access, 'record_access', lambda root, report: calls.append(report['status']))
+    with source_access.verified_source(tmp_path, 'test', lambda: session) as authenticated:
+        assert authenticated is session
+        assert calls == ['login', 'active']
+    assert calls == ['login', 'active', 'close']
+
+
+def test_cooldown_preflight_avoids_login_and_preserves_rate_limit_evidence(tmp_path, monkeypatch):
+    from sdilej_serialy import source_access
+
+    monkeypatch.setenv('GITHUB_WORKSPACE', str(tmp_path))
+    output = tmp_path / 'output'
+    monkeypatch.setenv('GITHUB_OUTPUT', str(output))
+    report = tmp_path / 'reports/source-access.json'
+    report.parent.mkdir()
+    content = json.dumps({'source_login_resume_at': (datetime.now(UTC) + timedelta(minutes=10)).isoformat()})
+    report.write_text(content)
+    monkeypatch.setattr(source_access, 'source_login_with_retry', lambda *_: pytest.fail('Probe attempted a login'))
+    source_access.main(cooldown_only=True)
+    assert output.read_text() == 'available=false\n'
+    assert report.read_text() == content

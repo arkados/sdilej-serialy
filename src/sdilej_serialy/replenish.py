@@ -11,6 +11,7 @@ from pathlib import Path
 
 from sdilej_serialy.media.models import Candidate, LanguageTier, MatchTier
 
+from .auth import source_login_with_retry
 from .catalog import load_jsonl
 from .dual import ACCOUNTS, load
 from .episodes import display_name, episode_match, runtime_acceptable
@@ -22,7 +23,9 @@ from .quality import (SUBTITLE_POLICIES, QUALITY_POLICY, quality_acceptable, SUB
                       subtitle_request, subtitled_eligible, upload_eligible,
                       SLOVAK_POLICY, slovak_eligible, audio_policy_fields)
 from .subtitle_policy import discover_subtitled
+from .source_access import verified_source
 from .source_audit import AuditProvider, low_resolution
+from .media.sdilej import login
 from .target import episode_key
 from .resilience import error_evidence
 from .reserve import LOW_WATER, TARGET_STOCK, should_prepare, stock
@@ -552,13 +555,22 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
         return json.loads(persister.read_remote_file(str(path.relative_to(root))) if remote and persister
                           else path.read_text())
 
-    def current_stock():
+    def current_stock(target):
         repair_feed.refresh(force=True)
-        target = current_target_state()
         return stock(queue, target, fresh_sources=repair_feed.ready(target))
 
+    metrics = initial_stock
+    stock_version = (published, repaired)
+
+    def stock_after_publication():
+        nonlocal metrics, stock_version
+        if stock_version != (published, repaired):
+            metrics = current_stock(current_target_state())
+            stock_version = published, repaired
+        return metrics
+
     def checkpoint():
-        nonlocal pending_checkpoint, last_checkpoint
+        nonlocal pending_checkpoint, last_checkpoint, metrics, stock_version
         manifest.save()
         if additions:
             temporary = additions_path.with_suffix('.jsonl.tmp')
@@ -566,8 +578,9 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             temporary.replace(additions_path)
         if cache:
             cache.save()
-        metrics = current_stock()
         target = current_target_state()
+        metrics = current_stock(target)
+        stock_version = published, repaired
         health = pipeline_health(metrics, target, state, datetime.now(UTC))
         if maintain_reserve and metrics['ready'] >= target_stock:
             state['refilling'] = False
@@ -633,8 +646,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             if episode.identity in identities or key in keys:
                 continue
             if maintain_reserve and not selected_ids:
-                metrics = current_stock()
-                if metrics['ready'] >= target_stock:
+                if stock_after_publication()['ready'] >= target_stock:
                     state['refilling'] = False
                     break
             saved = manifest.rows.get(episode.identity)
@@ -777,7 +789,9 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             record_series_result(state['series_discovery'], episode, record, datetime.now(UTC))
             attempted += 1
             pending_checkpoint += 1
-            if (pending_checkpoint >= checkpoint_batch or fatal_error
+            urgent_publication = (maintain_reserve and replacement is not None
+                                  and min(metrics['ready_by_account'].values()) == 0)
+            if (urgent_publication or pending_checkpoint >= checkpoint_batch or fatal_error
                     or time.monotonic() - last_checkpoint >= checkpoint_seconds):
                 checkpoint()
             print(f"source_reserve identity={episode.identity} status={record['status']}", flush=True)
@@ -820,18 +834,26 @@ def main():
         report_path = root / 'reports/reserve-preparation.json'
         previous = json.loads(report_path.read_text()).get('search_health') if report_path.exists() else None
         circuit = SearchCircuit(restored=previous, max_failed_cycles=2)
-        provider = AuditProvider.authenticated(os.environ['SDILEJ_EMAIL'], os.environ['SDILEJ_PASSWORD'],
-            discovery_timeout_seconds=900, cache=SourceCache(root / 'state/source-evidence-cache.json'),
-            request_gate=RequestGate(pace=circuit.request_gap), search_circuit=circuit,
-            czech_subtitle_fallback=True)
-        try:
+        def connect():
+            return source_login_with_retry(login, os.environ['SDILEJ_EMAIL'], os.environ['SDILEJ_PASSWORD'])
+
+        def connect_for_preparation():
+            circuit.wait()
+            return connect()
+
+        with verified_source(root, args.generation, connect_for_preparation) as session:
+            if session is None:
+                return
+            provider = AuditProvider(session, session_factory=connect,
+                discovery_timeout_seconds=900, cache=SourceCache(root / 'state/source-evidence-cache.json'),
+                request_gate=RequestGate(pace=circuit.request_gap), search_circuit=circuit,
+                czech_subtitle_fallback=True)
             print(json.dumps(prepare(root, args.generation, provider, limit=args.limit,
                                     runtime_minutes=args.runtime_minutes, persist=args.persist_git_state,
                                     identities=args.identity, workers=args.workers,
                                     checkpoint_batch=args.checkpoint_batch, maintain_reserve=args.maintain_reserve,
                                     low_water=args.low_water, target_stock=args.target_stock)))
-        finally:
-            provider.session.close()
+
 
 
 if __name__ == '__main__':

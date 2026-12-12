@@ -225,3 +225,12 @@ def test_upload_cleanup_requires_confirmed_push_before_successful_handoff(push_s
                             env=dict(os.environ, DUAL_GENERATION='test', PUSH_STATUS=str(push_status)))
     assert result.returncode == push_status
     assert result.stdout.splitlines() == ['push'] * attempts
+
+
+def test_source_login_cooldown_defers_discovery_only():
+    resume = NOW + timedelta(minutes=5)
+    assert decision('source', enabled=True, runs=[], now=NOW, source_resume_at=resume) == {
+        'action': 'wait', 'reason': 'source_login_cooldown', 'retry_after': resume.isoformat(),
+    }
+    assert decision('source', enabled=True, runs=[], now=resume, source_resume_at=resume)['action'] == 'dispatch'
+    assert decision('upload', enabled=True, runs=[], now=NOW, source_resume_at=resume)['action'] == 'dispatch'

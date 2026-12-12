@@ -748,3 +748,24 @@ def test_live_refill_rejects_changed_existing_rows(tmp_path, monkeypatch):
     (directory / 'additions.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in entries))
     with pytest.raises(ValueError, match='changed existing'):
         feed.take('a')
+
+
+def test_empty_reserve_publishes_first_original_before_searching_for_next(tmp_path, monkeypatch):
+    directory, _, rows = setup(tmp_path, monkeypatch)
+    state_path = directory / 'state.json'
+    state = json.loads(state_path.read_text())
+    state['episodes'] = {
+        row['identity']: {'target_account': row['target_account'], 'upload': {'target_video_id': str(index)}}
+        for index, row in enumerate(rows, start=1)
+    }
+    pipeline.atomic_json(state_path, state)
+
+    def inspect(episode):
+        if episode.number == 6:
+            additions = load_jsonl(directory / 'additions.jsonl')
+            assert [row['identity'] for row in additions] == ['1:1:5']
+        return discover(episode)
+
+    result = replenish.prepare(tmp_path, 'test', SimpleNamespace(discover=inspect),
+                               runtime_minutes=0, maintain_reserve=True, checkpoint_batch=5)
+    assert result['prepared_this_run'] == 2
