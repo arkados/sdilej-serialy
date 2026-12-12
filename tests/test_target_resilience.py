@@ -157,6 +157,8 @@ def test_uncertain_target_does_not_block_other_episodes(tmp_path, monkeypatch):
 
 def test_complete_receipt_reconciles_same_target_without_post(tmp_path, monkeypatch):
     stub_transfer(monkeypatch, lambda c, **kw: c)
+    monkeypatch.setattr(continuous.EpisodeSourceProvider, 'authenticated',
+                        lambda *_: pytest.fail('A target receipt must not require source login'))
     row = source()
     episode = Episode.from_dict(row['episode'])
     state = pipeline.EpisodeState(tmp_path / 'state.json')
@@ -167,6 +169,32 @@ def test_complete_receipt_reconciles_same_target_without_post(tmp_path, monkeypa
     assert state.row(episode)['upload']['target_video_id'] == '555'
     assert 'prepared_target' not in state.row(episode)
     assert 'transfer_receipt' not in state.row(episode)
+
+
+def test_source_login_limit_does_not_consume_episode_attempts_or_block_receipts(tmp_path, monkeypatch):
+    stub_transfer(monkeypatch, lambda c, **kw: c)
+    rows = [source(number=index) for index in (1, 2, 3)]
+    episodes = [Episode.from_dict(row['episode']) for row in rows]
+    state = pipeline.EpisodeState(tmp_path / 'state.json')
+    state.row(episodes[2]).update(prepared_target={'target_video_id': '555', 'size_bytes': 100},
+        transfer_receipt={'target_video_id': '555', 'size_bytes': 100, 'source_bytes_read': 100, 'http_status': 200})
+    logins = []
+
+    def authenticate(*_):
+        logins.append(1)
+        raise http_error(429)
+
+    monkeypatch.setattr(continuous.EpisodeSourceProvider, 'authenticated', authenticate)
+    monkeypatch.setattr(continuous.prehrajto, 'relay_upload', lambda *a, **k: pytest.fail('Unexpected transfer'))
+    stop = Event()
+    result = run_transfer(rows, state, stop, Event())
+    assert result['source_unavailable'] and result['source_error']['http_status'] == 429
+    assert result['uploaded_or_reconciled'] == 1
+    assert logins == [1] and not stop.is_set()
+    restored = pipeline.EpisodeState(state.path)
+    assert restored.uploaded(episodes[2])
+    for episode in episodes[:2]:
+        assert not {'claim', 'prepared_target', 'attempts'} & restored.row(episode).keys()
 
 
 def test_listing_and_statistics_504_do_not_stop_fresh_upload(tmp_path, monkeypatch):

@@ -80,3 +80,45 @@ def test_cooldown_preflight_avoids_login_and_preserves_rate_limit_evidence(tmp_p
     source_access.main(cooldown_only=True)
     assert output.read_text() == 'available=false\n'
     assert report.read_text() == content
+
+
+def test_repeated_limits_increase_durable_cooldown_without_extra_logins(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+    import requests
+    from sdilej_serialy import source_access
+
+    now = datetime(2026, 12, 12, 20, tzinfo=UTC)
+
+    class Clock:
+        @staticmethod
+        def now(tz):
+            return now
+
+    monkeypatch.setattr(source_access, 'datetime', Clock)
+    monkeypatch.setattr(source_access, 'persist_source_checkpoint', lambda *_: None)
+    monkeypatch.setattr(source_access, 'check', lambda _: 'active')
+    monkeypatch.delenv('GITHUB_OUTPUT', raising=False)
+    report = tmp_path / 'reports/source-access.json'
+    attempts = []
+
+    def limited():
+        attempts.append(now)
+        response = requests.Response()
+        response.status_code = 429
+        response.headers['Retry-After'] = '9000' if len(attempts) >= 4 else '0'
+        raise requests.HTTPError(response=response)
+
+    for index, wait_minutes in enumerate((30, 60, 120, 150), start=1):
+        with source_access.verified_source(tmp_path, 'test', limited) as session:
+            assert session is None
+        saved = json.loads(report.read_text())
+        deadline = now + timedelta(minutes=wait_minutes)
+        assert saved['rate_limit_streak'] == min(index, 3)
+        assert saved['source_login_resume_at'] == deadline.isoformat()
+        with source_access.verified_source(tmp_path, 'test', limited) as session:
+            assert session is None
+        assert len(attempts) == index
+        now = deadline
+    with source_access.verified_source(tmp_path, 'test', lambda: nullcontext('session')) as session:
+        assert session == 'session'
+    assert 'rate_limit_streak' not in json.loads(report.read_text())

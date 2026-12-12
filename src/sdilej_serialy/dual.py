@@ -392,6 +392,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
     source_sessions = ExitStack()
     source_lock = threading.Lock()
     source_masters, source_errors = {}, {}
+    source_login_slots = set()
     now = datetime.now(UTC)
     source_deadlines = {slot: source_login_deadline(root, generation, now, slot)
                         for slot in (None, *ACCOUNTS)}
@@ -405,6 +406,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
             if deadline and datetime.now(UTC) < deadline:
                 raise SourceUnavailable('Source login is in its cooldown window')
             if slot not in source_masters:
+                source_login_slots.add(slot)
                 try:
                     master = EpisodeSourceProvider.authenticated(*source_credentials[slot])
                 except (SdilejError, requests.RequestException) as error:
@@ -538,6 +540,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                                if source_deadlines[alias]}
         if dedicated_deadlines:
             report['dedicated_source_resume_at'] = dedicated_deadlines
+        report['source_login_started'] = sorted(slot or 'shared' for slot in source_login_slots)
         report['source_login_verified'] = [alias for alias in active_accounts
                                            if source_for[alias] in source_masters]
         if account:

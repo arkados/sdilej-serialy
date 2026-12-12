@@ -45,6 +45,9 @@ def verified_source(root, generation, connect):
     now = datetime.now(UTC)
     report = dict(checked_at=now.isoformat(), run_id=os.environ.get('GITHUB_RUN_ID'))
     resume_at = source_login_deadline(root, generation, now)
+    path = root / 'reports/source-access.json'
+    previous = json.loads(path.read_text()) if path.exists() else {}
+    streak = previous.get('rate_limit_streak', int(previous.get('error', {}).get('http_status') == 429))
     with ExitStack() as stack:
         session = None
         if resume_at:
@@ -53,9 +56,15 @@ def verified_source(root, generation, connect):
             try:
                 session = stack.enter_context(connect())
                 report['status'] = check(session)
+                streak = 0
             except Exception as error:
                 report.update(status='check_failed', error=error_evidence(error))
-                resume_at = source_retry_after(error, datetime.now(UTC))
+                if report['error'].get('http_status') == 429:
+                    streak = min(streak + 1, 3)
+                    resume_at = source_retry_after(error, datetime.now(UTC),
+                                                   minimum_minutes=30 * 2 ** (streak - 1))
+        if streak:
+            report['rate_limit_streak'] = streak
         if resume_at:
             report['source_login_resume_at'] = resume_at.isoformat()
         report['available'] = report['status'] == 'active'

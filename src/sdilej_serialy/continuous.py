@@ -112,18 +112,18 @@ def upload_continuously(
     refill_closed = False
     idle_since = None
 
+    def login_source():
+        return (source_provider() if source_provider is not None
+                else EpisodeSourceProvider.authenticated(source_email, source_password))
+
     def login_pair(_index: int):
-        try:
-            provider = (source_provider() if source_provider is not None
-                        else EpisodeSourceProvider.authenticated(source_email, source_password))
-        except (SdilejError, requests.RequestException) as error:
-            if recover_source_errors:
-                raise SourceUnavailable('Source login unavailable') from error
-            raise
-        return provider, (target_login() if target_login else target_session(target_email, target_password))
+        provider = None if recover_source_errors else login_source()
+        target = target_login() if target_login else target_session(target_email, target_password)
+        return provider, target
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
         pairs = list(executor.map(login_pair, range(workers)))
+        source_login_errors = {}
         before = None if recover_target_errors else prehrajto.uploaded_video_count(pairs[0][1])
         execution = uuid.uuid4().hex
 
@@ -236,6 +236,8 @@ def upload_continuously(
                         continue
                     episode = Episode.from_dict(row["episode"])
                     with state._lock:
+                        if index in source_login_errors and not state.row(episode).get('prepared_target'):
+                            continue
                         # Check after acquiring the shared state lock as well:
                         # another worker's checkpoint can outlive the deadline.
                         if admission_closed() or not state.claim(episode, f"{execution}-worker-{index}"):
@@ -273,17 +275,30 @@ def upload_continuously(
                                 state.save()
                             print(f"upload_deferred=language_review identity={row['identity']}", flush=True)
                             continue
-                        with state._lock:
-                            if row.get('source_repair'):
-                                # Consume a fresh repair before the first network
-                                # attempt. A failing replacement keeps its backoff.
-                                state.row(episode)['source_repair_checksum'] = row['source_repair']['checksum']
-                            state.prepared(episode, candidate, row['display_name'])
                     elif not current_upload_eligible(row):
                         with state._lock:
                             state.row(episode).pop('claim', None)
                             state.save()
                         continue
+                    if provider is None:
+                        # Checking an existing target receipt or waiting for refill
+                        # does not require opening a source session.
+                        try:
+                            provider = login_source()
+                        except (SdilejError, requests.RequestException, SourceUnavailable) as error:
+                            source_login_errors[index] = error_evidence(error.__cause__ or error)
+                            with state._lock:
+                                state.row(episode).pop('claim', None)
+                                state.save()
+                            print(f"source_login_deferred error={source_login_errors[index]}", flush=True)
+                            continue
+                    if select_source:
+                        with state._lock:
+                            if row.get('source_repair'):
+                                # A failing replacement keeps its backoff once a
+                                # source session is available to attempt it.
+                                state.row(episode)['source_repair_checksum'] = row['source_repair']['checksum']
+                            state.prepared(episode, candidate, row['display_name'])
                     refreshed = prepare_source(provider, candidate, require_original_size)
 
                     def prepared(video_id: str, size: int) -> None:
@@ -390,6 +405,9 @@ def upload_continuously(
             if transient_pause is not None:
                 transient_pause.set()
             print(f'target_statistics_deferred error={error_evidence(error)}', flush=True)
-    return {"released_orphaned_claims": released, "queued": len(known_identities), "uploaded_or_reconciled": completed,
-            "target_video_count_before": before, "target_video_count_after": after,
-            "claim_deadline_reached": admission_closed()}
+    result = {"released_orphaned_claims": released, "queued": len(known_identities), "uploaded_or_reconciled": completed,
+              "target_video_count_before": before, "target_video_count_after": after,
+              "claim_deadline_reached": admission_closed()}
+    if source_login_errors:
+        result.update(source_unavailable=True, source_error=next(iter(source_login_errors.values())))
+    return result
