@@ -137,6 +137,6 @@ def test_cli_passes_absolute_deadline_to_runner(tmp_path, monkeypatch):
 def test_workflow_leaves_drain_headroom_and_passes_job_deadline():
     workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/dual.yml').read_text()
     hard = int(re.search(r'timeout-minutes: (\d+)', workflow)[1])
-    admission = int(re.search(r'dual_deadline=.*\+ (\d+) \* 60', workflow)[1])
+    admission = int(re.search(r'\(\( DUAL_MAX_MINUTES <= (\d+) \)\)', workflow)[1])
     assert hard - admission >= 140
     assert '--stop-claiming-at "$dual_deadline"' in workflow

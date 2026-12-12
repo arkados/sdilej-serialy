@@ -236,6 +236,7 @@ def login(
     profile.raise_for_status()
     if profile.status_code != 200 or "SDILEJ" not in client.cookies:
         raise SdilejError("Sdilej.cz login verification failed")
+    client.source_settings_html = profile.text
     return client
 
 

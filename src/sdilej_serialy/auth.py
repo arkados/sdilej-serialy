@@ -1,5 +1,6 @@
 """Bounded retries for transient authentication transport failures."""
 import json
+import os
 import re
 import time
 from datetime import UTC, datetime, timedelta
@@ -43,7 +44,25 @@ def target_login_with_retry(login, email, password):
 
 def source_login_with_retry(login, email, password):
     """Stop at a source rate limit instead of resubmitting the login."""
-    return login_with_retry(login, email, password, defer_rate_limit=True)
+    directory = os.environ.get('SDILEJ_SESSION_CACHE_DIR')
+    key = os.environ.get('SDILEJ_SESSION_CACHE_KEY')
+    if not directory or not key:
+        return login_with_retry(login, email, password, defer_rate_limit=True)
+
+    from .source_session import SourceSessionCache
+
+    cache = SourceSessionCache(directory, key, email, password)
+    session = cache.restore()
+    restored = session is not None
+    if not restored:
+        session = login_with_retry(login, email, password, defer_rate_limit=True)
+    try:
+        cache.save(session)
+    except Exception:
+        session.close()
+        raise
+    print(f'source_session={"restored" if restored else "fresh_login"}', flush=True)
+    return session
 
 
 def source_retry_after(error, now, *, minimum_minutes=30):

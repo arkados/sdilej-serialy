@@ -543,6 +543,9 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
         report['source_login_started'] = sorted(slot or 'shared' for slot in source_login_slots)
         report['source_login_verified'] = [alias for alias in active_accounts
                                            if source_for[alias] in source_masters]
+        report['source_session_restored'] = [alias for alias in report['source_login_verified']
+                                             if getattr(source_masters[source_for[alias]].session,
+                                                        'source_session_restored', False)]
         if account:
             report['selected_account'] = account
         report['retry_deferred'] = len(state.retry_deferred_identities())
