@@ -77,6 +77,7 @@ def upload_continuously(
     claim_deadline: float | None = None,
     require_original_size: bool = False,
     target_login: Callable[[], object] | None = None,
+    source_provider: Callable[[], EpisodeSourceProvider] | None = None,
     stop_event: threading.Event | None = None,
     select_source: Callable[[dict], dict] | None = None,
     recover_source_errors: bool = False,
@@ -113,7 +114,8 @@ def upload_continuously(
 
     def login_pair(_index: int):
         try:
-            provider = EpisodeSourceProvider.authenticated(source_email, source_password)
+            provider = (source_provider() if source_provider is not None
+                        else EpisodeSourceProvider.authenticated(source_email, source_password))
         except (SdilejError, requests.RequestException) as error:
             if recover_source_errors:
                 raise SourceUnavailable('Source login unavailable') from error
