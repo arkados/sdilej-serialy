@@ -1,16 +1,16 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "48976689370",
-  "attempted_this_run": 4,
+  "attempted_this_run": 7,
   "prepared_this_run": 2,
   "reserve_total": 42132,
   "queue_total": 50567,
-  "updated_at": "2026-12-12T13:07:59.162035+00:00",
+  "updated_at": "2026-12-12T13:09:24.017725+00:00",
   "workers": 4,
-  "elapsed_seconds": 432.32,
-  "prepared_per_hour": 16.65,
+  "elapsed_seconds": 517.18,
+  "prepared_per_hour": 13.92,
   "available_this_run": 2,
-  "available_per_hour": 16.65,
+  "available_per_hour": 13.92,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
@@ -39,17 +39,16 @@
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 13881,
-      "b": 13718
+      "a": 13966,
+      "b": 13803
     },
     "preparation_outcomes_last_hour": {
       "no_matches": 11,
-      "inconclusive_subtitles": 15,
-      "no_acceptable_original": 1,
+      "inconclusive_subtitles": 13,
+      "source_search_unavailable": 4,
       "inconclusive_audio": 5,
       "prepared": 11,
       "transient_search": 1,
-      "source_search_unavailable": 1,
       "no_english_czech_subtitles": 2
     }
   },
@@ -64,14 +63,14 @@
     ]
   },
   "cache": {
-    "search_miss": 34,
+    "search_miss": 37,
     "search_seconds": 951.35,
     "search_hit": 6,
     "media_miss": 4,
     "media_seconds": 24.96,
     "audio_miss": 2,
     "audio_seconds": 23.5,
-    "media_hit": 3
+    "media_hit": 7
   },
   "audio_pipeline": {
     "sample_count": 2,
@@ -2869,15 +2868,19 @@
     }
   ],
   "search_health": {
-    "status": "healthy",
-    "consecutive_failures": 0,
-    "retry_seconds": 0,
-    "failed_cycles_this_run": 0,
+    "status": "paused",
+    "consecutive_failures": 1,
+    "retry_seconds": 244,
+    "failed_cycles_this_run": 1,
     "control_requests": 2,
     "request_gap_seconds": 8,
     "restart_required": false,
-    "last_request_limit": null,
-    "resume_after": null,
+    "last_request_limit": {
+      "path": "/33320337/community-s03e15-cztit.mp4",
+      "status": 429,
+      "checked_at": "2026-12-12T13:08:52.239168+00:00"
+    },
+    "resume_after": "2026-12-12T13:13:28.250499+00:00",
     "controls": [
       {
         "path": "/teorie-velkeho-tresku/s/-6",
