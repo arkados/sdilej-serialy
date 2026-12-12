@@ -1,7 +1,38 @@
 {
-  "checked_at": "2026-12-12T18:16:01.169920+00:00",
-  "run_id": "49008781435",
-  "status": "rate_limited",
-  "source_login_resume_at": "2026-12-12T18:22:56.923598+00:00",
+  "checked_at": "2026-12-12T18:27:31.799814+00:00",
+  "run_id": "49009971809",
+  "status": "check_failed",
+  "error": {
+    "type": "HTTPError",
+    "http_status": 429,
+    "frames": [
+      {
+        "file": "source_access.py",
+        "function": "main",
+        "line": 43
+      },
+      {
+        "file": "auth.py",
+        "function": "source_login_with_retry",
+        "line": 46
+      },
+      {
+        "file": "auth.py",
+        "function": "login_with_retry",
+        "line": 89
+      },
+      {
+        "file": "sdilej.py",
+        "function": "login",
+        "line": 234
+      },
+      {
+        "file": "models.py",
+        "function": "raise_for_status",
+        "line": 1167
+      }
+    ]
+  },
+  "source_login_resume_at": "2026-12-12T18:57:33.893859+00:00",
   "available": false
 }
