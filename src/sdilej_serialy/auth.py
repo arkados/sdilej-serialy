@@ -65,15 +65,17 @@ def source_retry_after(error, now):
         return delay
 
 
-def source_login_deadline(root, generation, now):
+def source_login_deadline(root, generation, now, alias=None):
     """Observe the source account's last durable cooldown in both workflows."""
-    paths = [root / 'reports/source-access.json']
+    paths = [] if alias else [root / 'reports/source-access.json']
     if generation and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', generation):
         paths.append(root / 'dual' / generation / 'report.json')
     deadline = None
     for path in paths:
         if path.exists():
-            resume_at = json.loads(path.read_text()).get('source_login_resume_at')
+            report = json.loads(path.read_text())
+            resume_at = (report.get('dedicated_source_resume_at', {}).get(alias) if alias
+                         else report.get('source_login_resume_at'))
             if resume_at:
                 when = datetime.fromisoformat(resume_at)
                 if when > now and (deadline is None or when > deadline):

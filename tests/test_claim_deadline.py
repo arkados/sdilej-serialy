@@ -131,7 +131,7 @@ def test_cli_passes_absolute_deadline_to_runner(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(dual, 'run', lambda *args: calls.append(args) or {})
     dual.main()
-    assert calls[0][-1] == 2000000000
+    assert calls[0][-2:] == (2000000000, None)
 
 
 def test_workflow_leaves_drain_headroom_and_passes_job_deadline():

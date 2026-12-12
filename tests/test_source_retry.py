@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
+import json
 import threading
 
 import pytest
@@ -269,3 +270,76 @@ def test_workflow_reinstalls_pulled_code_before_each_batch():
     workflow = Path('.github/workflows/dual.yml').read_text()
     loop = workflow.split('while [', 1)[1]
     assert loop.index('git pull') < loop.index('pip install --no-deps .') < loop.index('python -m sdilej_serialy.dual')
+
+
+def test_single_profile_uses_dedicated_source_during_shared_cooldown(tmp_path, monkeypatch):
+    directory, _, _ = setup_plan(tmp_path, monkeypatch)
+    stub_live(monkeypatch)
+    state = pipeline.EpisodeState(directory / 'state.json')
+    state.data.update(initialized_at=pipeline.now_iso(), pilot_verified_at=pipeline.now_iso())
+    state.save()
+    deadline = datetime.now(UTC) + timedelta(hours=1)
+    (directory / 'report.json').write_text(json.dumps({'source_login_resume_at': deadline.isoformat()}))
+    monkeypatch.setenv('SDILEJ_A_EMAIL', 'dedicated')
+    monkeypatch.setenv('SDILEJ_A_PASSWORD', 'dedicated-password')
+    monkeypatch.delenv('PREHRAJTO_B_PASSWORD')
+    logins = []
+    provider = SimpleNamespace(session=SimpleNamespace(close=lambda: None))
+    provider.fork_worker = lambda: provider
+
+    def authenticate(email, password):
+        logins.append((email, password))
+        return provider
+
+    def upload(batch, state, *, source_provider, **kwargs):
+        assert batch and all(row['target_account'] == 'a' for row in batch)
+        assert source_provider() is provider
+        return {'ran': True}
+
+    monkeypatch.setattr(dual.EpisodeSourceProvider, 'authenticated', authenticate)
+    monkeypatch.setattr(dual, 'upload_continuously', upload)
+    report = dual.run(tmp_path, 'test', 'full', account='a')
+    assert logins == [('dedicated', 'dedicated-password')]
+    assert report['accounts'] == {'a': {'ran': True}}
+    assert report['source_login_verified'] == ['a']
+    assert report['source_login_resume_at'] == deadline.isoformat()
+
+
+def test_dedicated_rate_limit_leaves_other_profile_on_shared_source(tmp_path, monkeypatch):
+    directory, _, _ = setup_plan(tmp_path, monkeypatch)
+    stub_live(monkeypatch)
+    state = pipeline.EpisodeState(directory / 'state.json')
+    state.data.update(initialized_at=pipeline.now_iso(), pilot_verified_at=pipeline.now_iso())
+    state.save()
+    monkeypatch.setenv('SDILEJ_A_EMAIL', 'dedicated')
+    monkeypatch.setenv('SDILEJ_A_PASSWORD', 'dedicated-password')
+    logins = []
+    provider = SimpleNamespace(session=SimpleNamespace(close=lambda: None))
+    provider.fork_worker = lambda: provider
+
+    def authenticate(email, password):
+        logins.append((email, password))
+        if email == 'dedicated':
+            response = requests.Response()
+            response.status_code = 429
+            raise requests.HTTPError(response=response)
+        return provider
+
+    def upload(batch, state, *, source_provider, **kwargs):
+        assert source_provider() is provider
+        return {'ran': True}
+
+    monkeypatch.setattr(dual.EpisodeSourceProvider, 'authenticated', authenticate)
+    monkeypatch.setattr(dual, 'upload_continuously', upload)
+    report = dual.run(tmp_path, 'test', 'full')
+    assert sorted(logins) == [('dedicated', 'dedicated-password'), ('source', 'password')]
+    assert report['accounts']['a']['source_error']['http_status'] == 429
+    assert report['accounts']['b'] == {'ran': True}
+    assert report['source_login_verified'] == ['b']
+    assert set(report['dedicated_source_resume_at']) == {'a'}
+    assert 'source_login_resume_at' not in report
+    logins.clear()
+    report = dual.run(tmp_path, 'test', 'full')
+    assert logins == [('source', 'password')]
+    assert report['accounts']['a']['source_unavailable']
+    assert report['accounts']['b'] == {'ran': True}
