@@ -45,40 +45,39 @@
     "b": {
       "source_unavailable": true,
       "source_error": {
-        "type": "HTTPError",
-        "http_status": 429,
+        "type": "SourceUnavailable",
         "frames": [
           {
-            "file": "episodes.py",
+            "file": "_base.py",
+            "function": "__get_result",
+            "line": 401
+          },
+          {
+            "file": "thread.py",
+            "function": "run",
+            "line": 59
+          },
+          {
+            "file": "continuous.py",
+            "function": "login_pair",
+            "line": 117
+          },
+          {
+            "file": "dual.py",
             "function": "<lambda>",
-            "line": 253
+            "line": 475
           },
           {
-            "file": "auth.py",
-            "function": "source_login_with_retry",
-            "line": 46
-          },
-          {
-            "file": "auth.py",
-            "function": "login_with_retry",
-            "line": 89
-          },
-          {
-            "file": "sdilej.py",
-            "function": "login",
-            "line": 234
-          },
-          {
-            "file": "models.py",
-            "function": "raise_for_status",
-            "line": 1167
+            "file": "dual.py",
+            "function": "source_provider",
+            "line": 406
           }
         ]
       }
     }
   },
   "halted": false,
-  "updated_at": "2026-12-12T16:47:17.604554+00:00",
+  "updated_at": "2026-12-12T16:52:35.403742+00:00",
   "source_login_resume_at": "2026-12-12T17:17:17.592103+00:00",
   "source_login_verified": [],
   "retry_deferred": 0,
