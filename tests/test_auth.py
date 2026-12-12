@@ -30,9 +30,10 @@ def test_transient_login_is_retried(error,monkeypatch):
 @pytest.mark.parametrize(('retry_after', 'seconds'), [
     ('3600', 3600),
     ('Sat, 12 Dec 2026 15:00:00 GMT', 3600),
-    ('20', 900),
-    ('invalid', 900),
-    ('', 900),
+    ('900', 1800),
+    ('20', 1800),
+    ('invalid', 1800),
+    ('', 1800),
 ])
 def test_source_login_defers_rate_limited_post(monkeypatch, retry_after, seconds):
     now = datetime(2026, 12, 12, 14, tzinfo=UTC)

@@ -50,7 +50,8 @@ def source_retry_after(error, now):
     response = getattr(error, 'response', None)
     if getattr(response, 'status_code', None) != 429:
         return None
-    delay = now + timedelta(minutes=15)
+    # Repeated login attempts after a 15-minute pause still received 429.
+    delay = now + timedelta(minutes=30)
     value = response.headers.get('Retry-After', '').strip()
     try:
         if value.isascii() and value.isdigit():
