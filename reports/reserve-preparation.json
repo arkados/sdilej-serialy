@@ -1,16 +1,16 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "48972051841",
-  "attempted_this_run": 45,
+  "attempted_this_run": 46,
   "prepared_this_run": 11,
   "reserve_total": 42130,
   "queue_total": 50565,
-  "updated_at": "2026-12-12T12:44:41.889180+00:00",
+  "updated_at": "2026-12-12T12:46:06.990024+00:00",
   "workers": 4,
-  "elapsed_seconds": 2291.32,
-  "prepared_per_hour": 17.28,
+  "elapsed_seconds": 2376.42,
+  "prepared_per_hour": 16.66,
   "available_this_run": 11,
-  "available_per_hour": 17.28,
+  "available_per_hour": 16.66,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
@@ -31,16 +31,16 @@
       "a": 24841,
       "b": 24850
     },
-    "uploads_last_24h": 261,
-    "uploads_per_hour_24h": 10.88,
-    "stock_hours_24h": 1.1
+    "uploads_last_24h": 259,
+    "uploads_per_hour_24h": 10.79,
+    "stock_hours_24h": 1.11
   },
   "health": {
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 12482,
-      "b": 12320
+      "a": 12568,
+      "b": 12406
     },
     "preparation_outcomes_last_hour": {
       "no_matches": 11,
@@ -48,6 +48,7 @@
       "no_acceptable_original": 1,
       "inconclusive_audio": 4,
       "prepared": 11,
+      "source_search_unavailable": 1,
       "no_english_czech_subtitles": 2
     }
   },
@@ -62,21 +63,21 @@
     ]
   },
   "cache": {
-    "search_miss": 283,
-    "search_seconds": 2794.56,
+    "search_miss": 287,
+    "search_seconds": 2814.97,
     "search_hit": 10,
     "media_hit": 91,
-    "media_miss": 56,
-    "media_seconds": 559.07,
-    "audio_miss": 48,
-    "audio_seconds": 1529.87,
+    "media_miss": 58,
+    "media_seconds": 619.22,
+    "audio_miss": 49,
+    "audio_seconds": 1562.08,
     "audio_hit": 55
   },
   "audio_pipeline": {
-    "sample_count": 68,
-    "download_seconds": 1366.52,
+    "sample_count": 70,
+    "download_seconds": 1394.14,
     "inference_wait_seconds": 9.01,
-    "inference_seconds": 153.1,
+    "inference_seconds": 157.67,
     "failures": 8
   },
   "productive_seasons": 108,
@@ -2869,23 +2870,23 @@
     }
   ],
   "search_health": {
-    "status": "healthy",
-    "consecutive_failures": 0,
-    "retry_seconds": 0,
-    "failed_cycles_this_run": 0,
-    "control_requests": 12,
-    "request_gap_seconds": 2,
+    "status": "paused",
+    "consecutive_failures": 1,
+    "retry_seconds": 236,
+    "failed_cycles_this_run": 1,
+    "control_requests": 16,
+    "request_gap_seconds": 4,
     "restart_required": false,
     "last_request_limit": null,
-    "resume_after": null,
+    "resume_after": "2026-12-12T12:50:02.674097+00:00",
     "controls": [
       {
         "path": "/teorie-velkeho-tresku/s/-6",
         "status": 200,
-        "response_bytes": 710851,
-        "parsed_candidates": 412,
-        "body_sha256": "46af026bb36600b85620fe8c6fa49a0980b2e01b4b883961002cf86fb43da5ee",
-        "video_box_count": 465,
+        "response_bytes": 186717,
+        "parsed_candidates": 0,
+        "body_sha256": "5a720608b3c2769bb9df265efa637de8e2f6b2cdbb28f4d58c44781c088c81e3",
+        "video_box_count": 0,
         "heading_matches_query": true,
         "password_field_present": false,
         "fallback_notice_present": false,
@@ -2893,7 +2894,23 @@
         "cache_age_seconds": null,
         "response_path": "/teorie-velkeho-tresku/s/-6",
         "unexpected_origin": false,
-        "checked_at": "2026-12-12T12:43:46.279465+00:00"
+        "checked_at": "2026-12-12T12:44:58.669177+00:00"
+      },
+      {
+        "path": "/doktor-martin/s/-6",
+        "status": 200,
+        "response_bytes": 186549,
+        "parsed_candidates": 0,
+        "body_sha256": "f40482986b51f3f916730285a2002e0ad1f466858841957911ebcd3edec357ab",
+        "video_box_count": 0,
+        "heading_matches_query": true,
+        "password_field_present": false,
+        "fallback_notice_present": false,
+        "request_limit_notice_present": false,
+        "cache_age_seconds": null,
+        "response_path": "/doktor-martin/s/-6",
+        "unexpected_origin": false,
+        "checked_at": "2026-12-12T12:45:02.674028+00:00"
       }
     ]
   }
