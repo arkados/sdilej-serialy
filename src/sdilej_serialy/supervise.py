@@ -16,7 +16,7 @@ def timestamp(value):
     return datetime.fromisoformat(value.replace('Z', '+00:00')) if value else None
 
 
-def decision(kind, *, enabled, runs, now, needed=True, halted=False, report=None):
+def decision(kind, *, enabled, runs, now, needed=True, halted=False, report=None, source_resume_at=None):
     """Never cancel media transfers or bypass an integrity halt."""
     if not enabled:
         return dict(action='wait', reason='disabled')
@@ -49,6 +49,8 @@ def decision(kind, *, enabled, runs, now, needed=True, halted=False, report=None
         return dict(action='wait', reason='already_scheduled', run_ids=[run['id'] for run in active])
     if not needed:
         return dict(action='wait', reason='reserve_sufficient')
+    if kind == 'source' and source_resume_at and source_resume_at > now:
+        return dict(action='wait', reason='source_login_cooldown', retry_after=source_resume_at.isoformat())
     latest = max(runs, key=lambda run: run.get('updated_at') or run.get('created_at', ''), default=None)
     if latest:
         finished = timestamp(latest.get('updated_at'))
@@ -132,6 +134,8 @@ def main():
     source_report = json.loads(report_path.read_text()) if report_path.exists() else {}
     metrics = stock(rows, target)
     now = datetime.now(UTC)
+    from .auth import source_login_deadline
+    source_resume_at = source_login_deadline(root, args.generation, now)
     result = dict(checked_at=now.isoformat(), stock=metrics, decisions={})
     for kind, workflow in WORKFLOWS.items():
         workflow_path = f'actions/workflows/{workflow}'
@@ -143,7 +147,8 @@ def main():
                    else os.environ.get('DUAL_ENABLED') == 'true' and os.environ.get('DUAL_FULL_ENABLED') == 'true')
         chosen = decision(kind, enabled=enabled, runs=runs, now=now,
                           needed=should_prepare(metrics, progress) if kind == 'source' else True,
-                          halted=bool(target.get('halted_at')), report=source_report if kind == 'source' else None)
+                          halted=bool(target.get('halted_at')), report=source_report if kind == 'source' else None,
+                          source_resume_at=source_resume_at)
         if chosen['action'] == 'dispatch':
             workflow_state = github(repository, workflow_path)['state']
             if workflow_state != 'active':
