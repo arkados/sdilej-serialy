@@ -33,7 +33,7 @@ from .language_hints import audio_language_hint
 from .source_detail import InvalidOriginal, MissingSourceDetail, UnreadableOriginal, parse_detail_html, resolve_original, sampled_content_fingerprint
 from .quality import quality_acceptable, rank_candidates, resolution_label, resolution_rank, SLOVAK_POLICY
 from .numbering import mapped_episode_title
-from .auth import login_with_retry
+from .auth import source_login_with_retry
 from .source_cache import media_key, stable_url, search_url
 from .audio_pipeline import PipelinedLanguageDetector
 from .search_health import SearchHealth, SearchUnavailable, request_limit_notice
@@ -250,7 +250,7 @@ class EpisodeSourceProvider:
     def authenticated(cls, email: str, password: str, **kwargs) -> "EpisodeSourceProvider":
         if kwargs.get('search_circuit') is not None:
             kwargs['search_circuit'].wait()
-        factory = lambda: login_with_retry(login, email, password)
+        factory = lambda: source_login_with_retry(login, email, password)
         return cls(factory(), session_factory=factory, **kwargs)
 
     def _get(self, url: str, *, session: requests.Session | None = None) -> requests.Response:

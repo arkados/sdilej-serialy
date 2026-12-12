@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 import pytest
 import requests
 from sdilej_serialy import auth
@@ -22,6 +24,31 @@ def test_transient_login_is_retried(error,monkeypatch):
     assert auth.login_with_retry(login,'email','password')=='session'
     assert len(calls)==2
     assert delays==[2]
+
+
+
+@pytest.mark.parametrize(('retry_after', 'seconds'), [
+    ('3600', 3600),
+    ('Sat, 12 Dec 2026 15:00:00 GMT', 3600),
+    ('20', 900),
+    ('invalid', 900),
+    ('', 900),
+])
+def test_source_login_defers_rate_limited_post(monkeypatch, retry_after, seconds):
+    now = datetime(2026, 12, 12, 14, tzinfo=UTC)
+    error = http_error(429)
+    error.response.headers['Retry-After'] = retry_after
+    calls = []
+
+    def login(email, password):
+        calls.append(email)
+        raise error
+
+    monkeypatch.setattr(auth.time, 'sleep', lambda _: pytest.fail('A rate-limited login was retried'))
+    with pytest.raises(requests.HTTPError) as raised:
+        auth.source_login_with_retry(login, 'source', 'password')
+    assert calls == ['source']
+    assert auth.source_retry_after(raised.value, now) == now + timedelta(seconds=seconds)
 
 
 @pytest.mark.parametrize('error',[http_error(401),http_error(403),RuntimeError('invalid credentials')])

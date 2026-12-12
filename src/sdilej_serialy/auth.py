@@ -1,5 +1,9 @@
 """Bounded retries for transient authentication transport failures."""
+import json
+import re
 import time
+from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
 import requests
 
 
@@ -37,12 +41,53 @@ def target_login_with_retry(login, email, password):
     return login_with_retry(attempt, email, password)
 
 
-def login_with_retry(login, email, password):
+def source_login_with_retry(login, email, password):
+    """Stop at a source rate limit instead of resubmitting the login."""
+    return login_with_retry(login, email, password, defer_rate_limit=True)
+
+
+def source_retry_after(error, now):
+    response = getattr(error, 'response', None)
+    if getattr(response, 'status_code', None) != 429:
+        return None
+    delay = now + timedelta(minutes=15)
+    value = response.headers.get('Retry-After', '').strip()
+    try:
+        if value.isascii() and value.isdigit():
+            requested = now + timedelta(seconds=int(value))
+        else:
+            requested = parsedate_to_datetime(value)
+            if requested.tzinfo is None:
+                requested = requested.replace(tzinfo=UTC)
+        return max(delay, requested)
+    except (TypeError, ValueError, OverflowError):
+        return delay
+
+
+def source_login_deadline(root, generation, now):
+    """Observe the source account's last durable cooldown in both workflows."""
+    paths = [root / 'reports/source-access.json']
+    if generation and re.fullmatch(r'[a-z0-9][a-z0-9-]{0,63}', generation):
+        paths.append(root / 'dual' / generation / 'report.json')
+    deadline = None
+    for path in paths:
+        if path.exists():
+            resume_at = json.loads(path.read_text()).get('source_login_resume_at')
+            if resume_at:
+                when = datetime.fromisoformat(resume_at)
+                if when > now and (deadline is None or when > deadline):
+                    deadline = when
+    return deadline
+
+
+def login_with_retry(login, email, password, *, defer_rate_limit=False):
     for attempt in range(3):
         try:
             return login(email, password)
         except (requests.Timeout, requests.ConnectionError, requests.HTTPError, TargetLoginUnavailable) as error:
             status = getattr(getattr(error, 'response', None), 'status_code', None)
+            if status == 429 and defer_rate_limit:
+                raise
             if isinstance(error, requests.HTTPError) and not (status == 429 or status and 500 <= status <= 599):
                 raise
             if attempt == 2:
