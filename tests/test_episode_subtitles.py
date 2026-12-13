@@ -465,3 +465,31 @@ def test_subtitle_source_repair_keeps_policy_owner_and_proof():
     with pytest.raises(ValueError): repaired_row(changed, entry, plan)
     entry['selected'].update(language_tier='czech_audio', audio_language='cs')
     with pytest.raises(ValueError): repaired_row(base, entry, plan)
+
+
+def test_subtitle_workflow_respects_shared_cooldown_and_reuses_encrypted_session():
+    from pathlib import Path
+
+    workflow = Path('.github/workflows/episode-subtitles.yml').read_text()
+    assert 'group: sdilej-serialy-source-preparation' in workflow
+    steps = dict(step.split('\n', 1) for step in workflow.split('      - name: ')[1:])
+    cooldown = 'Check shared source cooldown'
+    restore = 'Restore encrypted Sdilej sessions'
+    verify = 'Verify shared source access'
+    save = 'Save verified Sdilej session immediately'
+    install = 'Install bounded original subtitle extraction tools'
+    attach = 'Attach only after processing and verify exact Czech text'
+    relevant_steps = (cooldown, restore, verify, save, install, attach)
+    assert [step for step in steps if step in relevant_steps] == list(relevant_steps)
+    assert 'source_access --cooldown-only' in steps[cooldown]
+    assert "steps.work.outputs.needed == 'true'" in steps[cooldown]
+    assert "steps.cooldown.outputs.available == 'true'" in steps[restore]
+    assert "steps.cooldown.outputs.available == 'true'" in steps[verify]
+    assert 'run: python -m sdilej_serialy.source_access\n' in steps[verify]
+    assert 'restore-keys: sdilej-sessions-v1-reserve-' in steps[restore]
+    assert 'steps.source-sessions.outputs.cache-primary-key' in steps[save]
+    for step in (save, install, attach):
+        assert "steps.source-access.outputs.available == 'true'" in steps[step]
+    for step in (verify, attach):
+        assert 'SDILEJ_SESSION_CACHE_KEY: ${{ secrets.SDILEJ_SESSION_CACHE_KEY }}' in steps[step]
+        assert 'SDILEJ_SESSION_CACHE_DIR: ${{ runner.temp }}/sdilej-sessions' in steps[step]
