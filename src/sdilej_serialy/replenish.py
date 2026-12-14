@@ -50,8 +50,18 @@ AUDIO_SAMPLING_REVISION = 1
 AUDIO_CONSENSUS_REVISION = 3
 # Bump when the episode matcher accepts names it used to reject, so earlier
 # empty searches of the affected episodes are retried once without waiting for
-# their daily backoff. 1: single-season releases named without a season.
-MATCHER_REVISION = 1
+# their daily backoff. Each revision names the series it can newly match.
+# 1: single-season releases named without a season.
+# 2: "Arabela e14" queries, "04dil", the season in words ("1. rada E05"), the
+#    episode name before its code and the main title before "aneb".
+MATCHER_REVISION = 2
+# Revision 2 sends new FastShare queries, so it retries FastShare misses only.
+FASTSHARE_SEARCH_PATH = '/api/api_kodi.php'
+MATCHER_SCOPES = {
+    1: lambda record, metadata: metadata.get('season_count') == 1,
+    2: lambda record, metadata: any(step.get('path') == FASTSHARE_SEARCH_PATH
+                                    for step in record.get('search_evidence') or ()),
+}
 MAX_SERIES_MISSES = 3
 
 
@@ -92,9 +102,10 @@ def needs_search_recovery(record, *, source_hint=False):
 
 def needs_rematch(record, metadata=None):
     """An empty search under an older matcher is no evidence for the current one."""
-    return (record.get('reason') == 'no_matches'
-            and record.get('matcher_revision', 0) < MATCHER_REVISION
-            and (metadata or {}).get('season_count') == 1)
+    if record.get('reason') != 'no_matches':
+        return False
+    return any(MATCHER_SCOPES[revision](record, metadata or {})
+               for revision in range(record.get('matcher_revision', 0) + 1, MATCHER_REVISION + 1))
 
 
 def repaired_preparation(record, metadata=None, *, filename_recovery=False, source_hint=False):

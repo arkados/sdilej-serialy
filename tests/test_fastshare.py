@@ -394,3 +394,34 @@ def test_transfer_lookup_finds_a_split_word_upload_again():
     assert [q['term'] for q in worker.queries] == [
         'Jak Dostat Tatinka Do Polepsovny S01E01', 'Jak Dostat Tati nka Do Poleps ovny S01E01']
     assert 'id=35773650' in refreshed.download_url
+
+
+ARABELA = Episode(1, 195, 'Arabela', 'Arabela', 1, 14, runtime_min=29, season_count=1, season_size=26)
+
+
+def test_seasonless_queries_find_an_upload_named_arabela_e14():
+    # Preparation searched only "Arabela S01E14" and "Arabela" and recorded
+    # no_matches; the user found the upload by searching "arabela e14".
+    row = api_row('31005451', filename='Arabela E14 CZ 1080p.mkv')
+    session = TermApiSession(HASH, {'Arabela e14': [row]})
+    provider = FastShareEpisodeProvider(session, detector=object(), request_gap_seconds=0)
+    assert [c.source_id for c in provider.search(ARABELA)] == ['fs-31005451']
+    assert [q['term'] for q in session.queries] == ['Arabela S01E14', 'Arabela', 'Arabela e14']
+    # Every form a single-season release uses, one page each, after nothing else matched.
+    session = TermApiSession(HASH, {})
+    FastShareEpisodeProvider(session, detector=object(), request_gap_seconds=0).search(
+        Episode(1, 195, 'Arabela', 'Arabela', 1, 4, season_count=1, season_size=26))
+    assert [q['term'] for q in session.queries] == [
+        'Arabela S01E04', 'Arabela', 'Arabela e04', 'Arabela 04', 'Arabela e4', 'Arabela 4']
+    assert all(q.get('page', 1) == 1 for q in session.queries[2:])
+
+
+def test_seasonless_queries_are_not_sent_when_a_coded_query_matched_or_the_series_has_more_seasons():
+    row = api_row('31005452', filename='Arabela S01E14.mkv')
+    session = TermApiSession(HASH, {'Arabela S01E14': [row]})
+    FastShareEpisodeProvider(session, detector=object(), request_gap_seconds=0).search(ARABELA)
+    assert [q['term'] for q in session.queries] == ['Arabela S01E14', 'Arabela']
+    session = TermApiSession(HASH, {})
+    FastShareEpisodeProvider(session, detector=object(), request_gap_seconds=0).search(
+        Episode(1, 3911, 'Zapadákov', 'Northern Exposure', 1, 1, season_count=6, season_size=8))
+    assert not any(q['term'].endswith((' e01', ' 01')) for q in session.queries)

@@ -151,8 +151,16 @@ def test_older_matcher_misses_of_single_season_series_are_retried_once():
                 retry_after=(now + timedelta(hours=21)).isoformat())
     single = dict(series_id=3851, season=1, episode=2, season_count=1, season_size=13)
     assert replenish.preparation_due(miss, single, None, now)
-    # Multi-season series did not gain matches; their backoff stands.
-    assert not replenish.preparation_due(miss, dict(single, season_count=3), None, now)
+    # Revision 1 matched single-season names only: a multi-season miss waits
+    # unless it was a FastShare search, which revision 2 repeats with the
+    # seasonless queries and the season in words for every series.
+    multi = dict(single, season_count=3)
+    assert not replenish.preparation_due(miss, multi, None, now)
+    fastshare_miss = dict(miss, search_evidence=[dict(path='/api/api_kodi.php', query_kind='api_search',
+                                                      page=1, parsed_candidates=0, total_pages=1)])
+    for revision in (0, 1):
+        assert replenish.preparation_due(dict(fastshare_miss, matcher_revision=revision), multi, None, now)
+    assert not replenish.preparation_due(dict(fastshare_miss, matcher_revision=2), multi, None, now)
     # Once searched with the current matcher, an empty result waits again.
     current = dict(miss, matcher_revision=replenish.MATCHER_REVISION)
     assert not replenish.preparation_due(current, single, None, now)
@@ -298,3 +306,90 @@ def test_heartland_episode_of_season_total_stays_strong():
     tier, evidence = episode_match(item, 'Ranč Heartland S01E09-13.avi')
     assert tier == MatchTier.STRONG
     assert evidence['episode_of_total'] == 13
+
+
+# The user's FastShare search "arabela e14" (https://fastshare.cloud/arabela-e14/s,
+# 2026-12-14) lists only the 1993 sequel "Arabela se vraci"; "arabela 04"
+# shows how both series name their episodes (issue 1189).
+ARABELA_FASTSHARE_SEARCH = [
+    'Arabela se vrací - (1993) E14 CZ 1080p - Podvodný sňatek.mkv',
+    'Arabela se vrací (1993) E14 CZ 1080p - Podvodný sňatek.mkv',
+    'Arabela se vraci aneb Rumburak kralem Rise pohadek - Podvodný sňatek (E14).mkv',
+]
+
+
+def arabela(number, *, season_size=26):
+    # The catalog lists 26 episodes of Arabela (TMDB 17784) in one season.
+    return Episode(1, 195, 'Arabela', 'Arabela', 1, number, runtime_min=29, season_count=1,
+                   season_size=season_size)
+
+
+def arabela_returns(number, title=None):
+    return Episode(1, 9761, 'Arabela se vrací aneb Rumburak králem Říše pohádek', None, 1, number,
+                   title=title, runtime_min=30, season_count=1, season_size=25)
+
+
+@pytest.mark.parametrize('name', ['Arabela e14', 'Arabela E14 CZ 1080p.mkv', 'Arabela 14.avi',
+                                  'Arabela 14dil.mkv', 'Arabela dil14.mkv', 'Arabela - 14. díl.mp4'])
+def test_episode_named_without_season_matches_its_single_season_episode(name):
+    assert episode_match(arabela(14), name)[0] == MatchTier.STRONG
+    assert episode_match(arabela(4), name)[0] == MatchTier.REJECT
+    # An episode past the season's length is no episode of the series.
+    assert episode_match(arabela(14, season_size=13), name)[0] == MatchTier.REJECT
+
+
+@pytest.mark.parametrize('name', ARABELA_FASTSHARE_SEARCH)
+def test_arabela_returns_files_match_the_sequel_and_never_arabela(name):
+    assert episode_match(arabela_returns(14, 'Podvodný sňatek'), name)[0] == MatchTier.STRONG
+    assert episode_match(arabela_returns(4, 'Arafon'), name)[0] == MatchTier.REJECT
+    assert episode_match(arabela(14), name)[0] == MatchTier.REJECT
+
+
+def test_running_numbers_of_the_1980_series_stay_with_it():
+    for name in ('Arabela 04 - Jezevčík Karel Majer (1980) 1080p.mp4', 'Arabela 04 díl-CZ-Nicole.mp4',
+                 'Arabela-•-04 -díl-•-Jezevčík-Karel-Majer.avi', 'ARABELA_04 _Jezevcik_pan_majer_1980_CZ.mp4',
+                 'Arabela (1980) E04 BluRay 1080p - Jezevčík Karel Majer.mkv'):
+        assert episode_match(arabela(4), name)[0] == MatchTier.STRONG, name
+        assert episode_match(arabela_returns(4, 'Arafon'), name)[0] == MatchTier.REJECT, name
+    for name in ('Arabela se vrací 04 - Arafon.avi', 'Arabela se vrací 04-1993 Arafon.mkv'):
+        assert episode_match(arabela(4), name)[0] == MatchTier.REJECT, name
+        assert episode_match(arabela_returns(4, 'Arafon'), name)[0] == MatchTier.STRONG, name
+
+
+def test_multi_season_episode_without_season_code_needs_the_season_in_words():
+    for name in ('Zapadákov 1. řada E05.avi', 'Zapadákov 1.serie 05.avi', 'Zapadakov Season 1 Episode 5.mkv'):
+        assert episode_match(northern_exposure(5), name)[0] == MatchTier.STRONG, name
+        assert episode_match(Episode(1, 3911, 'Zapadákov', 'Northern Exposure', 2, 5, runtime_min=46,
+                                     season_count=6, season_size=8), name)[0] == MatchTier.REJECT, name
+    for name in ('Zapadákov E05.avi', 'Zapadákov 05.avi', 'Zapadákov 2. řada E05.avi',
+                 'Zapadákov 1. řada 2. řada E05.avi'):
+        assert episode_match(northern_exposure(5), name)[0] == MatchTier.REJECT, name
+
+
+def test_single_season_name_with_another_season_in_words_is_rejected():
+    assert episode_match(arabela(4), 'Arabela 2. série 04.avi')[0] == MatchTier.REJECT
+    assert episode_match(arabela(4), 'Arabela 1. série 04.avi')[0] == MatchTier.STRONG
+
+
+def test_fastshare_search_path_is_the_api_endpoint():
+    from urllib.parse import urlsplit
+    from sdilej_serialy import replenish
+    from sdilej_serialy.media import fastshare
+    assert replenish.FASTSHARE_SEARCH_PATH == urlsplit(fastshare.API_URL).path
+
+
+def test_production_arabela_miss_is_searched_again_after_the_fix():
+    from datetime import UTC, datetime
+    from sdilej_serialy import replenish
+    # state/fastshare-preparation.json 195:1:14 on 2026-12-14 (two aliases,
+    # code and title queries), deferred until the next evening.
+    record = {'at': '2026-12-14T21:52:10.760933+00:00', 'status': 'deferred', 'preparation_revision': 5,
+              'reason': 'no_matches', 'consecutive_failures': 1,
+              'retry_after': '2026-12-15T21:52:23.363230+00:00',
+              'search_evidence': [dict(path='/api/api_kodi.php', query_kind='api_search', page=1,
+                                       parsed_candidates=1, total_pages=1)]}
+    metadata = dict(series_id=195, season=1, episode=14, season_count=1, season_size=26)
+    now = datetime(2026, 12, 14, 23, 0, tzinfo=UTC)
+    assert replenish.preparation_due(record, metadata, None, now)
+    assert not replenish.preparation_due(dict(record, matcher_revision=replenish.MATCHER_REVISION),
+                                         metadata, None, now)
