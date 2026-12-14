@@ -128,9 +128,61 @@ def runtime_acceptable(episode: Episode, duration_sec: int | None) -> bool:
     return abs(duration_sec - expected) <= tolerance
 
 
+# "E06", "EP02" or "Ep 2" without a season, as single-season releases name them.
+SEASONLESS_CODE_RE = re.compile(r"(?<![^\W_])EP?\s?(?P<number>\d{1,3})(?![^\W_])", re.I)
+BARE_NUMBER_RE = re.compile(r"(?<!\w)\d{1,3}(?!\w)")
+BARE_EPISODE_RE = re.compile(r"^(?:(?:dil|cast|epizoda|ep) )?(?P<number>\d{1,3})(?: dil)?(?: |$)")
+
+
+def single_season(episode: Episode) -> bool:
+    return episode.season == 1 and episode.season_count == 1 and bool(episode.season_size)
+
+
+def layout_episode_title(episode: Episode, candidate_title: str) -> str | None:
+    """Read a single-season release that names the episode without a season.
+
+    Only the catalog layout makes this safe: "Trabantem Jizni Amerikou 06" or
+    "... E06" is episode 6 when the series has one season of at least six
+    episodes. A longer series' bare number stays unmatched.
+    """
+    if not single_season(episode) or EPISODE_CODE_RE.search(candidate_title):
+        return None
+    mapped = f'{episode.series_title} {episode.code}'
+    codes = list(SEASONLESS_CODE_RE.finditer(candidate_title))
+    if codes:
+        numbers = {int(code['number']) for code in codes}
+        identity, _ = series_identity_match(episode, candidate_title, codes[0].start())
+        return mapped if numbers == {episode.number} and identity else None
+    # Years are release metadata, never an episode number.
+    value = re.sub(r"\s+", " ", re.sub(r"\b(?:19|20)\d{2}\b", " ", normalize(candidate_title))).strip()
+    for alias in sorted({normalize(title) for title in series_aliases(episode)}, key=len, reverse=True):
+        found = re.match(rf"^(?:(?P<leading>\d{{1,3}}) )?{re.escape(alias)}(?: (?P<rest>.*))?$", value)
+        if not found:
+            continue
+        rest = found['rest'] or ''
+        numbers = BARE_NUMBER_RE.findall(rest)
+        if found['leading']:
+            number = int(found['leading']) if not numbers else None
+        else:
+            bare = BARE_EPISODE_RE.match(rest)
+            number = int(bare['number']) if bare and len(numbers) == 1 else None
+        if number == episode.number and number <= episode.season_size:
+            return mapped
+        return None
+    return None
+
+
+def episode_of_total(episode: Episode, season: int, number: int, suffix) -> bool:
+    """Whether "-12" after S01E06 counts the season's episodes, not a range."""
+    total = int(suffix['number'])
+    return (season == episode.season and total == episode.season_size and total > number
+            and suffix.group(0).strip().startswith('-') and not re.search(r'e', suffix.group(0), re.I))
+
+
 def episode_match(episode: Episode, candidate_title: str) -> tuple[MatchTier, dict]:
     mapped = (mapped_episode_title(episode, candidate_title, normalize)
               if len(list(EPISODE_CODE_RE.finditer(candidate_title))) <= 1 else None)
+    mapped = mapped or layout_episode_title(episode, candidate_title)
     if mapped:
         tier, evidence = episode_match(episode, mapped)
         evidence['numbering_alias'] = candidate_title
@@ -140,14 +192,18 @@ def episode_match(episode: Episode, candidate_title: str) -> tuple[MatchTier, di
         (int(match.group("season") or match.group("sx")), int(match.group("episode") or match.group("ex")))
         for match in code_matches_found
     }
-    single_episode_suffix = False
+    single_episode_suffix = episode_total = False
     for code_match in code_matches_found:
         position = code_match.end()
         season = int(code_match['season'] or code_match['sx'])
+        number = int(code_match['episode'] or code_match['ex'])
         while suffix := EPISODE_SUFFIX_RE.match(candidate_title, position):
             single_episode_suffix = True
             if suffix['number'] is not None:
-                codes.add((season, int(suffix['number'])))
+                if episode_of_total(episode, season, number, suffix):
+                    episode_total = True
+                else:
+                    codes.add((season, int(suffix['number'])))
             position = suffix.end()
     code_matches = (episode.season, episode.number) in codes
     title_matches, unmatched_prefix = series_identity_match(
@@ -168,6 +224,8 @@ def episode_match(episode: Episode, candidate_title: str) -> tuple[MatchTier, di
     if code_matches and title_matches:
         if single_episode_suffix:
             evidence['single_episode_suffix'] = True
+        if episode_total:
+            evidence['episode_of_total'] = episode.season_size
         return MatchTier.STRONG, evidence
     evidence["reason"] = "missing_series_or_episode_identity"
     return MatchTier.REJECT, evidence
