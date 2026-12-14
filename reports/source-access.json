@@ -1,7 +1,42 @@
 {
-  "checked_at": "2026-12-14T07:57:19.489254+00:00",
+  "checked_at": "2026-12-14T07:58:26.010240+00:00",
   "run_id": "49239550405",
-  "status": "active",
-  "source_session_restored": true,
-  "available": true
+  "status": "check_failed",
+  "error": {
+    "type": "HTTPError",
+    "http_status": 429,
+    "frames": [
+      {
+        "file": "replenish.py",
+        "function": "connect_for_preparation",
+        "line": 842
+      },
+      {
+        "file": "replenish.py",
+        "function": "connect",
+        "line": 838
+      },
+      {
+        "file": "auth.py",
+        "function": "source_login_with_retry",
+        "line": 55
+      },
+      {
+        "file": "source_session.py",
+        "function": "restore",
+        "line": 77
+      },
+      {
+        "file": "models.py",
+        "function": "raise_for_status",
+        "line": 1167
+      }
+    ],
+    "request_method": "GET",
+    "cloudflare_ray_present": true,
+    "cloudflare_challenge": false
+  },
+  "rate_limit_streak": 1,
+  "source_login_resume_at": "2026-12-14T08:35:32.066075+00:00",
+  "available": false
 }
