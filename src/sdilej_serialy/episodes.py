@@ -22,6 +22,7 @@ from sdilej_serialy.media.ranking import language_tier
 from sdilej_serialy.media.sdilej import (
     BASE_URL,
     SdilejError,
+    configure_session,
     login,
     parse_search_html,
     probe_media,
@@ -380,7 +381,7 @@ class EpisodeSourceProvider:
 
     def fork_worker(self):
         """Independent cookies/connections, shared evidence and bounded audio CPU."""
-        session = requests.Session()
+        session = configure_session(requests.Session())
         session.headers.update(self.session.headers)
         session.cookies.update(self.session.cookies)
         return type(self)(session, detector=self.detector, cache=self.cache,
