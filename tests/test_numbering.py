@@ -75,6 +75,14 @@ def trabant(number, **kwargs):
     (ww2(12), 'Druhá světová válka v barvě - 12 Vitezstvi v Evrope (2009).avi'),
     (ww2(11), 'druha-svetova-valka-v-barve-11-ostrovni-valka.avi'),
     (ww2(3), '3.Druhá světová válka v barvě.avi'),
+    # Shapes the user confirmed on FastShare (issue 1189).
+    (ww2(1), 'Druha svetova valka v barve S01E01.mkv'),
+    (ww2(6), 'Druhá světová válka v barvě E06.mp4'),
+    (ww2(1), 'Druhá světová válka v barvě - díl 1 - Přicházející bouře.mkv'),
+    (ww2(11), 'Druhá-světová-válka-v-barvě_11.AVI'),
+    (ww2(1), '1 Druhá světová válka v barvě.avi'),
+    (ww2(3), '3 Druhá světová válka v barvě.avi'),
+    (ww2(4), '4 Druhá světová válka v barvě.avi'),
 ])
 def test_single_season_release_numbering(episode, title):
     assert episode_match(episode, title)[0] == MatchTier.STRONG
@@ -85,6 +93,9 @@ def test_single_season_release_numbering(episode, title):
     (trabant(5), 'Trabantem Jižní Amerikou E06 - Kam vyjede trabant.mp4'),
     (trabant(5), 'Trabantem Jižní Amerikou S01E06-12 2014 CZ dab 1080p - Kam vyjede trabant.mp4'),
     (ww2(4), 'Druhá světová válka v barvě - Hitlerův výpad na východ .avi'),
+    (ww2(4), '3 Druhá světová válka v barvě.avi'),
+    (ww2(10), 'Druhá-světová-válka-v-barvě_11.AVI'),
+    (ww2(2), 'Druha svetova valka v barve S01E01.mkv'),
     (trabant(1), 'Trabantem Jižní Amerikou (2014) Dokument DVB TV.mkv'),
     (trabant(12), 'Trabantem Jižní Amerikou 13.avi'),
     # A two-episode file is still not one episode.
@@ -115,3 +126,14 @@ def test_catalog_layout_records_seasons_and_sizes():
     episode = Episode.from_dict(dict(rows[0], episode_id=1, series_title='X'))
     assert (episode.season_count, episode.season_size) == (1, 3)
     assert Episode.from_dict(episode.to_dict()) == episode
+
+
+def test_single_season_runtime_separates_episode_from_film():
+    from sdilej_serialy.episodes import runtime_acceptable
+    # Druhá světová válka v barvě: 13 episodes of about 50 minutes. A bare
+    # "3 Druhá světová válka v barvě" film-length upload is not an episode.
+    episode = Episode(1, 3851, 'Druhá světová válka v barvě', 'World War II in HD Colour', 1, 3,
+                      runtime_min=50, season_count=1, season_size=13)
+    assert episode_match(episode, '3 Druhá světová válka v barvě.avi')[0] == MatchTier.STRONG
+    assert runtime_acceptable(episode, 51 * 60)
+    assert not runtime_acceptable(episode, 95 * 60)
