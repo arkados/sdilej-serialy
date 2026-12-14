@@ -343,3 +343,75 @@ def test_dedicated_rate_limit_leaves_other_profile_on_shared_source(tmp_path, mo
     assert logins == [('source', 'password')]
     assert report['accounts']['a']['source_unavailable']
     assert report['accounts']['b'] == {'ran': True}
+
+
+def fastshare_row(number):
+    row = source(number=number)
+    row['selected'].update(source_id=f'fs-{9000 + number}', url=f'https://fastshare.cloud/{9000 + number}/episode.mkv')
+    return row
+
+
+def test_sdilej_login_cooldown_defers_only_sdilej_rows_and_fastshare_rows_still_transfer(tmp_path, monkeypatch):
+    from sdilej_serialy.fastshare_source import FASTSHARE, SDILEJ
+    rows = [source(number=1), fastshare_row(2), source(number=3), fastshare_row(4)]
+    stub_transfer(monkeypatch, lambda c, **k: c)
+    logins = []
+    fastshare = SimpleNamespace(session=object(), refresh=lambda c, **k: c)
+
+    def provider(kind=SDILEJ):
+        logins.append(kind)
+        if kind == SDILEJ:
+            raise continuous.SourceUnavailable('Source login is in its cooldown window')
+        return fastshare
+    uploads = []
+
+    def relay(target, source_session, candidate, name, description, on_prepared):
+        uploads.append(candidate.source_id)
+        on_prepared(candidate.source_id, candidate.size_bytes)
+        return SimpleNamespace(video_id=candidate.source_id)
+    monkeypatch.setattr(continuous.prehrajto, 'relay_upload', relay)
+    state = pipeline.EpisodeState(tmp_path / 'state.json')
+    stop = threading.Event()
+    result = continuous.upload_continuously(rows, state, workers=1, source_email='source',
+        source_password='x', target_email='target', target_password='x', source_provider=provider,
+        require_original_size=True, recover_source_errors=True, stop_event=stop)
+    assert uploads == ['fs-9002', 'fs-9004']
+    # One failed Sdilej login per worker; FastShare logs in once and is reused.
+    assert logins.count(SDILEJ) == 1 and logins.count(FASTSHARE) == 1
+    assert result['source_unavailable'] and not stop.is_set()
+    for row in (rows[0], rows[2]):
+        assert not state.uploaded(Episode.from_dict(row['episode']))
+        assert 'claim' not in state.data['episodes'].get(row['identity'], {})
+
+
+def test_dual_routes_fastshare_rows_to_one_shared_fastshare_login(tmp_path, monkeypatch):
+    from sdilej_serialy.fastshare_source import FASTSHARE, FastShareEpisodeProvider
+    directory, _, _ = setup_plan(tmp_path, monkeypatch)
+    stub_live(monkeypatch)
+    state = pipeline.EpisodeState(directory / 'state.json')
+    state.data.update(initialized_at=pipeline.now_iso(), pilot_verified_at=pipeline.now_iso())
+    state.save()
+    deadline = datetime.now(UTC) + timedelta(hours=1)
+    (directory / 'report.json').write_text(json.dumps({'source_login_resume_at': deadline.isoformat()}))
+    monkeypatch.setenv('FASTSHARE_EMAIL', 'fast')
+    monkeypatch.setenv('FASTSHARE_PASSWORD', 'fast-password')
+    logins = []
+    master = SimpleNamespace(session=SimpleNamespace(close=lambda: None))
+    master.fork_worker = lambda: SimpleNamespace(session=SimpleNamespace(close=lambda: None))
+    monkeypatch.setattr(dual.EpisodeSourceProvider, 'authenticated',
+                        lambda *a: pytest.fail('Sdilej login during its cooldown'))
+    monkeypatch.setattr(FastShareEpisodeProvider, 'authenticated',
+                        classmethod(lambda cls, *a: logins.append(a) or master))
+
+    def upload(batch, state, *, source_provider, **kwargs):
+        with pytest.raises(continuous.SourceUnavailable):
+            source_provider()
+        assert source_provider(FASTSHARE).session is not master.session
+        return {'ran': True}
+
+    monkeypatch.setattr(dual, 'upload_continuously', upload)
+    report = dual.run(tmp_path, 'test', 'full')
+    assert logins == [('fast', 'fast-password')]
+    assert report['accounts'] == {'a': {'ran': True}, 'b': {'ran': True}}
+    assert report['fastshare_login_verified'] is True
+    assert report['source_login_resume_at'] == deadline.isoformat()

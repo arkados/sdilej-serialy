@@ -38,6 +38,7 @@ jobs:
       DUAL_MODE: ${{ inputs.mode || 'full' }}
       DUAL_ACCOUNT: ${{ inputs.account || 'all' }}
       DUAL_MAX_MINUTES: ${{ inputs.max_minutes || 210 }}
+      SOURCE_PROVIDER: ${{ vars.SOURCE_PROVIDER || 'sdilej' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,6 +72,8 @@ jobs:
           SDILEJ_A_PASSWORD: ${{ secrets.SDILEJ_A_PASSWORD }}
           SDILEJ_B_EMAIL: ${{ secrets.SDILEJ_B_EMAIL }}
           SDILEJ_B_PASSWORD: ${{ secrets.SDILEJ_B_PASSWORD }}
+          FASTSHARE_EMAIL: ${{ secrets.FASTSHARE_EMAIL }}
+          FASTSHARE_PASSWORD: ${{ secrets.FASTSHARE_PASSWORD }}
           PREHRAJTO_A_EMAIL: ${{ secrets.PREHRAJTO_A_EMAIL }}
           PREHRAJTO_A_PASSWORD: ${{ secrets.PREHRAJTO_A_PASSWORD }}
           PREHRAJTO_B_EMAIL: ${{ secrets.PREHRAJTO_B_EMAIL }}

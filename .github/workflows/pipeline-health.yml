@@ -53,6 +53,7 @@ jobs:
           DUAL_ENABLED: ${{ vars.DUAL_ENABLED }}
           DUAL_FULL_ENABLED: ${{ vars.DUAL_FULL_ENABLED }}
           DUAL_GENERATION: ${{ vars.DUAL_GENERATION }}
+          SOURCE_PROVIDER: ${{ vars.SOURCE_PROVIDER || 'sdilej' }}
         run: python -m sdilej_serialy.supervise --generation "$DUAL_GENERATION" --apply
       - name: Schedule supervision independently of cron and bot events
         if: always() && !cancelled()

@@ -112,6 +112,13 @@ def finishing_run(runs, run_id, now):
             if str(run['id']) == str(run_id) else run for run in runs]
 
 
+def discovery_resume_at(root, generation, now, source):
+    """The Sdilej login cooldown pauses only Sdilej discovery, never FastShare."""
+    from .auth import source_login_deadline
+    from .fastshare_source import FASTSHARE
+    return None if source == FASTSHARE else source_login_deadline(root, generation, now)
+
+
 def main():
     import argparse
     from .dual import load
@@ -128,14 +135,15 @@ def main():
     root = Path(os.environ.get('GITHUB_WORKSPACE', Path(__file__).resolve().parents[2]))
     directory, _, rows = load(root, args.generation)
     target = json.loads((directory / 'state.json').read_text())
-    progress_path = root / 'state/reserve-preparation.json'
+    from .fastshare_source import configured_source, preparation_path
+    source = configured_source()
+    progress_path = preparation_path(root, 'state', source)
     progress = json.loads(progress_path.read_text()) if progress_path.exists() else {}
-    report_path = root / 'reports/reserve-preparation.json'
+    report_path = preparation_path(root, 'report', source)
     source_report = json.loads(report_path.read_text()) if report_path.exists() else {}
     metrics = stock(rows, target)
     now = datetime.now(UTC)
-    from .auth import source_login_deadline
-    source_resume_at = source_login_deadline(root, args.generation, now)
+    source_resume_at = discovery_resume_at(root, args.generation, now, source)
     result = dict(checked_at=now.isoformat(), stock=metrics, decisions={})
     for kind, workflow in WORKFLOWS.items():
         workflow_path = f'actions/workflows/{workflow}'
