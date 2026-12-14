@@ -366,6 +366,39 @@ def test_coordinator_alone_records_observations_and_queues_the_series(tmp_path, 
     assert report['lookup']['rules_rejected'] == [invalid['key']]
 
 
+
+def heartland(identity):
+    return next(m for m in replenish.with_catalog_layout(CATALOG) if Episode.from_dict(m).identity == identity)
+
+
+def test_a_reviewed_numbering_rule_names_every_season_through_the_matcher():
+    hundreds = rule(1582, 'Ranc Heartland', 'hundreds', [
+        example('1582:2:5', 'fs-31', 'Ranc Heartland 205 CZ', 2600),
+        example('1582:1:10', 'fs-32', 'Ranc Heartland 110 CZ', 2590)], season=2)
+    assert lookup_rules.validate_rule(hundreds, CATALOG) == []
+    rules = lookup_rules.LookupRules([hundreds], sizes={1582: {1: 13, 2: 18, 3: 19}})
+    third = Episode.from_dict(rules.decorate(heartland('1582:3:7')))
+    assert episode_match(third, 'Ranc Heartland 307')[0] == MatchTier.STRONG
+    assert episode_match(third, 'Ranc Heartland 308')[0] == MatchTier.REJECT
+    # The same names under another numbering do not reproduce: rejected.
+    running = dict(hundreds, template='running')
+    assert any('does not match' in e for e in lookup_rules.validate_rule(running, CATALOG))
+    # One example proves no numbering.
+    single = dict(hundreds, examples=hundreds['examples'][:1])
+    assert 'a numbering needs examples of at least two episodes' in lookup_rules.validate_rule(single, CATALOG)
+
+
+def test_a_fixed_season_rule_applies_to_its_season_only():
+    fixed = rule(1582, 'Ranc Heartland', 'fixed_season', [
+        example('1582:3:4', 'fs-41', 'Ranc Heartland 04', 2580),
+        example('1582:3:5', 'fs-42', 'Ranc Heartland 05', 2580)], season=3)
+    assert lookup_rules.validate_rule(fixed, CATALOG) == []
+    rules = lookup_rules.LookupRules([fixed], sizes={1582: {1: 13, 2: 18, 3: 19}})
+    assert episode_match(Episode.from_dict(rules.decorate(heartland('1582:3:6'))), 'Ranc Heartland 06')[0] \
+        == MatchTier.STRONG
+    assert 'lookup_patterns' not in rules.decorate(heartland('1582:2:6'))
+
+
 # -- local agent ---------------------------------------------------------------
 
 from sdilej_serialy import lookup_agent  # noqa: E402

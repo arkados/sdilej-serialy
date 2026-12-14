@@ -12,6 +12,11 @@ Templates (the matcher path every example must take):
 * ``code``: "<alias> S01E05" or "<alias> 1x05";
 * ``single_season``: "<alias> E05" or "<alias> 05", only for a catalog
   series with a single season. No season is ever assumed.
+* a series numbering (``series_patterns.TEMPLATES``): ``season_episode``
+  ("<alias> 2. serie 5. dil"), ``hundreds`` ("<alias> 205"), ``running``
+  (one number across seasons, by the catalog layout) or ``fixed_season``
+  (only the episode number, for the rule's season). The shape of the names
+  is read from the examples; the rule applies to every name of that shape.
 """
 from __future__ import annotations
 
@@ -25,11 +30,13 @@ from pathlib import Path
 from .episodes import episode_match, normalize, runtime_acceptable, series_aliases
 from .media.models import MatchTier
 from .models import Episode
+from . import series_patterns
 
 RULES_PATH = 'rules/fastshare-lookup.json'
 PROPOSALS_DIR = 'rules/proposals'
 SCHEMA_VERSION = 1
-TEMPLATES = ('code', 'single_season')
+NUMBERING_TEMPLATES = series_patterns.TEMPLATES
+TEMPLATES = ('code', 'single_season') + NUMBERING_TEMPLATES
 STATUSES = ('active', 'retired')
 RULE_FIELDS = {'key', 'source', 'series_id', 'season', 'release_group', 'template', 'alias', 'examples',
                'evidence', 'status', 'catalog_title'}
@@ -49,14 +56,30 @@ def median_runtime(rows) -> int | None:
     return known[len(known) // 2] if known else None
 
 
+def rule_patterns(rule: dict, sizes: dict[int, int]) -> list:
+    """The lookup_patterns a numbering rule attaches; empty for other rules."""
+    if rule.get('template') not in NUMBERING_TEMPLATES or not sizes:
+        return []
+    aliases = [normalize(rule['alias'])]
+    shapes = []
+    for example in rule.get('examples', ()):
+        reading = series_patterns.read_title(aliases, str(example.get('title') or ''))
+        if reading and reading.shape not in shapes:
+            shapes.append(reading.shape)
+    season = int(rule['season']) if rule['template'] == 'fixed_season' else 0
+    layout = [[int(k), int(v)] for k, v in sorted(sizes.items())]
+    return [[shape, rule['template'], season, layout] for shape in shapes]
+
+
 def rule_key(series_id, season, release_group) -> str:
     return f'fastshare:{int(series_id)}:{int(season)}:{release_group}'
 
 
 class LookupRules:
-    def __init__(self, rules=(), rejected=()):
+    def __init__(self, rules=(), rejected=(), sizes=None):
         self.rules = [r for r in rules if r.get('status') == 'active']
         self.rejected = list(rejected)
+        self.sizes = sizes or {}
         self.by_series = defaultdict(list)
         for rule in self.rules:
             self.by_series[int(rule['series_id'])].append(rule)
@@ -78,7 +101,9 @@ class LookupRules:
         if catalog is None:
             return cls(rules)
         valid = [r for r in rules if not validate_rule(r, catalog, rules)]
-        return cls(valid, rejected=[r.get('key') for r in rules if r not in valid])
+        wanted = {int(r['series_id']) for r in valid if r['template'] in NUMBERING_TEMPLATES}
+        sizes = {sid: series_patterns.layout_of([m for m in catalog if m['series_id'] == sid]) for sid in wanted}
+        return cls(valid, rejected=[r.get('key') for r in rules if r not in valid], sizes=sizes)
 
     @staticmethod
     def _digest(rules) -> str:
@@ -94,14 +119,23 @@ class LookupRules:
         return self._digest(rules) if rules else None
 
     def decorate(self, metadata: dict) -> dict:
+        # A series numbering covers every season; the other templates their own.
         rules = [r for r in self.by_series.get(int(metadata['series_id']), ())
-                 if int(r['season']) == int(metadata['season'])]
+                 if int(r['season']) == int(metadata['season'])
+                 or r['template'] in NUMBERING_TEMPLATES and r['template'] != 'fixed_season']
         if not rules:
             return metadata
         aliases = list(metadata.get('lookup_aliases') or ())
         aliases += [r['alias'] for r in rules if r['alias'] not in aliases]
-        return dict(metadata, lookup_aliases=aliases,
-                    lookup_rules_revision=self.series_revision(metadata['series_id']))
+        sizes = self.sizes.get(int(metadata['series_id']), {})
+        patterns = [list(p) for p in metadata.get('lookup_patterns') or ()]
+        for rule in rules:
+            patterns += [p for p in rule_patterns(rule, sizes) if p not in patterns]
+        decorated = dict(metadata, lookup_aliases=aliases,
+                         lookup_rules_revision=self.series_revision(metadata['series_id']))
+        if patterns:
+            decorated['lookup_patterns'] = patterns
+        return decorated
 
 
 def catalog_layout(catalog) -> list[dict]:
@@ -133,6 +167,12 @@ def validate_rule(rule: dict, catalog, rules=()) -> list[str]:
         return errors + ['series season is not in the catalog']
     if rule['template'] == 'single_season' and season[0]['season_count'] != 1:
         errors.append('a season-free number is only safe for a single-season series')
+    sizes = series_patterns.layout_of(series)
+    patterns = rule_patterns(rule, sizes)
+    if rule['template'] in NUMBERING_TEMPLATES and len(patterns) != 1:
+        errors.append('numbering examples must share one name shape under the alias')
+    if rule['template'] in NUMBERING_TEMPLATES and len({e.get('identity') for e in rule['examples']}) < 2:
+        errors.append('a numbering needs examples of at least two episodes')
     wanted = normalize(alias)
     own = [normalize(t) for t in (season[0]['series_title'], season[0].get('series_original_title')) if t]
     if not any(word_subsequence(wanted, title) for title in own):
@@ -154,7 +194,8 @@ def validate_rule(rule: dict, catalog, rules=()) -> list[str]:
     examples = rule['examples']
     if not isinstance(examples, list) or not 1 <= len(examples) <= 20:
         return errors + ['one to twenty examples are required']
-    episodes = {Episode.from_dict(m).identity: Episode.from_dict(dict(m, lookup_aliases=[alias])) for m in series}
+    episodes = {Episode.from_dict(m).identity: Episode.from_dict(dict(m, lookup_aliases=[alias],
+                                                                     lookup_patterns=patterns)) for m in series}
     owners = {}
     for example in examples:
         if set(example) != EXAMPLE_FIELDS or not SOURCE_ID_RE.match(str(example['source_id'])):
@@ -165,14 +206,15 @@ def validate_rule(rule: dict, catalog, rules=()) -> list[str]:
             continue
         owners[example['source_id']] = example['identity']
         episode = episodes.get(example['identity'])
-        if episode is None or episode.season != rule['season']:
+        whole_series = rule['template'] in NUMBERING_TEMPLATES and rule['template'] != 'fixed_season'
+        if episode is None or (episode.season != rule['season'] and not whole_series):
             errors.append(f'{example["identity"]} is not an episode of this series season')
             continue
         tier, evidence = episode_match(episode, example['title'])
         if tier not in ACCEPTED:
             errors.append(f'{example["source_id"]} does not match {episode.code} under the alias')
             continue
-        if (rule['template'] == 'single_season') != bool(evidence.get('numbering_alias')):
+        if (rule['template'] != 'code') != bool(evidence.get('numbering_alias')):
             errors.append(f'{example["source_id"]} does not take the {rule["template"]} template')
         expected = episode.runtime_min or median_runtime(season)
         if not expected or not example['duration_sec']:

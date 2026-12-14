@@ -74,9 +74,19 @@ explains files that are already in the list:
   form of one of the catalog titles (same words, same order, words may be left
   out, accents and case ignored). Example: catalog "Arabela se vraci aneb
   Rumburak kralem Rise pohadek", files "Arabela se vraci (1993) E14 ...".
-- template: "code" when the files carry a season and episode code, or
-  "single_season" when the series has one season and the files carry only the
+- template: how the files number episodes.
+  "code": a season and episode code (S01E05, 1x05).
+  "single_season": the series has one season and files carry only the
   episode number (E14, 14).
+  "season_episode": season and episode as words ("2. serie 5. dil").
+  "hundreds": one number, season times 100 plus episode (205 = S02E05).
+  "running": one number counted across all seasons in catalog order
+  (season_sizes tells where each season starts).
+  "fixed_season": only the episode number, and every such file is from the
+  season you give.
+  "ambiguous" lists groups of files our rules could read but could not decide
+  between numberings; the reasons say why. Decide only when the episode
+  titles, runtimes or the series' season sizes make one numbering certain.
 - examples: pairs of a missing episode identity and the source_id of the file
   that is that episode, copied exactly from the data. Give only pairs you are
   sure of. One file is one episode.
@@ -154,9 +164,11 @@ def prompt_data(item: dict, entry: dict, series_rows: list[dict]) -> dict:
     rows = [dict(source_id=r['source_id'], title=r['title'][:MAX_TITLE],
                  minutes=round((r.get('duration_sec') or 0) / 60))
             for r in entry.get('rows', [])[:MAX_PROMPT_ROWS]]
+    ambiguous = [dict(shape=g.get('shape'), reasons=g.get('reasons'), titles=[t[:MAX_TITLE] for t in g.get('titles', [])],
+                      source_ids=g.get('source_ids', [])) for g in (item.get('ambiguous') or [])[:8]]
     return dict(series=dict(series_id=item['series_id'], title=item['series_title'],
                             original_title=item.get('series_original_title'), season_sizes=item['season_sizes']),
-                missing=missing, files=rows)
+                missing=missing, files=rows, ambiguous=ambiguous)
 
 
 def ask_model(data: dict, *, model=MODEL, runner=subprocess.run) -> dict:
