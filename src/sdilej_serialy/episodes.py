@@ -132,6 +132,17 @@ def runtime_acceptable(episode: Episode, duration_sec: int | None) -> bool:
 SEASONLESS_CODE_RE = re.compile(r"(?<![^\W_])EP?\s?(?P<number>\d{1,3})(?![^\W_])", re.I)
 BARE_NUMBER_RE = re.compile(r"(?<!\w)\d{1,3}(?!\w)")
 BARE_EPISODE_RE = re.compile(r"^(?:(?:dil|cast|epizoda|ep) )?(?P<number>\d{1,3})(?: dil)?(?: |$)")
+# "02of13" or "2 z 13": the episode counted of the season's total.
+OF_TOTAL_RE = re.compile(r"(?<!\w)(?P<number>\d{1,3}) ?(?:of|z|ze) ?(?P<total>\d{1,3})(?!\w)")
+
+
+def without_season_total(value: str, episode: Episode) -> str:
+    """Keep the episode of "NofM" when M is the catalog's season length."""
+    def number(found):
+        total = int(found['total'])
+        return (found['number'] if total == episode.season_size and int(found['number']) <= total
+                else found.group(0))
+    return OF_TOTAL_RE.sub(number, value)
 
 
 def single_season(episode: Episode) -> bool:
@@ -155,6 +166,7 @@ def layout_episode_title(episode: Episode, candidate_title: str) -> str | None:
         return mapped if numbers == {episode.number} and identity else None
     # Years are release metadata, never an episode number.
     value = re.sub(r"\s+", " ", re.sub(r"\b(?:19|20)\d{2}\b", " ", normalize(candidate_title))).strip()
+    value = without_season_total(value, episode)
     for alias in sorted({normalize(title) for title in series_aliases(episode)}, key=len, reverse=True):
         found = re.match(rf"^(?:(?P<leading>\d{{1,3}}) )?{re.escape(alias)}(?: (?P<rest>.*))?$", value)
         if not found:
