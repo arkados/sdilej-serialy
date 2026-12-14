@@ -49,9 +49,11 @@ def test_live_publisher_keeps_episode_backoff_and_checks_audio_inside_series_pau
                       consecutive_failures=1, retry_after=before),
         '1:1:7': dict(status='deferred', reason='no_matches', preparation_revision=5,
                       consecutive_failures=1, retry_after=later,
-                      search_recovery_revision=replenish.SEARCH_RECOVERY_REVISION),
+                      search_recovery_revision=replenish.SEARCH_RECOVERY_REVISION,
+                      matcher_revision=replenish.MATCHER_REVISION),
         '1:1:8': dict(status='deferred', reason='no_matches', preparation_revision=5,
-                      consecutive_failures=3, retry_after=before)},
+                      consecutive_failures=3, retry_after=before,
+                      matcher_revision=replenish.MATCHER_REVISION)},
         series_discovery={'1': dict(misses=['1:1:1','1:1:2','1:1:3'], retry_after=later)})))
     cache = SourceCache(tmp_path / 'state/source-evidence-cache.json')
     for n in (5, 7, 8, 9):
