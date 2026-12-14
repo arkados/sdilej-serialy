@@ -225,15 +225,22 @@ def original_url(host: str, identifier: str, session_hash: str) -> str:
     return f'https://{host}/download.php?id={identifier}&session={session_hash}'
 
 
+_APOSTROPHES = re.compile("['\u2019\u02bc`]")
+
+
 def search_term(text: str) -> str:
     """The form of a query the FastShare API can match.
 
     The API compares accent-free text: a query with Czech diacritics returns
     nothing even for an upload named exactly that way ("Zázračná planeta"
-    finds 0 files, "Zazracna planeta" over a hundred).
+    finds 0 files, "Zazracna planeta" over a hundred). It also matches whole
+    words only: a dot between words ("Dexter.Vzkriseni") or an apostrophe
+    ("Grey's") finds nothing, so dots become spaces and apostrophes go.
     """
     decomposed = unicodedata.normalize('NFKD', text or '')
-    return ' '.join(''.join(c for c in decomposed if not unicodedata.combining(c)).split())
+    folded = ''.join(c for c in decomposed if not unicodedata.combining(c))
+    words = _APOSTROPHES.sub('', folded).replace('.', ' ')
+    return ' '.join(words.split())
 
 
 def lookup_term(candidate: Candidate) -> str:

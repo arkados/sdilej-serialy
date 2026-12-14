@@ -227,7 +227,7 @@ def test_transfer_refresh_finds_the_saved_upload_by_name_with_the_workers_own_se
     other = ApiSession(OTHER_HASH, [api_row('5'), api_row()])
     fresh = provider.refresh(candidate(title='Our.Planet.2019.S01E02.1080p.mkv'), session=other)
     assert fresh.download_url == f'https://data4.fastshare.cloud/download.php?id=7009134&session={OTHER_HASH}'
-    assert [(q['term'], q['hash']) for q in other.queries] == [('Our.Planet.2019.S01E02.1080p', OTHER_HASH)]
+    assert [(q['term'], q['hash']) for q in other.queries] == [('Our Planet 2019 S01E02 1080p', OTHER_HASH)]
 
 
 def test_upload_no_longer_listed_is_a_missing_detail_for_that_source_only():
@@ -304,8 +304,26 @@ def test_supervisor_ignores_sdilej_cooldown_for_fastshare_discovery(tmp_path, mo
 
 def test_search_terms_are_accent_free_because_the_api_finds_nothing_with_diacritics():
     assert fastshare.search_term('Zázračná planeta  S01E05') == 'Zazracna planeta S01E05'
-    assert fastshare.search_term('Místo činu Mnichov - 15. Amnézie') == 'Misto cinu Mnichov - 15. Amnezie'
+    assert fastshare.search_term('Místo činu Mnichov - 15. Amnézie') == 'Misto cinu Mnichov - 15 Amnezie'
     assert fastshare.search_term('나를 충전해줘') == fastshare.search_term('나를 충전해줘')  # non-Latin stays searchable
+
+
+def test_search_terms_split_dotted_file_names_and_drop_apostrophes_because_the_api_matches_whole_words():
+    # Production: "Dexter.Vzkriseni.S02E07.Hra zacina" found 0 files, so the
+    # prepared upload could not be found again at transfer time.
+    assert fastshare.search_term('Dexter.Vzkříšení.S02E07.Hra začíná') == 'Dexter Vzkriseni S02E07 Hra zacina'
+    assert fastshare.search_term("Grey's Anatomy S01E01") == 'Greys Anatomy S01E01'
+    assert fastshare.search_term('Grey\u2019s Anatomy') == 'Greys Anatomy'
+    assert fastshare.search_term('Mr. Robot S01E01') == 'Mr Robot S01E01'
+
+
+def test_transfer_lookup_finds_an_upload_with_a_dotted_file_name_again():
+    name = 'Dexter.Vzkříšení.S02E07.Hra začíná.mkv'
+    worker = ApiSession(OTHER_HASH, [api_row('35761027', filename=name)])
+    provider = FastShareEpisodeProvider(ApiSession(HASH, []), detector=object(), request_gap_seconds=0)
+    refreshed = provider.refresh(candidate('35761027', title=name), session=worker)
+    assert [q['term'] for q in worker.queries] == ['Dexter Vzkriseni S02E07 Hra zacina']
+    assert 'id=35761027' in refreshed.download_url
 
 
 def test_discovery_and_transfer_lookup_send_accent_free_queries_and_still_match_accented_titles():
