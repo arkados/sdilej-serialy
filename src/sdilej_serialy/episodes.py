@@ -366,13 +366,17 @@ class EpisodeSourceProvider:
         finally:
             self._fresh_search = previous
 
-    def _parse_detail(self, html_text: str, candidate: Candidate, session: requests.Session) -> Candidate:
-        # session is the one that fetched the page; sources whose download
-        # links are bound to the login session derive them from it.
-        return parse_detail_html(html_text, candidate)
+    def _original_detail(self, candidate: Candidate, session: requests.Session | None = None) -> Candidate:
+        """Attach the original's download URL.
+
+        session is an upload worker's own session; None means this provider's
+        paced discovery session.
+        """
+        page = self._get(candidate.url) if session is None else self._get(candidate.url, session=session)
+        return parse_detail_html(page.text, candidate)
 
     def _inspect(self, episode: Episode, candidate: Candidate) -> Candidate | None:
-        detail = self._parse_detail(self._get(candidate.url).text, candidate, self.session)
+        detail = self._original_detail(candidate)
         evidence = {}
         if self.request_gate is not None:
             self.request_gate.wait()
@@ -657,4 +661,4 @@ class EpisodeSourceProvider:
         return ranked[0] if ranked else None
 
     def refresh(self, candidate: Candidate, *, session: requests.Session) -> Candidate:
-        return self._parse_detail(self._get(candidate.url, session=session).text, candidate, session)
+        return self._original_detail(candidate, session)
