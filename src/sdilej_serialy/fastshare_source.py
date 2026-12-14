@@ -21,7 +21,7 @@ from sdilej_serialy.media.models import Candidate, LanguageTier, MatchTier
 
 from dataclasses import replace
 
-from .episodes import EpisodeSourceProvider, episode_match, series_aliases
+from .episodes import EpisodeSourceProvider, episode_match, series_aliases, single_season
 from .models import Episode
 from .search_health import SearchUnavailable
 from .source_detail import MissingSourceDetail
@@ -33,9 +33,31 @@ SEARCH_PAGE_SIZE = 200
 # relevance-ranked fallback for alternative numbering; bound its cost.
 MAX_CODE_PAGES = 5
 MAX_TITLE_PAGES = 2
+# "Arabela e14" or "Arabela 14": single-season releases often carry no season.
+# These queries run only after the coded and bare-title queries found nothing.
+MAX_SEASONLESS_PAGES = 1
 # Finding one known upload again by its file name needs few results.
 LOOKUP_PAGE_SIZE = 50
 MAX_LOOKUP_PAGES = 2
+
+
+def coded_queries(episode: Episode, title: str) -> list[tuple[str, int]]:
+    return [(f'{title} {episode.code}', MAX_CODE_PAGES), (title, MAX_TITLE_PAGES)]
+
+
+def seasonless_queries(episode: Episode, title: str) -> list[tuple[str, int]]:
+    """Queries for a release named "Arabela e14", "Arabela 14" or "Arabela 4. dil".
+
+    The API matches whole words, so "e14" or "04" finds files the coded query
+    misses, and the bare title ranks them past its page limit. The matcher
+    accepts such a name only for a single-season series or with the season in
+    words, so other series do not spend these queries.
+    """
+    if not single_season(episode):
+        return []
+    number = episode.number
+    forms = [f'e{number:02d}', f'{number:02d}'] + ([f'e{number}', f'{number}'] if number < 10 else [])
+    return [(f'{title} {form}', MAX_SEASONLESS_PAGES) for form in forms]
 
 
 def source_kind(source) -> str:
@@ -151,27 +173,33 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         for form in (fastshare.search_term, fastshare.split_search_term):
             if candidates:
                 break
-            for title in series_aliases(episode):
-                if not title or not title.strip():
-                    continue
-                for query, page_limit in ((f'{title} {episode.code}', MAX_CODE_PAGES), (title, MAX_TITLE_PAGES)):
-                    # Aliases that differ only in accents are one API query.
-                    term = form(query)
-                    if not term or term.casefold() in searched:
+            for stage in (coded_queries, seasonless_queries):
+                if candidates:
+                    break
+                for title in series_aliases(episode):
+                    if not title or not title.strip():
                         continue
-                    searched.add(term.casefold())
-                    page, pages = 1, 1
-                    while page <= min(pages, page_limit):
-                        if time.monotonic() >= deadline:
-                            raise fastshare.FastShareError('Search did not complete before the deadline')
-                        rows, pages, _ = self._api_search(term, page)
-                        for candidate in rows:
-                            tier, evidence = episode_match(episode, candidate.title)
-                            candidate.match_tier = tier
-                            candidate.match_evidence = evidence
-                            if tier in (MatchTier.STRONG, MatchTier.SOLID):
-                                candidates.setdefault(candidate.source_id, candidate)
-                        page += 1
+                    for query, page_limit in stage(episode, title):
+                        if candidates and stage is seasonless_queries:
+                            # One fallback form that matched is enough.
+                            break
+                        # Aliases that differ only in accents are one API query.
+                        term = form(query)
+                        if not term or term.casefold() in searched:
+                            continue
+                        searched.add(term.casefold())
+                        page, pages = 1, 1
+                        while page <= min(pages, page_limit):
+                            if time.monotonic() >= deadline:
+                                raise fastshare.FastShareError('Search did not complete before the deadline')
+                            rows, pages, _ = self._api_search(term, page)
+                            for candidate in rows:
+                                tier, evidence = episode_match(episode, candidate.title)
+                                candidate.match_tier = tier
+                                candidate.match_evidence = evidence
+                                if tier in (MatchTier.STRONG, MatchTier.SOLID):
+                                    candidates.setdefault(candidate.source_id, candidate)
+                            page += 1
         return list(candidates.values())
 
     def discover(self, episode: Episode) -> Candidate | None:

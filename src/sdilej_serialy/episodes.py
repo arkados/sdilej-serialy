@@ -84,6 +84,12 @@ def series_aliases(episode: Episode) -> tuple[str, ...]:
     # search results use a single word. Do not collapse arbitrary series words.
     if any(normalize(title) == 'm a s h' for title in aliases):
         aliases.append('MASH')
+    # "Arabela se vraci aneb Rumburak kralem Rise pohadek": releases name the
+    # series by its main title before "aneb" ("or"), dropping the subtitle.
+    for title in tuple(aliases):
+        main = re.split(r'\s+aneb\s+', title, maxsplit=1, flags=re.I)[0].strip(' ,-:')
+        if main != title and len(normalize(main).split()) >= 2:
+            aliases.append(main)
     return tuple(dict.fromkeys(aliases))
 
 
@@ -151,7 +157,12 @@ def runtime_acceptable(episode: Episode, duration_sec: int | None) -> bool:
 # "E06", "EP02" or "Ep 2" without a season, as single-season releases name them.
 SEASONLESS_CODE_RE = re.compile(r"(?<![^\W_])EP?\s?(?P<number>\d{1,3})(?![^\W_])", re.I)
 BARE_NUMBER_RE = re.compile(r"(?<!\w)\d{1,3}(?!\w)")
-BARE_EPISODE_RE = re.compile(r"^(?:(?:dil|cast|epizoda|ep) )?(?P<number>\d{1,3})(?: dil)?(?: |$)")
+BARE_EPISODE_RE = re.compile(r"^(?:(?:dil|cast|epizoda|episode|ep) )?(?P<number>\d{1,3})(?: dil)?(?: |$)")
+# "04dil" or "dil04": an episode word written together with its number.
+GLUED_EPISODE_RE = re.compile(r"(?<!\w)(?:(?P<word>dil|cast|epizoda)(?P<after>\d{1,3})|(?P<before>\d{1,3})dil)(?!\w)")
+# "1. rada", "serie 1" or "Season 1": the season a release names in words.
+SEASON_WORD_RE = re.compile(r"(?<!\w)(?:(?P<before>\d{1,2}) (?:rada|serie|series|sezona|season)"
+                            r"|(?:rada|serie|series|sezona|season) (?P<after>\d{1,2}))(?!\w)")
 # "02of13" or "2 z 13": the episode counted of the season's total.
 OF_TOTAL_RE = re.compile(r"(?<!\w)(?P<number>\d{1,3}) ?(?:of|z|ze) ?(?P<total>\d{1,3})(?!\w)")
 
@@ -169,23 +180,60 @@ def single_season(episode: Episode) -> bool:
     return episode.season == 1 and episode.season_count == 1 and bool(episode.season_size)
 
 
+def without_glued_episode_word(value: str) -> str:
+    return GLUED_EPISODE_RE.sub(
+        lambda found: (f"{found['word']} {found['after']}" if found['word'] else f"{found['before']} dil"), value)
+
+
+def documented_season(episode: Episode, value: str) -> str | None:
+    """The normalized name without its season words, when they name this season.
+
+    A series with more seasons numbers "E05" or a bare "05" in every season,
+    so such a name is safe only when it states the season itself ("Zapadakov
+    1. rada E05"). A single-season series needs no such words, but words that
+    name another season still contradict it.
+    """
+    seasons = {int(found['before'] or found['after']) for found in SEASON_WORD_RE.finditer(value)}
+    if seasons - {episode.season} or (not seasons and not single_season(episode)):
+        return None
+    if not episode.season_size:
+        return None
+    return re.sub(r"\s+", " ", SEASON_WORD_RE.sub(" ", value)).strip()
+
+
+def without_episode_title(episode: Episode, value: str) -> str:
+    """Drop the episode's own name, which some releases put before the code."""
+    title = normalize(episode.title or '')
+    if len(title) < 6:
+        return value
+    return re.sub(r"\s+", " ", re.sub(rf"(?<!\w){re.escape(title)}(?!\w)", " ", value)).strip()
+
+
 def layout_episode_title(episode: Episode, candidate_title: str) -> str | None:
-    """Read a single-season release that names the episode without a season.
+    """Read a release that names the episode without a season code.
 
     Only the catalog layout makes this safe: "Trabantem Jizni Amerikou 06" or
     "... E06" is episode 6 when the series has one season of at least six
-    episodes. A longer series' bare number stays unmatched.
+    episodes. A series with more seasons needs the season in words ("1. rada").
+    A longer series' bare number stays unmatched.
     """
-    if not single_season(episode) or EPISODE_CODE_RE.search(candidate_title):
+    if EPISODE_CODE_RE.search(candidate_title):
         return None
-    mapped = f'{episode.series_title} {episode.code}'
-    codes = list(SEASONLESS_CODE_RE.finditer(candidate_title))
-    if codes:
-        numbers = {int(code['number']) for code in codes}
-        identity, _ = series_identity_match(episode, candidate_title, codes[0].start())
-        return mapped if numbers == {episode.number} and identity else None
     # Years are release metadata, never an episode number.
     value = re.sub(r"\s+", " ", re.sub(r"\b(?:19|20)\d{2}\b", " ", normalize(candidate_title))).strip()
+    value = documented_season(episode, without_glued_episode_word(value))
+    if value is None:
+        return None
+    mapped = f'{episode.series_title} {episode.code}'
+    codes = list(SEASONLESS_CODE_RE.finditer(value))
+    if codes:
+        numbers = {int(code['number']) for code in codes}
+        prefix = value[:codes[0].start()]
+        identity, _ = series_identity_match(episode, prefix, len(prefix))
+        if not identity:
+            identity, _ = series_identity_match(episode, without_episode_title(episode, prefix), len(prefix))
+        return (mapped if numbers == {episode.number} and episode.number <= episode.season_size and identity
+                else None)
     value = without_season_total(value, episode)
     for alias in sorted({normalize(title) for title in series_aliases(episode)}, key=len, reverse=True):
         found = re.match(rf"^(?:(?P<leading>\d{{1,3}}) )?{re.escape(alias)}(?: (?P<rest>.*))?$", value)
