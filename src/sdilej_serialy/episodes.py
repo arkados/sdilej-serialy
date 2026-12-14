@@ -75,7 +75,8 @@ def _report_unresolved(kind, episode, candidate, error):
 
 
 def series_aliases(episode: Episode) -> tuple[str, ...]:
-    aliases = [title for title in (episode.series_title, episode.series_original_title) if title]
+    aliases = [title for title in (episode.series_title, episode.series_original_title, *episode.lookup_aliases)
+               if title]
     for title in tuple(aliases):
         if '&' in title:
             aliases.append(title.replace('&', 'and'))

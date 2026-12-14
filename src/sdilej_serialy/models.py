@@ -22,6 +22,9 @@ class Episode:
     # let a single-season series match "E06" or a bare "06" safely.
     season_count: int | None = None
     season_size: int | None = None
+    # Series names approved in rules/fastshare-lookup.json (reviewed PR only).
+    # They count as series titles for search and identity, nothing else.
+    lookup_aliases: tuple[str, ...] = ()
 
     @property
     def code(self) -> str:
@@ -48,6 +51,7 @@ class Episode:
             original_language=row.get("original_language") or row.get("series_original_language"),
             season_count=row.get("season_count"),
             season_size=row.get("season_size"),
+            lookup_aliases=tuple(str(a) for a in row.get("lookup_aliases") or ()),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -56,5 +60,9 @@ class Episode:
         for key in ("season_count", "season_size"):
             if data[key] is None:
                 del data[key]
+        if data["lookup_aliases"]:
+            data["lookup_aliases"] = list(data["lookup_aliases"])
+        else:
+            del data["lookup_aliases"]
         data["episode_code"] = self.code
         return data

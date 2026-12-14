@@ -18,6 +18,8 @@ from .episodes import display_name, episode_match, runtime_acceptable
 from .git_state import GitCheckpointPersister, persist_source_checkpoint
 from .manifest import SourceManifest
 from . import series_probe
+from .lookup import LOOKUP_REVISION, LOOKUP_STATE, LookupState, miss_class, needs_lookup
+from .lookup_rules import LookupRules
 from .models import Episode
 from .pipeline import atomic_json, now_iso
 from .quality import (SUBTITLE_POLICIES, QUALITY_POLICY, quality_acceptable, SUBTITLE_POLICY,
@@ -124,6 +126,7 @@ def repaired_preparation(record, metadata=None, *, filename_recovery=False, sour
                 and record.get('reason') in ('verified_non_czech', 'no_verified_czech_match'))
             or needs_search_recovery(record, source_hint=source_hint)
             or needs_rematch(record, metadata)
+            or needs_lookup(record, metadata)
             or (subtitle_request(metadata or {}) and record.get('reason') == 'transient_original'
                 and record.get('subtitle_verification_revision', 0) < 1)
             or (subtitle_request(metadata or {}) and record.get('reason') in ('inconclusive_audio', 'inconclusive_subtitles')
@@ -460,6 +463,16 @@ def inspect_preparation(provider, task):
         record['error'] = error_evidence(error)
         fatal_error = isinstance(error, (TypeError, AttributeError, ImportError))
     record['elapsed_seconds'] = round(time.monotonic() - started, 2)
+    if metadata.get('_lookup_revision') is not None:
+        record['lookup_revision'] = metadata['_lookup_revision']
+        if metadata.get('lookup_rules_revision'):
+            record['lookup_rules_revision'] = metadata['lookup_rules_revision']
+        # The coordinator merges and then drops the worker's observations.
+        if getattr(provider, 'last_lookup', None):
+            record['lookup'] = provider.last_lookup
+        record['miss_class'] = miss_class(record)
+        if record['miss_class'] is None:
+            del record['miss_class']
     if record.get('reason') in ('no_matches', 'transient_search'):
         record['search_evidence'] = list(getattr(provider, 'last_search_evidence', []))[-12:]
     return record, replacement, fatal_error
@@ -519,7 +532,17 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             metadata = dict(metadata, _fallback_policy_revision=1)
         return dict(metadata, original_language=info['original_language']) if (
             info.get('status') == 'verified' and info.get('original_language')) else metadata
+    # The layout counts the whole catalog, before any selection narrows it.
     catalog = with_catalog_layout([enrich(metadata) for metadata in catalog])
+    lookup_state = rules = None
+    if source == FASTSHARE and getattr(provider, 'source', None) == FASTSHARE:
+        lookup_state = LookupState(root / LOOKUP_STATE)
+        rules = LookupRules.load(root, catalog)
+        for key in rules.rejected:
+            print(f'::warning::FastShare lookup rule {key} no longer validates and is ignored', flush=True)
+        catalog = [dict(rules.decorate(m), _lookup_revision=LOOKUP_REVISION) for m in catalog]
+        if hasattr(provider, 'lookup_view'):
+            provider.lookup_view = lookup_state.view
     selected_ids = set(identities or ())
     if selected_ids:
         if selected_ids - {Episode.from_dict(r).identity for r in catalog}:
@@ -542,7 +565,12 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             requested.observe_hints(index.dubbed_hints)
 
     refresh_index()
-    checkpoint_paths = (manifest_path, additions_path, repairs_path, report_path) + ((cache.path,) if cache else ())
+    checkpoint_paths = ((manifest_path, additions_path, repairs_path, report_path) + ((cache.path,) if cache else ())
+                        + ((lookup_state.path,) if lookup_state else ()))
+    lookup_catalog = defaultdict(list)
+    if lookup_state:
+        for metadata in catalog:
+            lookup_catalog[metadata['series_id']].append(metadata)
     persister = GitCheckpointPersister(root, checkpoint_paths, min_interval_seconds=15) if persist else None
     started = time.monotonic()
     deadline = time.monotonic() + runtime_minutes * 60 if runtime_minutes else float('inf')
@@ -579,7 +607,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                     record, metadata, filename_recovery=True)):
                 paused_series.discard(metadata['series_id'])
     productive_seasons = recent_productive_seasons(state, datetime.now(UTC))
-    czech_series = deferred_series = set()
+    czech_series = deferred_series = recovering_series = set()
     if source == FASTSHARE and not selected_ids and callable(getattr(provider, '_api_search', None)):
         # One title search per series: explore Czech-looking series first and
         # defer foreign series without any Czech file on FastShare.
@@ -590,7 +618,10 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             proven=proven | set(requested.series))
         productive_seasons |= {(m['series_id'], m['season']) for m in eligible
                                if m['series_id'] in czech_series}
-        paused_series |= deferred_series - set(requested.series)
+        # The probe orders work; it never withholds a versioned re-evaluation.
+        recovering_series = {m['series_id'] for m in eligible if needs_lookup(
+            state['episodes'].get(Episode.from_dict(m).identity, {}), m)}
+        paused_series |= deferred_series - set(requested.series) - recovering_series
 
     def refresh_pauses():
         for series_id in release_expired_pauses(state['series_discovery'], paused_series, datetime.now(UTC)):
@@ -636,6 +667,9 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             temporary.replace(additions_path)
         if cache:
             cache.save()
+        if lookup_state:
+            lookup_state.enqueue(lookup_catalog, rules.revision, datetime.now(UTC))
+            lookup_state.save()
         target = current_target_state()
         metrics = current_stock(target)
         stock_version = published, repaired
@@ -661,7 +695,16 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                           if callable(getattr(getattr(provider, 'detector', None), 'metrics', None)) else {}),
                       productive_seasons=len(productive_seasons),
                       series_paused_this_run=len(paused_series),
-                      series_probe=dict(czech=len(czech_series), deferred=len(deferred_series)),
+                      series_probe=dict(czech=len(czech_series), deferred=len(deferred_series),
+                                        recovering=len(recovering_series)),
+                      lookup=dict(revision=LOOKUP_REVISION, rules_revision=rules.revision,
+                                  rules_active=len(rules.rules), rules_rejected=rules.rejected,
+                                  queued_series=len(lookup_state.queue),
+                                  miss_classes=dict(Counter(r['miss_class'] for r in state['episodes'].values()
+                                                            if r.get('miss_class'))),
+                                  search_requests=getattr(getattr(provider, 'search_memo', None), 'requests', 0),
+                                  shared_pages=getattr(getattr(provider, 'search_memo', None), 'hits', 0))
+                           if lookup_state else {},
                       saved_reviewed_this_run=saved_reviewed, saved_prepared_this_run=saved_published,
                       repaired_this_run=repaired, repair_statuses=dict(Counter(
                           r['status'] for r in state['repairs'].values())),
@@ -771,6 +814,11 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             if repairing_source:
                 record['repair_fingerprint'] = task[2]['repair_fingerprint']
             saved_reviewed += int(direct_review)
+            observed = record.pop('lookup', None)
+            if observed and lookup_state:
+                lookup_state.merge(episode, observed, datetime.now(UTC))
+                record['lookup_summary'] = {k: observed[k] for k in
+                                            ('outcome', 'complete', 'pages_read', 'requests')}
             # Parallel aliases/results are rechecked by the sole publisher. A
             # worker's earlier snapshot is never authority to reserve an episode.
             if replacement is not None:
@@ -829,6 +877,9 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                 source_ids.add(replacement['selected']['source_id'])
                 source_owners[replacement['selected']['source_id']] = episode.identity
                 record.update(status='prepared', source_id=replacement['selected']['source_id'], queue_rank=rank)
+                record.pop('miss_class', None)
+                if lookup_state:
+                    lookup_state.resolved(episode)
                 saved_published += int(direct_review)
                 series_misses[episode.series_id] = 0
                 paused_series.discard(episode.series_id)
@@ -840,6 +891,9 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                 failures = previous.get('consecutive_failures', 0) + int(not search_outage)
                 record['consecutive_failures'] = failures
                 minutes = preparation_retry_minutes(reason, failures, repairing_source=repairing_source)
+                if record.get('miss_class') == 'incomplete_search':
+                    # The series cursor has pages left; continue within the hour.
+                    minutes = min(minutes, 60)
                 shared_retry = (provider.search_health.circuit.snapshot().get('resume_after')
                                 if search_outage and getattr(provider, 'search_health', None) else None)
                 record['retry_after'] = shared_retry or (datetime.now(UTC) + timedelta(minutes=minutes)).isoformat()
