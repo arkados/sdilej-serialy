@@ -1,54 +1,55 @@
 {
   "generation": "pair-2026-09-25",
   "run_id": "49208342118",
-  "attempted_this_run": 48,
-  "prepared_this_run": 15,
-  "reserve_total": 42358,
-  "queue_total": 50793,
-  "updated_at": "2026-12-14T04:43:17.019918+00:00",
+  "attempted_this_run": 51,
+  "prepared_this_run": 16,
+  "reserve_total": 42359,
+  "queue_total": 50794,
+  "updated_at": "2026-12-14T04:44:03.248385+00:00",
   "workers": 4,
-  "elapsed_seconds": 2547.89,
-  "prepared_per_hour": 21.19,
-  "available_this_run": 15,
-  "available_per_hour": 21.19,
+  "elapsed_seconds": 2594.12,
+  "prepared_per_hour": 22.2,
+  "available_this_run": 16,
+  "available_per_hour": 22.2,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
-    "queue_total": 50793,
-    "ready": 5,
+    "queue_total": 50794,
+    "ready": 6,
     "ready_by_account": {
       "a": 5,
-      "b": 0
+      "b": 1
     },
     "categories": {
-      "completed": 49926,
-      "allocated": 847,
+      "completed": 49927,
+      "allocated": 846,
       "failed": 12,
       "language_review": 3,
-      "ready": 5
+      "ready": 6
     },
     "completed_by_account": {
       "a": 24958,
-      "b": 24968
+      "b": 24969
     },
-    "uploads_last_24h": 161,
-    "uploads_per_hour_24h": 6.71,
-    "stock_hours_24h": 0.75
+    "uploads_last_24h": 162,
+    "uploads_per_hour_24h": 6.75,
+    "stock_hours_24h": 0.89
   },
   "health": {
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 600,
-      "b": 174
+      "a": 646,
+      "b": 69
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 19,
+      "no_matches": 16,
       "inconclusive_subtitles": 11,
       "inconclusive_audio": 6,
       "transient_search": 1,
       "transient_original": 1,
-      "prepared": 17
+      "prepared": 17,
+      "source_search_unavailable": 1
     }
   },
   "indexed_candidates_in_scan": 677,
@@ -62,24 +63,24 @@
     ]
   },
   "cache": {
-    "search_miss": 255,
-    "search_seconds": 2438.39,
+    "search_miss": 261,
+    "search_seconds": 2495.89,
     "search_hit": 11,
-    "media_miss": 89,
-    "media_seconds": 554.6,
-    "audio_miss": 33,
-    "audio_seconds": 1669.14,
+    "media_miss": 94,
+    "media_seconds": 568.9,
+    "audio_miss": 34,
+    "audio_seconds": 1678.46,
     "media_hit": 81,
     "audio_hit": 41
   },
   "audio_pipeline": {
-    "sample_count": 36,
-    "download_seconds": 1614.52,
+    "sample_count": 37,
+    "download_seconds": 1621.92,
     "inference_wait_seconds": 0.76,
-    "inference_seconds": 53.63,
+    "inference_seconds": 55.55,
     "failures": 12
   },
-  "productive_seasons": 65,
+  "productive_seasons": 66,
   "series_paused_this_run": 13,
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
@@ -89,7 +90,7 @@
     "deferred": 40
   },
   "statuses": {
-    "prepared": 42358,
+    "prepared": 42359,
     "deferred": 38434
   },
   "requested_series": [
@@ -2869,23 +2870,23 @@
     }
   ],
   "search_health": {
-    "status": "healthy",
-    "consecutive_failures": 0,
-    "retry_seconds": 0,
-    "failed_cycles_this_run": 0,
-    "control_requests": 14,
-    "request_gap_seconds": 2,
+    "status": "paused",
+    "consecutive_failures": 1,
+    "retry_seconds": 290,
+    "failed_cycles_this_run": 1,
+    "control_requests": 18,
+    "request_gap_seconds": 4,
     "restart_required": false,
     "last_request_limit": null,
-    "resume_after": null,
+    "resume_after": "2026-12-14T04:48:52.794255+00:00",
     "controls": [
       {
         "path": "/teorie-velkeho-tresku/s/-6",
         "status": 200,
-        "response_bytes": 710931,
-        "parsed_candidates": 412,
-        "body_sha256": "7149d1131dd453404d0533fe9bddd04833179e85cbe0ee8d07b702730a74e585",
-        "video_box_count": 465,
+        "response_bytes": 186715,
+        "parsed_candidates": 0,
+        "body_sha256": "fdd6811604b90e83e6cc661e39da627731ff2d4ed75ea038508401b8a509e140",
+        "video_box_count": 0,
         "heading_matches_query": true,
         "password_field_present": false,
         "fallback_notice_present": false,
@@ -2893,7 +2894,23 @@
         "cache_age_seconds": null,
         "response_path": "/teorie-velkeho-tresku/s/-6",
         "unexpected_origin": false,
-        "checked_at": "2026-12-14T04:42:36.127767+00:00"
+        "checked_at": "2026-12-14T04:43:50.942345+00:00"
+      },
+      {
+        "path": "/doktor-martin/s/-6",
+        "status": 200,
+        "response_bytes": 186547,
+        "parsed_candidates": 0,
+        "body_sha256": "dbd1e03e82386cfba078bd4b19f2d7adddd7642fdc35b1979cce1d89cb3fac7a",
+        "video_box_count": 0,
+        "heading_matches_query": true,
+        "password_field_present": false,
+        "fallback_notice_present": false,
+        "request_limit_notice_present": false,
+        "cache_age_seconds": null,
+        "response_path": "/doktor-martin/s/-6",
+        "unexpected_origin": false,
+        "checked_at": "2026-12-14T04:43:52.794175+00:00"
       }
     ]
   }
