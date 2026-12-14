@@ -137,3 +137,24 @@ def test_single_season_runtime_separates_episode_from_film():
     assert episode_match(episode, '3 Druhá světová válka v barvě.avi')[0] == MatchTier.STRONG
     assert runtime_acceptable(episode, 51 * 60)
     assert not runtime_acceptable(episode, 95 * 60)
+
+
+def test_older_matcher_misses_of_single_season_series_are_retried_once():
+    from datetime import UTC, datetime, timedelta
+    from sdilej_serialy import replenish
+    now = datetime(2026, 12, 14, 22, 30, tzinfo=UTC)
+    # Production record of "Druhá světová válka v barvě" E02 from the old
+    # matcher: 0 accepted names, a daily backoff until the next evening.
+    miss = dict(status='deferred', reason='no_matches', preparation_revision=5,
+                search_recovery_revision=2, consecutive_failures=1,
+                at=(now - timedelta(hours=3)).isoformat(),
+                retry_after=(now + timedelta(hours=21)).isoformat())
+    single = dict(series_id=3851, season=1, episode=2, season_count=1, season_size=13)
+    assert replenish.preparation_due(miss, single, None, now)
+    # Multi-season series did not gain matches; their backoff stands.
+    assert not replenish.preparation_due(miss, dict(single, season_count=3), None, now)
+    # Once searched with the current matcher, an empty result waits again.
+    current = dict(miss, matcher_revision=replenish.MATCHER_REVISION)
+    assert not replenish.preparation_due(current, single, None, now)
+    # Other failures keep their own policies.
+    assert not replenish.preparation_due(dict(miss, reason='verified_non_czech'), single, None, now)
