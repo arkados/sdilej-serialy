@@ -23,6 +23,10 @@ second copy of a lane (for example a manual run next to the service).
 The host address is fixed: after three consecutive `target_login_unavailable`
 batches (Prehraj.to HTTP 403) the transfer lane waits 30 minutes instead of
 moving to a new runner. FastShare files are downloaded directly, without a proxy.
+The Sdilej website (`sdilej.cz`, `www.sdilej.cz`) answers the FORPSI IPv4
+addresses with HTTP 403 and their IPv6 address with HTTP 200, so
+`SDILEJ_WEB_IPV6=1` binds only those website connections to IPv6. Sdilej data
+servers and every other host keep the default route; no proxy is involved.
 
 Setup:
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import json
+import os
 import mimetypes
 import re
 import subprocess
@@ -212,6 +213,28 @@ def probe_media(download_url: str | None) -> dict[str, Any]:
         return {}
 
 
+class _SdilejIPv6Adapter(requests.adapters.HTTPAdapter):
+    def init_poolmanager(self, connections, maxsize, block=False, **pool_kwargs):
+        # Binding to the IPv6 wildcard lets the kernel choose the server's IPv6 address.
+        super().init_poolmanager(
+            connections, maxsize, block=block, source_address=("::", 0), **pool_kwargs,
+        )
+
+
+def configure_session(client: requests.Session) -> requests.Session:
+    """Identify as a browser; with SDILEJ_WEB_IPV6=1 reach the website over IPv6.
+
+    Some datacenter IPv4 ranges get HTTP 403 from the Sdilej website while its
+    IPv6 address answers. Data servers keep the default route.
+    """
+    if os.environ.get("SDILEJ_WEB_IPV6") == "1":
+        adapter = _SdilejIPv6Adapter()
+        client.mount(f"{BASE_URL}/", adapter)
+        client.mount("https://www.sdilej.cz/", adapter)
+    client.headers.update({"User-Agent": USER_AGENT})
+    return client
+
+
 def login(
     email: str,
     password: str,
@@ -220,8 +243,7 @@ def login(
 ) -> requests.Session:
     if not email or not password:
         raise SdilejError("SDILEJ_EMAIL and SDILEJ_PASSWORD are required")
-    client = session or requests.Session()
-    client.headers.update({"User-Agent": USER_AGENT})
+    client = configure_session(session or requests.Session())
     prime = client.get(LOGIN_PAGE, timeout=30)
     prime.raise_for_status()
     response = client.post(

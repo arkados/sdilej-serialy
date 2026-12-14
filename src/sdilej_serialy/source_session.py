@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup
 from cryptography.fernet import Fernet, InvalidToken
 import requests
 
-from .media.sdilej import BASE_URL, LOGIN_PAGE, USER_AGENT, SdilejError
+from .media.sdilej import BASE_URL, LOGIN_PAGE, SdilejError, configure_session
 
 
 class SourceSessionCache:
@@ -62,12 +62,11 @@ class SourceSessionCache:
                 pending.unlink(missing_ok=True)
 
     def restore(self):
-        session = requests.Session()
+        session = configure_session(requests.Session())
         accepted = False
         try:
             if not self.load(session):
                 return None
-            session.headers.update({'User-Agent': USER_AGENT})
             profile = session.get(f'{BASE_URL}/nastaveni', allow_redirects=False, timeout=30)
             redirected_to = urljoin(BASE_URL, profile.headers.get('Location', ''))
             if profile.status_code == 401 or (
