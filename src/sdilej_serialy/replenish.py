@@ -17,6 +17,7 @@ from .dual import ACCOUNTS, load
 from .episodes import display_name, episode_match, runtime_acceptable
 from .git_state import GitCheckpointPersister, persist_source_checkpoint
 from .manifest import SourceManifest
+from . import series_probe
 from .models import Episode
 from .pipeline import atomic_json, now_iso
 from .quality import (SUBTITLE_POLICIES, QUALITY_POLICY, quality_acceptable, SUBTITLE_POLICY,
@@ -555,6 +556,18 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                     record, metadata, filename_recovery=True)):
                 paused_series.discard(metadata['series_id'])
     productive_seasons = recent_productive_seasons(state, datetime.now(UTC))
+    czech_series = deferred_series = set()
+    if source == FASTSHARE and not selected_ids and callable(getattr(provider, '_api_search', None)):
+        # One title search per series: explore Czech-looking series first and
+        # defer foreign series without any Czech file on FastShare.
+        proven = {int(identity.split(':')[0]) for lane in ('episodes', 'repairs')
+                  for identity, record in state[lane].items() if record.get('status') == 'prepared'}
+        czech_series, deferred_series = series_probe.schedule(
+            provider, state.setdefault('fastshare_series', {}), eligible, datetime.now(UTC),
+            proven=proven | set(requested.series))
+        productive_seasons |= {(m['series_id'], m['season']) for m in eligible
+                               if m['series_id'] in czech_series}
+        paused_series |= deferred_series - set(requested.series)
 
     def refresh_pauses():
         for series_id in release_expired_pauses(state['series_discovery'], paused_series, datetime.now(UTC)):
@@ -625,6 +638,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                           if callable(getattr(getattr(provider, 'detector', None), 'metrics', None)) else {}),
                       productive_seasons=len(productive_seasons),
                       series_paused_this_run=len(paused_series),
+                      series_probe=dict(czech=len(czech_series), deferred=len(deferred_series)),
                       saved_reviewed_this_run=saved_reviewed, saved_prepared_this_run=saved_published,
                       repaired_this_run=repaired, repair_statuses=dict(Counter(
                           r['status'] for r in state['repairs'].values())),
