@@ -48,6 +48,10 @@ AUDIO_POLICY_REVISION = 1
 SEARCH_RECOVERY_REVISION = 2
 AUDIO_SAMPLING_REVISION = 1
 AUDIO_CONSENSUS_REVISION = 3
+# Bump when the episode matcher accepts names it used to reject, so earlier
+# empty searches of the affected episodes are retried once without waiting for
+# their daily backoff. 1: single-season releases named without a season.
+MATCHER_REVISION = 1
 MAX_SERIES_MISSES = 3
 
 
@@ -86,6 +90,13 @@ def needs_search_recovery(record, *, source_hint=False):
             and record.get('search_recovery_revision', 0) < SEARCH_RECOVERY_REVISION)
 
 
+def needs_rematch(record, metadata=None):
+    """An empty search under an older matcher is no evidence for the current one."""
+    return (record.get('reason') == 'no_matches'
+            and record.get('matcher_revision', 0) < MATCHER_REVISION
+            and (metadata or {}).get('season_count') == 1)
+
+
 def repaired_preparation(record, metadata=None, *, filename_recovery=False, source_hint=False):
     if ((metadata or {}).get('_fallback_policy_revision') == 1
             and record.get('czech_fallback_revision') != 1):
@@ -101,6 +112,7 @@ def repaired_preparation(record, metadata=None, *, filename_recovery=False, sour
                 and record.get('audio_policy_revision', 0) < AUDIO_POLICY_REVISION
                 and record.get('reason') in ('verified_non_czech', 'no_verified_czech_match'))
             or needs_search_recovery(record, source_hint=source_hint)
+            or needs_rematch(record, metadata)
             or (subtitle_request(metadata or {}) and record.get('reason') == 'transient_original'
                 and record.get('subtitle_verification_revision', 0) < 1)
             or (subtitle_request(metadata or {}) and record.get('reason') in ('inconclusive_audio', 'inconclusive_subtitles')
@@ -349,7 +361,7 @@ def inspect_preparation(provider, task):
     record = {'at': now_iso(), 'status': 'deferred', 'preparation_revision': PREPARATION_REVISION,
               'audio_policy_revision': AUDIO_POLICY_REVISION, 'search_recovery_revision': SEARCH_RECOVERY_REVISION,
               'audio_sampling_revision': AUDIO_SAMPLING_REVISION,
-              'audio_consensus_revision': AUDIO_CONSENSUS_REVISION}
+              'audio_consensus_revision': AUDIO_CONSENSUS_REVISION, 'matcher_revision': MATCHER_REVISION}
     if subtitled:
         record['subtitle_verification_revision'] = 2
     repairing_source = bool(old_record.get('repair_fingerprint'))

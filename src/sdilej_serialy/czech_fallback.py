@@ -10,7 +10,7 @@ from .subtitle_policy import discover_subtitled
 
 
 def inspect_episode(provider, task):
-    from .replenish import valid_czech, PREPARATION_REVISION, AUDIO_POLICY_REVISION
+    from .replenish import valid_czech, PREPARATION_REVISION, AUDIO_POLICY_REVISION, MATCHER_REVISION
     from .search_health import SearchUnavailable
     from .requested_series import PROBE_REVISION, HINT_PROBE_REVISION
     metadata, saved, previous, known = task
@@ -19,7 +19,7 @@ def inspect_episode(provider, task):
     record = dict(at=datetime.now(UTC).isoformat(), status='deferred',
                   method='source_repair' if repairing else 'discovery',
                   preparation_revision=PREPARATION_REVISION, audio_policy_revision=AUDIO_POLICY_REVISION,
-                  czech_fallback_revision=1)
+                  czech_fallback_revision=1, matcher_revision=MATCHER_REVISION)
     if metadata.get('requested_probe'):
         record['request_probe_revision'] = PROBE_REVISION
     if metadata.get('requested_hint_probe'):
