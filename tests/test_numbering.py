@@ -39,3 +39,79 @@ def test_bare_numbers_are_not_guessed_for_other_series():
 def test_sequel_alias_does_not_match_original_series():
     item=Episode(1,3,'Zázračná planeta','Planet Earth',1,2)
     assert episode_match(item,'Zázračná planeta II - 02 Pohoří.mkv')[0]==MatchTier.REJECT
+
+
+def single_season(title, number, size, original=None, season_count=1):
+    return Episode(1, 2239, title, original or title, 1, number,
+                   season_count=season_count, season_size=size)
+
+
+def ww2(number, **kwargs):
+    return single_season('Druhá světová válka v barvě', number, 13,
+                         'World War II in HD Colour', **kwargs)
+
+
+def trabant(number, **kwargs):
+    return single_season('Trabantem Jižní Amerikou', number, 12, **kwargs)
+
+
+# Real FastShare names of single-season series: seasonless codes, bare
+# numbers and "episode of total" forms.
+@pytest.mark.parametrize('episode,title', [
+    (trabant(6), 'Trabantem Jižní Amerikou E06 - Kam vyjede trabant.mp4'),
+    (trabant(2), 'Trabantem Jizní Amerikou EP02 Válka o razítka (2014) 720p AC3 Cz.mkv'),
+    (trabant(6), 'Trabantem.Jizni.Amerikou.2014.E06.Kam.vyjede.trabant.WEB-DL.720p.x264.CZ.mkv'),
+    (trabant(12), 'Trabantem Jižní Amerikou 12.avi'),
+    (trabant(6), 'Trabantem Jižní Amerikou-06 Kam vyjede trabant (2014) 720p AC3 Cz.mkv'),
+    (trabant(7), 'Trabantem Jižní Amerikou 7.díl (2014) 720pHD.mp4'),
+    (trabant(5), 'Trabantem Jižní Amerikou 05.díl (2014) 720pHD.mp4'),
+    (trabant(6), 'Trabantem Jižní Amerikou S01E06-12 2014 CZ dab 1080p - Kam vyjede trabant.mp4'),
+    (trabant(12), 'Trabantem Jižní Amerikou S01E12-12 2014 CZ dab 1080p - Až na konec světa.mp4'),
+    (ww2(12), 'Druhá světová válka v barvě E12.mp4'),
+    (ww2(2), 'Druhá světová válka v barvě - díl 2 - Blesková válka.mkv'),
+    (ww2(10), 'Druhá-světová-válka-v-barvě_10.AVI'),
+    (ww2(5), 'Druhá světová válka v barvě 05. Rudý úsvit.mp4'),
+    (ww2(2), 'Druhá světová válka v barvě 02-Blesková válka.avi'),
+    (ww2(12), 'Druhá světová válka v barvě - 12 Vitezstvi v Evrope (2009).avi'),
+    (ww2(11), 'druha-svetova-valka-v-barve-11-ostrovni-valka.avi'),
+    (ww2(3), '3.Druhá světová válka v barvě.avi'),
+])
+def test_single_season_release_numbering(episode, title):
+    assert episode_match(episode, title)[0] == MatchTier.STRONG
+
+
+@pytest.mark.parametrize('episode,title', [
+    # Another episode, a number past the season or no number at all.
+    (trabant(5), 'Trabantem Jižní Amerikou E06 - Kam vyjede trabant.mp4'),
+    (trabant(5), 'Trabantem Jižní Amerikou S01E06-12 2014 CZ dab 1080p - Kam vyjede trabant.mp4'),
+    (ww2(4), 'Druhá světová válka v barvě - Hitlerův výpad na východ .avi'),
+    (trabant(1), 'Trabantem Jižní Amerikou (2014) Dokument DVB TV.mkv'),
+    (trabant(12), 'Trabantem Jižní Amerikou 13.avi'),
+    # A two-episode file is still not one episode.
+    (trabant(6), 'Trabantem Jižní Amerikou E06 E07.mp4'),
+    # Multi-season series keep requiring an explicit season.
+    (trabant(6, season_count=2), 'Trabantem Jižní Amerikou E06 - Kam vyjede trabant.mp4'),
+    (trabant(12, season_count=2), 'Trabantem Jižní Amerikou 12.avi'),
+    # Without the catalog layout nothing is guessed.
+    (Episode(1, 2239, 'Trabantem Jižní Amerikou', None, 1, 12), 'Trabantem Jižní Amerikou 12.avi'),
+])
+def test_single_season_numbering_rejects_other_episodes(episode, title):
+    assert episode_match(episode, title)[0] not in (MatchTier.STRONG, MatchTier.SOLID)
+
+
+def test_episode_of_total_needs_season_size():
+    # A range "S01E06-08" is still two or more episodes, never episode 6.
+    assert episode_match(trabant(6), 'Trabantem Jižní Amerikou S01E06-08.mkv')[0] not in (MatchTier.STRONG, MatchTier.SOLID)
+    tier, evidence = episode_match(trabant(6, season_count=3),
+                                   'Trabantem Jižní Amerikou S01E06-12 2014 CZ dab 1080p.mp4')
+    assert tier == MatchTier.STRONG and evidence['episode_of_total'] == 12
+
+
+def test_catalog_layout_records_seasons_and_sizes():
+    from sdilej_serialy.replenish import with_catalog_layout
+    rows = with_catalog_layout([dict(series_id=1, season=1, episode=n) for n in (1, 2, 3)]
+                               + [dict(series_id=2, season=s, episode=1) for s in (1, 2)])
+    assert [(r['season_count'], r['season_size']) for r in rows] == [(1, 3)] * 3 + [(2, 1)] * 2
+    episode = Episode.from_dict(dict(rows[0], episode_id=1, series_title='X'))
+    assert (episode.season_count, episode.season_size) == (1, 3)
+    assert Episode.from_dict(episode.to_dict()) == episode

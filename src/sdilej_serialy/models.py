@@ -18,6 +18,10 @@ class Episode:
     priority_rank: int | None = None
     priority_score: float = 0.0
     original_language: str | None = None
+    # Catalog layout: seasons of the series and episodes of this season. They
+    # let a single-season series match "E06" or a bare "06" safely.
+    season_count: int | None = None
+    season_size: int | None = None
 
     @property
     def code(self) -> str:
@@ -42,10 +46,15 @@ class Episode:
             priority_rank=row.get("priority_rank"),
             priority_score=float(row.get("priority_score") or 0),
             original_language=row.get("original_language") or row.get("series_original_language"),
+            season_count=row.get("season_count"),
+            season_size=row.get("season_size"),
         )
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
         data["episode"] = data.pop("number")
+        for key in ("season_count", "season_size"):
+            if data[key] is None:
+                del data[key]
         data["episode_code"] = self.code
         return data

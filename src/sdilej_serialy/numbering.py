@@ -1,4 +1,7 @@
-"""Explicit release-numbering aliases; never guess seasons from bare numbers."""
+"""Explicit release-numbering aliases; never guess seasons from bare numbers.
+
+Single-season series are read from the catalog layout in ``episodes``.
+"""
 import re
 
 

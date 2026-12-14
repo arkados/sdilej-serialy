@@ -277,6 +277,22 @@ def valid_dubbed(episode, candidate):
         selected=candidate.to_dict(), **audio_policy_fields(candidate)))
 
 
+def with_catalog_layout(catalog):
+    """Record each series' seasons and each season's size on its episodes.
+
+    Releases of a single-season series often omit the season ("E06", "06")
+    or count the episode of the total ("S01E06-12"); matching needs the layout
+    to accept them without guessing for longer series.
+    """
+    seasons, sizes = defaultdict(set), Counter()
+    for row in catalog:
+        seasons[row['series_id']].add(row['season'])
+        key = (row['series_id'], row['season'])
+        sizes[key] = max(sizes[key], row['episode'])
+    return [dict(row, season_count=len(seasons[row['series_id']]),
+                 season_size=sizes[(row['series_id'], row['season'])]) for row in catalog]
+
+
 def catalog_order(row):
     return (row.get('imdb_rating') is None, -(row.get('imdb_rating') or 0),
             -(row.get('imdb_votes') or 0), row['series_id'], row['season'], row['episode'])
@@ -479,7 +495,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             metadata = dict(metadata, _fallback_policy_revision=1)
         return dict(metadata, original_language=info['original_language']) if (
             info.get('status') == 'verified' and info.get('original_language')) else metadata
-    catalog = [enrich(metadata) for metadata in catalog]
+    catalog = with_catalog_layout([enrich(metadata) for metadata in catalog])
     selected_ids = set(identities or ())
     if selected_ids:
         if selected_ids - {Episode.from_dict(r).identity for r in catalog}:
