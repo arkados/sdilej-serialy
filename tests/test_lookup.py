@@ -140,7 +140,7 @@ class Api:
 
 
 def provider(api, view=None):
-    from tests.test_fastshare import logged_in_session
+    from test_fastshare import logged_in_session
     source = FastShareEpisodeProvider(logged_in_session(), detector=object(), request_gap_seconds=0)
     source._api_search = api
     source.lookup_view = view or (lambda series_id: {})
@@ -294,7 +294,7 @@ def fastshare_provider(discover):
 
 
 def test_full_layout_is_kept_when_the_selection_is_narrowed(tmp_path, monkeypatch):
-    from tests.test_replenish import setup
+    from test_replenish import setup
     from sdilej_serialy.fastshare_source import FASTSHARE
     setup(tmp_path, monkeypatch)
     seen = []
@@ -309,7 +309,7 @@ def test_full_layout_is_kept_when_the_selection_is_narrowed(tmp_path, monkeypatc
 
 
 def test_coordinator_alone_records_observations_and_queues_the_series(tmp_path, monkeypatch):
-    from tests.test_replenish import setup
+    from test_replenish import setup
     from sdilej_serialy.fastshare_source import FASTSHARE, preparation_path
     setup(tmp_path, monkeypatch)
     views = []
