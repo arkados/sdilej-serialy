@@ -266,6 +266,10 @@ def _verify(template, members, sizes, episodes, titles):
         key = interpret(template, reading, sizes)
         if key is None:
             return None, 'outside_layout'
+        if key not in episodes:
+            # A gap in the catalog: the file cannot be checked, so it never fits.
+            numbers.append(reading.numbers[0])
+            continue
         if _title_check(reading.tail, key, titles) < 0:
             return None, 'episode_title_conflict'
         confirmed += _title_check(reading.tail, key, titles) > 0

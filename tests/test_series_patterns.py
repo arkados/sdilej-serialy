@@ -118,3 +118,11 @@ def test_bare_numbers_of_a_single_season_series_stay_with_the_fixed_rule():
     assert found['patterns'] == [] and found['ambiguous'] == [] and found['fixed_rule'] == 2
     episode = Episode.from_dict(dict(series[2], season_count=1, season_size=11))
     assert episode_match(episode, 'Zazracna Planeta 3  Planet Earth Sladkovodni Svet.mkv')[0] == MatchTier.STRONG
+
+
+def test_a_catalog_gap_does_not_break_the_derivation():
+    series = [r for r in catalog() if (r['season'], r['episode']) != (1, 3)]
+    found = derive(series, rows('Zapadakov 101', 'Zapadakov 102', 'Zapadakov 103', 'Zapadakov 104',
+                                'Zapadakov 201'))
+    assert [(p['template'], p['episodes']) for p in found['patterns']] == [('hundreds', 4)]
+    assert '3911:1:3' not in {e['identity'] for e in found['patterns'][0]['examples']}
