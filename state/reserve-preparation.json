@@ -365865,7 +365865,7 @@
       "queue_rank": 27929
     },
     "1239:3:6": {
-      "at": "2026-12-13T08:57:11.017493+00:00",
+      "at": "2026-12-14T02:18:48.237199+00:00",
       "status": "deferred",
       "method": "discovery",
       "preparation_revision": 5,
@@ -365874,10 +365874,10 @@
       "observed_audio_language": "sk",
       "observed_language_probability": 0.6613238851229349,
       "observed_source_id": "34863226",
-      "reason": "transient_search",
-      "elapsed_seconds": 403.63,
-      "consecutive_failures": 64,
-      "retry_after": "2026-12-13T15:03:58.458990+00:00"
+      "reason": "verified_non_czech",
+      "elapsed_seconds": 186.48,
+      "consecutive_failures": 65,
+      "retry_after": "2026-12-15T02:22:14.364488+00:00"
     },
     "1239:3:4": {
       "at": "2026-12-13T02:42:38.559151+00:00",
@@ -580947,17 +580947,18 @@
       "retry_after": "2026-10-24T22:55:42.951510+00:00"
     },
     "695:3:6": {
-      "at": "2026-10-24T09:34:17.108249+00:00",
-      "status": "deferred",
+      "at": "2026-12-14T02:18:58.021499+00:00",
+      "status": "prepared",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "method": "discovery",
-      "reason": "transient_original",
-      "elapsed_seconds": 120.41,
-      "consecutive_failures": 3,
-      "retry_after": "2026-10-24T10:36:17.603013+00:00"
+      "czech_fallback_revision": 1,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9719817638397217,
+      "observed_source_id": "26804658",
+      "elapsed_seconds": 150.54,
+      "source_id": "26804658",
+      "queue_rank": 50750
     },
     "3387:3:4": {
       "at": "2026-10-23T22:55:43.576984+00:00",
@@ -1420640,9 +1420641,33 @@
       "elapsed_seconds": 147.78,
       "source_id": "33925472",
       "queue_rank": 50735
+    },
+    "3217:2:2": {
+      "at": "2026-12-14T02:20:38.770908+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "no_matches",
+      "elapsed_seconds": 38.19,
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-15T02:22:14.364637+00:00"
+    },
+    "3217:2:3": {
+      "at": "2026-12-14T02:22:14.364794+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "reason": "no_matches",
+      "elapsed_seconds": 52.49,
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-15T02:23:06.850205+00:00"
     }
   },
-  "updated_at": "2026-12-14T02:21:08.711566+00:00",
+  "updated_at": "2026-12-14T02:23:18.950640+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1433857,8 +1433882,10 @@
       "updated_at": "2026-12-04T11:41:37.864991+00:00"
     },
     "1239": {
-      "misses": [],
-      "updated_at": "2026-12-14T02:21:05.795825+00:00"
+      "misses": [
+        "1239:3:6"
+      ],
+      "updated_at": "2026-12-14T02:22:14.364516+00:00"
     },
     "2702": {
       "misses": [
@@ -1443016,8 +1443043,11 @@
       "updated_at": "2026-12-13T12:35:17.646580+00:00"
     },
     "3217": {
-      "misses": [],
-      "updated_at": "2026-12-13T13:17:38.300586+00:00"
+      "misses": [
+        "3217:2:2",
+        "3217:2:3"
+      ],
+      "updated_at": "2026-12-14T02:23:06.850229+00:00"
     },
     "1276": {
       "misses": [
@@ -1443156,7 +1443186,7 @@
     },
     "695": {
       "misses": [],
-      "updated_at": "2026-12-14T02:17:55.283070+00:00"
+      "updated_at": "2026-12-14T02:22:14.364592+00:00"
     },
     "1406": {
       "misses": [],
@@ -1443164,12 +1443194,12 @@
     }
   },
   "discovery_progress": {
-    "last_series": 695,
+    "last_series": 1975,
     "last_series_order": [
       false,
       -7.8,
-      -22752,
-      695
+      -22623,
+      1975
     ]
   },
   "czech_fallback_revision": 1
