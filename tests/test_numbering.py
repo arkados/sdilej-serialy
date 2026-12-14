@@ -1,5 +1,5 @@
 import pytest
-from sdilej_serialy.episodes import episode_match
+from sdilej_serialy.episodes import episode_match, runtime_acceptable
 from sdilej_serialy.models import Episode
 from sdilej_serialy.media.models import MatchTier
 
@@ -226,3 +226,75 @@ def test_episode_of_season_total_needs_the_single_season_layout(episode, title):
 
 def test_episode_of_season_total_in_czech():
     assert episode_match(ww2(2), 'Druhá světová válka v barvě 2 z 13.avi')[0] == MatchTier.STRONG
+
+
+def northern_exposure(number=1):
+    # Zapadakov: six seasons, the first one eight episodes of about 46 min.
+    return Episode(1, 3911, 'Zapadákov', 'Northern Exposure', 1, number,
+                   runtime_min=46, season_count=6, season_size=8)
+
+
+@pytest.mark.parametrize('title', [
+    'Zapadákov 01 (1x01) Aljašské stipendium',
+    'Zapadákov 01 (1x01) Aljašské stipendium.avi',
+    'Zapadakov 01 [1x01] Aljasske stipendium.mkv',
+])
+def test_running_index_that_repeats_the_bracketed_code(title):
+    tier, evidence = episode_match(northern_exposure(), title)
+    assert tier == MatchTier.STRONG
+    assert evidence['redundant_index'] == 1
+    assert runtime_acceptable(northern_exposure(), 46 * 60)
+
+
+@pytest.mark.parametrize('episode,title', [
+    # Another number before the code is a conflict, not a repeated index.
+    (northern_exposure(1), 'Zapadákov 02 (1x01) Aljašské stipendium.avi'),
+    (northern_exposure(2), 'Zapadákov 01 (1x01) Aljašské stipendium.avi'),
+    (northern_exposure(2), 'Zapadákov 02 (1x01) Aljašské stipendium.avi'),
+    # Only a bracketed code directly after "alias index" qualifies.
+    (northern_exposure(1), 'Zapadákov 01 1x01 Aljašské stipendium.avi'),
+    (northern_exposure(1), '01 Zapadákov (1x01) Aljašské stipendium.avi'),
+    (northern_exposure(1), 'Zapadákov Alaska 01 (1x01).avi'),
+    # A seasonless code needs a documented single-season layout.
+    (northern_exposure(1), 'Zapadákov E01.avi'),
+    (northern_exposure(1), 'Zapadákov 01-08.avi'),
+])
+def test_conflicting_or_unbracketed_index_is_rejected(episode, title):
+    assert episode_match(episode, title)[0] == MatchTier.REJECT
+
+
+def test_seasonless_code_without_season_length_is_rejected():
+    item = Episode(1, 2239, 'Trabantem Jižní Amerikou', 'Trabantem Jižní Amerikou', 1, 6,
+                   season_count=1, season_size=None)
+    assert episode_match(item, 'Trabantem Jižní Amerikou E06.avi')[0] == MatchTier.REJECT
+
+
+@pytest.mark.parametrize('episode,title', [
+    # Sequel series and other titles sharing the episode number.
+    (Episode(1, 195, 'Arabela', 'Arabela', 1, 14, season_count=1, season_size=26),
+     'Arabela se vrací E14.avi'),
+    (Episode(1, 195, 'Arabela', 'Arabela', 1, 14, season_count=1, season_size=26),
+     'Arabela se vrací 14 (1x14).avi'),
+    (Episode(1, 998, 'Zázračná planeta', 'Planet Earth', 1, 2, season_count=1, season_size=11),
+     'Planeta Život 02 (1x02).avi'),
+    (Episode(1, 998, 'Zázračná planeta', 'Planet Earth', 1, 2, season_count=1, season_size=11),
+     'Planeta Život S01E02.avi'),
+    (Episode(1, 998, 'Zázračná planeta', 'Planet Earth', 1, 2, season_count=1, season_size=11),
+     'Afrika 02 (1x02).mkv'),
+    (Episode(1, 7798, 'Jeden musí z kola ven', 'Tinker Tailor Soldier Spy', 1, 1,
+             season_count=1, season_size=7), 'JAG 01 (1x01).avi'),
+    # The 2011 film is no episode of the 1979 series.
+    (Episode(1, 7798, 'Jeden musí z kola ven', 'Tinker Tailor Soldier Spy', 1, 1,
+             season_count=1, season_size=7), 'Jeden musí z kola ven (2011).avi'),
+    (Episode(1, 7798, 'Jeden musí z kola ven', 'Tinker Tailor Soldier Spy', 1, 1,
+             season_count=1, season_size=7), 'Jeden musí z kola ven 2011 CZ dabing.avi'),
+])
+def test_other_series_and_films_stay_rejected(episode, title):
+    assert episode_match(episode, title)[0] == MatchTier.REJECT
+
+
+def test_heartland_episode_of_season_total_stays_strong():
+    item = Episode(1, 1582, 'Ranč Heartland', 'Heartland', 1, 9, season_count=18, season_size=13)
+    tier, evidence = episode_match(item, 'Ranč Heartland S01E09-13.avi')
+    assert tier == MatchTier.STRONG
+    assert evidence['episode_of_total'] == 13

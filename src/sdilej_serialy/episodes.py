@@ -119,6 +119,26 @@ def has_exact_code(value: str, episode: Episode) -> bool:
     return False
 
 
+# "Zapadakov 01 (1x01) Aljasske stipendium": a running index before the
+# bracketed code. Only an alias directly followed by the code's own episode
+# number qualifies; another number is a conflict, not a numbering alias.
+BRACKETED_INDEX_RE = re.compile(r"(?P<prefix>.*?)\s*[(\[]\s*$", re.S)
+
+
+def redundant_index(episode: Episode, candidate_title: str, code_match) -> int | None:
+    """The index that merely repeats the bracketed code's episode number."""
+    before = BRACKETED_INDEX_RE.fullmatch(candidate_title[:code_match.start()])
+    if not before:
+        return None
+    value = re.sub(r"\s+", " ", re.sub(r"\b(?:19|20)\d{2}\b", " ", normalize(before['prefix']))).strip()
+    number = int(code_match['episode'] or code_match['ex'])
+    for alias in sorted({normalize(title) for title in series_aliases(episode)}, key=len, reverse=True):
+        found = re.fullmatch(rf"{re.escape(alias)} (?P<index>\d{{1,3}})", value)
+        if found:
+            return number if int(found['index']) == number else None
+    return None
+
+
 def runtime_acceptable(episode: Episode, duration_sec: int | None) -> bool:
     """Reject a same-title remake whose episode duration is clearly different."""
     if not episode.runtime_min or not duration_sec:
@@ -223,6 +243,10 @@ def episode_match(episode: Episode, candidate_title: str) -> tuple[MatchTier, di
         candidate_title,
         code_matches_found[0].start() if code_matches_found else len(candidate_title),
     )
+    index = (redundant_index(episode, candidate_title, code_matches_found[0])
+             if not title_matches and len(code_matches_found) == 1 else None)
+    if index is not None:
+        title_matches, unmatched_prefix = True, ''
     evidence = {
         "expected_episode": episode.code,
         "episode_code_match": code_matches,
@@ -238,6 +262,8 @@ def episode_match(episode: Episode, candidate_title: str) -> tuple[MatchTier, di
             evidence['single_episode_suffix'] = True
         if episode_total:
             evidence['episode_of_total'] = episode.season_size
+        if index is not None:
+            evidence['redundant_index'] = index
         return MatchTier.STRONG, evidence
     evidence["reason"] = "missing_series_or_episode_identity"
     return MatchTier.REJECT, evidence
