@@ -1,0 +1,167 @@
+#!/bin/bash
+# One lane of the series pipeline on Forpsi uploaders; systemd runs one instance per lane:
+#   transfer  - dual-sync: uploads to Prehraj.to accounts A (Pavel) and B (Zdenek)
+#   prepare   - prepare-source-reserve, then episode-subtitles and source-quality-audit
+#               (one lane, because on Actions they shared one concurrency group)
+#   inventory - target-inventory snapshot of both accounts
+# GitHub main stays the only durable state, as on Actions: every pass starts from
+# its newest checkpoint and the pipeline pushes its own checkpoints during the pass.
+# Nothing here calls the GitHub API: the supervisor's dispatching is this loop.
+set -euo pipefail
+
+lane=${1:-}
+python=${SERIALY_PYTHON:-/opt/sdilej-serialy/venv/bin/python}
+passes=${SERIALY_PASSES:-0}  # 0 = run until stopped (tests run a fixed number)
+state_dir=${SERIALY_STATE_DIR:-/var/lib/sdilej-serialy}
+generation=${DUAL_GENERATION:-}
+export PYTHONPATH="$PWD/src" PYTHONUNBUFFERED=1 GITHUB_WORKSPACE="$PWD"
+export SOURCE_PROVIDER=${SOURCE_PROVIDER:-fastshare}
+
+case "$lane" in
+    transfer|prepare|inventory) ;;
+    *) echo "usage: run transfer|prepare|inventory" >&2; exit 2 ;;
+esac
+if [[ ! "$generation" =~ ^[a-z0-9][a-z0-9-]{0,63}$ ]]; then
+    echo "DUAL_GENERATION is missing or invalid" >&2
+    exit 2
+fi
+
+# A second copy of a lane (a manual run) must never share its state with the service.
+mkdir -p "$state_dir/locks"
+exec 9>"$state_dir/locks/$lane.lock"
+if ! flock -n 9; then
+    echo "another $lane lane is running" >&2
+    exit 75
+fi
+
+refresh() {
+    git fetch --depth 1 origin main
+    git reset --hard origin/main
+    git clean -fdq
+}
+
+py() {
+    "$python" -m "sdilej_serialy.$1" "${@:2}"
+}
+
+pause() {
+    echo "next_pass_in=$1"
+    if [[ "${SERIALY_NO_SLEEP:-}" != 1 ]]; then
+        sleep "$1"
+    fi
+}
+
+# A step that ran less than INTERVAL seconds ago is not due; Actions ran it from cron.
+due() {
+    local stamp="$state_dir/last-$1"
+    [[ ! -e "$stamp" ]] || (( $(date +%s) - $(stat -c %Y "$stamp") >= $2 ))
+}
+
+ran() {
+    touch "$state_dir/last-$1"
+}
+
+# source_access reports availability only through a GitHub output file.
+source_available() {
+    local output status=1
+    output=$(mktemp)
+    if GITHUB_OUTPUT=$output py source_access "$@" && grep -qx 'available=true' "$output"; then
+        status=0
+    fi
+    rm -f "$output"
+    return "$status"
+}
+
+target_login_failures=0
+
+transfer_pass() {
+    local deadline remaining delay login_unavailable
+    py forpsi preserve --generation "$generation" --backup-dir "$state_dir/unpublished"
+    refresh
+    py migration --generation "$generation"
+    deadline=$(( $(date +%s) + ${DUAL_MAX_MINUTES:-210} * 60 ))
+    py dual run --generation "$generation" --mode full --persist-git-state --stop-claiming-at "$deadline"
+    read -r remaining delay login_unavailable < <(py forpsi status --generation "$generation")
+    if (( remaining == 0 )); then
+        target_login_failures=0
+        next_pass=${TRANSFER_IDLE_SECONDS:-600}
+    elif (( login_unavailable )); then
+        target_login_failures=$((target_login_failures + 1))
+        next_pass=$delay
+        # Actions handed this to a runner with a new address; this host keeps its own.
+        if (( target_login_failures >= 3 )); then
+            echo "target_login_unavailable consecutive=$target_login_failures"
+            next_pass=${TARGET_LOGIN_BACKOFF_SECONDS:-1800}
+        fi
+    else
+        target_login_failures=0
+        next_pass=$delay
+    fi
+}
+
+prepare_pass() {
+    refresh
+    py migration --generation "$generation"
+    # prepare-source-reserve
+    if [[ "$(py reserve --generation "$generation" --decision prepare)" == true ]] && source_available; then
+        py audio_check
+        py catalog_refresh --persist-git-state || echo "step_failed=catalog_refresh"
+        py replenish --generation "$generation" --limit 500 --runtime-minutes "${PREPARE_MINUTES:-110}" \
+            --persist-git-state --workers "${SOURCE_DISCOVERY_WORKERS:-2}" --checkpoint-batch 5 \
+            --maintain-reserve || echo "step_failed=replenish"
+    fi
+    # episode-subtitles: downloads from Sdilej, as the workflow did
+    if due episode-subtitles "${SUBTITLES_INTERVAL_SECONDS:-3600}" \
+        && [[ "$(SOURCE_PROVIDER=sdilej py episode_subtitles --generation "$generation" --decision needed)" == true ]]; then
+        ran episode-subtitles
+        if SOURCE_PROVIDER=sdilej source_available --cooldown-only && SOURCE_PROVIDER=sdilej source_available; then
+            SOURCE_PROVIDER=sdilej py episode_subtitles --generation "$generation" --persist-git-state \
+                || echo "step_failed=episode_subtitles"
+        fi
+    fi
+    # source-quality-audit, while the reserve does not need the source worker
+    if [[ "${QUALITY_AUDIT_ENABLED:-}" == true ]] && due source-audit "${AUDIT_INTERVAL_SECONDS:-21600}"; then
+        ran source-audit
+        if [[ "$(py reserve --generation "$generation" --decision audit)" == true ]]; then
+            SOURCE_PROVIDER=sdilej SOURCE_PREPARATION_ENABLED=true py source_audit --generation "$generation" \
+                --persist-git-state --limit 500 --runtime-minutes 60 || echo "step_failed=source_audit"
+        fi
+    fi
+    next_pass=${PREPARE_DELAY_SECONDS:-300}
+}
+
+inventory_pass() {
+    local status=0 work
+    refresh
+    mkdir -p inventory
+    if git fetch --depth 1 origin inventory; then
+        git --work-tree=inventory checkout FETCH_HEAD -- .
+        git reset -q
+    fi
+    py inventory --generation "$generation" --out inventory || status=$?
+    if [[ -f inventory/ledger.jsonl ]]; then
+        # Publish the snapshot (single commit, no history growth), as on Actions.
+        work=$(mktemp -d)
+        cp -r inventory/. "$work"/
+        git -C "$work" init -q -b inventory
+        git -C "$work" add -A
+        git -C "$work" -c user.name="$(git config user.name)" -c user.email="$(git config user.email)" \
+            commit -qm "chore(inventory): snapshot $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        git -C "$work" push -f "$(git remote get-url origin)" inventory
+        rm -rf "$work"
+    fi
+    next_pass=${INVENTORY_INTERVAL_SECONDS:-21600}
+    return "$status"
+}
+
+pass=0
+while true; do
+    pass=$((pass + 1))
+    # Reports and claims name their run, as on Actions; a new pass is a new run.
+    export GITHUB_RUN_ID="forpsi-${INVOCATION_ID:-manual}-$pass"
+    "${lane}_pass"
+    if (( passes > 0 && pass >= passes )); then
+        exit 0
+    fi
+    pause "$next_pass"
+done
