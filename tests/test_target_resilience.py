@@ -165,7 +165,9 @@ def test_complete_receipt_reconciles_same_target_without_post(tmp_path, monkeypa
     state.row(episode).update(prepared_target={'target_video_id': '555', 'size_bytes': 100},
         transfer_receipt={'target_video_id': '555', 'size_bytes': 100, 'source_bytes_read': 100, 'http_status': 200})
     monkeypatch.setattr(continuous.prehrajto, 'relay_upload', lambda *a, **k: pytest.fail('Duplicate upload'))
-    run_transfer([row], state, Event(), Event())
+    monkeypatch.setattr(continuous, 'target_confirmed', lambda *a: pytest.fail('Receipt requires no portal lookup'))
+    report = run_transfer([row], state, Event(), Event())
+    assert report['uploaded_or_reconciled'] == 1
     assert state.row(episode)['upload']['target_video_id'] == '555'
     assert 'prepared_target' not in state.row(episode)
     assert 'transfer_receipt' not in state.row(episode)
@@ -307,22 +309,22 @@ def test_error_evidence_records_locations_without_secret_messages():
     assert 'https:' not in str(evidence)
 
 
-@pytest.mark.parametrize('receipt,confirmed,success', [(True, True, True), (False, True, False), (True, False, False)])
-def test_listing_timeout_reconciles_only_full_receipt_and_matching_id(
-        tmp_path, monkeypatch, receipt, confirmed, success):
+@pytest.mark.parametrize('receipt_id,success', [('555', True), ('999', False), (None, False)])
+def test_relay_error_reconciles_only_full_receipt_and_matching_id(
+        tmp_path, monkeypatch, receipt_id, success):
     stub_transfer(monkeypatch, lambda c, **kw: c)
     row = source()
     episode = Episode.from_dict(row['episode'])
     state = pipeline.EpisodeState(tmp_path / 'state.json')
-    monkeypatch.setattr(continuous, 'target_confirmed', lambda *a: confirmed)
+    monkeypatch.setattr(continuous, 'target_confirmed', lambda *a: pytest.fail('Receipt requires no portal lookup'))
     calls = []
     def relay(*args, on_prepared, upload_requester, require_gateway_receipt):
         assert require_gateway_receipt
         calls.append(1)
         on_prepared('555', 100)
-        if receipt:
+        if receipt_id:
             state.row(episode)['transfer_receipt'] = dict(
-                target_video_id='555', size_bytes=100, source_bytes_read=100, http_status=201)
+                target_video_id=receipt_id, size_bytes=100, source_bytes_read=100, http_status=201)
             state.save()
         raise continuous.prehrajto.PrehrajtoError('Video moved outside default listing')
     monkeypatch.setattr(continuous.prehrajto, 'relay_upload', relay)

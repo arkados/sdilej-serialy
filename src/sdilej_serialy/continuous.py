@@ -56,7 +56,7 @@ def uploaded_identities(state: EpisodeState) -> set[str]:
 def target_confirmed(session, video_id: str, display_name: str) -> bool:
     # The default listing searches only its current folder. A moved video can
     # still be verified by its account-owned ID and semantic episode heading.
-    # Callers must also have a completed relay or a matching durable receipt.
+    # Callers use this after a completed relay without a gateway receipt.
     return (prehrajto.uploaded_video_count(session) is not None
             and existing_episode(session, display_name, video_id) == str(video_id))
 
@@ -248,10 +248,12 @@ def upload_continuously(
                         if receipt_matches(record):
                             target_id = record['prepared_target']['target_video_id']
                             name = record.get('source', {}).get('display_name', row['display_name'])
-                            if target_confirmed(target, target_id, name):
-                                state.success(episode, target_id, name)
-                                completed += 1
-                                continue
+                            # This is the same complete, accepted gateway transfer
+                            # that would have committed in the original worker.
+                            state.success(episode, target_id, name)
+                            print(f"upload_reconciled video_id={target_id} evidence=gateway_receipt", flush=True)
+                            completed += 1
+                            continue
                         raise TargetPending('Allocated target requires confirmation; no new upload')
                     if not recover_target_errors:
                         existing = existing_episode(target, row["display_name"],
@@ -371,13 +373,10 @@ def upload_continuously(
                         # that a successful transfer after an exception.
                         reconciled = None
                         record = state.row(episode)
-                        if require_original_size:
-                            if (recover_target_errors and isinstance(error, prehrajto.PrehrajtoError)
-                                    and receipt_matches(record)):
-                                saved_id = record['prepared_target']['target_video_id']
-                                if target_confirmed(target, saved_id, row['display_name']):
-                                    reconciled = saved_id
-                        elif not recover_target_errors:
+                        if (require_original_size and recover_target_errors
+                                and isinstance(error, prehrajto.PrehrajtoError) and receipt_matches(record)):
+                            reconciled = record['prepared_target']['target_video_id']
+                        elif not require_original_size and not recover_target_errors:
                             reconciled = existing_episode(target, row["display_name"],
                                 record.get('prepared_target', {}).get('target_video_id'))
                     except Exception:
