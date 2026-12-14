@@ -3549,7 +3549,7 @@
       "retry_after": "2026-12-15T19:31:21.946512+00:00"
     },
     "4653:1:1": {
-      "at": "2026-12-14T19:30:37.962991+00:00",
+      "at": "2026-12-14T20:35:48.051340+00:00",
       "status": "deferred",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
@@ -3557,10 +3557,10 @@
       "audio_sampling_revision": 1,
       "audio_consensus_revision": 3,
       "method": "discovery",
-      "reason": "transient_original",
-      "elapsed_seconds": 48.53,
-      "consecutive_failures": 1,
-      "retry_after": "2026-12-14T19:46:26.495483+00:00"
+      "reason": "verified_non_czech",
+      "elapsed_seconds": 51.4,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-15T20:36:39.448468+00:00"
     },
     "1344:1:1": {
       "at": "2026-12-14T19:30:56.434494+00:00",
@@ -10742,6 +10742,78 @@
       ],
       "consecutive_failures": 1,
       "retry_after": "2026-12-15T20:35:48.050402+00:00"
+    },
+    "1138:1:23": {
+      "at": "2026-12-14T20:31:58.582807+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "method": "discovery",
+      "reason": "inconclusive_audio",
+      "elapsed_seconds": 290.66,
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-14T21:36:49.240530+00:00"
+    },
+    "635:1:2": {
+      "at": "2026-12-14T20:35:10.289745+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "method": "discovery",
+      "reason": "verified_non_czech",
+      "elapsed_seconds": 102.71,
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-15T20:36:52.996148+00:00"
+    },
+    "9320:1:2": {
+      "at": "2026-12-14T20:36:49.329483+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "method": "discovery",
+      "reason": "no_matches",
+      "elapsed_seconds": 17.66,
+      "search_evidence": [
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search",
+          "page": 1,
+          "parsed_candidates": 1,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search",
+          "page": 1,
+          "parsed_candidates": 145,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search",
+          "page": 1,
+          "parsed_candidates": 1,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search",
+          "page": 1,
+          "parsed_candidates": 145,
+          "total_pages": 1
+        }
+      ],
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-15T20:37:06.985839+00:00"
     }
   },
   "repairs": {},
@@ -11147,7 +11219,7 @@
       "misses": [
         "4653:1:1"
       ],
-      "updated_at": "2026-12-14T19:31:26.495508+00:00"
+      "updated_at": "2026-12-14T20:36:39.448487+00:00"
     },
     "1344": {
       "misses": [
@@ -12155,17 +12227,35 @@
         "2246:1:1"
       ],
       "updated_at": "2026-12-14T20:35:48.050431+00:00"
+    },
+    "1138": {
+      "misses": [
+        "1138:1:23"
+      ],
+      "updated_at": "2026-12-14T20:36:49.240557+00:00"
+    },
+    "635": {
+      "misses": [
+        "635:1:2"
+      ],
+      "updated_at": "2026-12-14T20:36:52.996168+00:00"
+    },
+    "9320": {
+      "misses": [
+        "9320:1:2"
+      ],
+      "updated_at": "2026-12-14T20:37:06.985868+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 2246,
+    "last_series": 4185,
     "last_series_order": [
       false,
       -8.5,
-      -58531,
-      2246
+      -50549,
+      4185
     ]
   },
   "refilling": true,
-  "updated_at": "2026-12-14T20:36:23.023793+00:00"
+  "updated_at": "2026-12-14T20:37:29.256009+00:00"
 }
