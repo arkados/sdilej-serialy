@@ -1,0 +1,27 @@
+[Unit]
+Description=Series to Prehraj.to accounts Pavel (A) and Zdenek (B): %i lane
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=sdilej-serialy
+Group=sdilej-serialy
+StateDirectory=sdilej-serialy
+StateDirectoryMode=0750
+WorkingDirectory=/var/lib/sdilej-serialy/%i
+EnvironmentFile=/etc/sdilej-serialy/runtime.env
+Environment=SERIALY_STATE_DIR=/var/lib/sdilej-serialy
+Environment=HF_HOME=/var/lib/sdilej-serialy/huggingface
+Environment=HF_HUB_DISABLE_XET=1
+Environment=SDILEJ_SESSION_CACHE_DIR=/var/lib/sdilej-serialy/sdilej-sessions
+Environment="GIT_SSH_COMMAND=ssh -o BatchMode=yes -o StrictHostKeyChecking=yes"
+ExecStart=/opt/sdilej-serialy/run %i
+Restart=always
+RestartSec=60
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
