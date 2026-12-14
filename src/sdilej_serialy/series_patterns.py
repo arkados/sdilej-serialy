@@ -219,11 +219,16 @@ def derive(catalog_rows, rows) -> dict:
     aliases = sorted({normalize(a) for a in series_aliases(first) if normalize(a)}, key=len, reverse=True)
     titles = _catalog_titles(catalog_rows)
     groups = defaultdict(list)
-    unread = 0
+    unread = fixed = 0
     for row in rows:
         reading = read_title(aliases, row['title'])
         if reading is None:
             unread += 1
+            continue
+        if len(sizes) == 1 and reading.season is None:
+            # A bare number in a single-season catalog: the fixed layout rule
+            # (layout_episode_title) already decides it, with its own checks.
+            fixed += 1
             continue
         groups[reading.shape].append((row, reading))
     patterns, ambiguous = [], []
@@ -252,7 +257,7 @@ def derive(catalog_rows, rows) -> dict:
                                   source_ids=[m[0]['source_id'] for m in members[:MAX_AMBIGUOUS_TITLES]]))
     patterns = _drop_conflicts(patterns, ambiguous)
     return dict(revision=PATTERN_REVISION, season_sizes={str(k): v for k, v in sizes.items()},
-                patterns=patterns, ambiguous=ambiguous, unread=unread)
+                patterns=patterns, ambiguous=ambiguous, unread=unread, fixed_rule=fixed)
 
 
 def _verify(template, members, sizes, episodes, titles):
