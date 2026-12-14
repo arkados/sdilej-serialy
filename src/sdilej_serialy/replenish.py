@@ -20,6 +20,7 @@ from .manifest import SourceManifest
 from . import series_probe
 from .lookup import LOOKUP_REVISION, LOOKUP_STATE, LookupState, miss_class, needs_lookup
 from .lookup_rules import LookupRules
+from . import series_patterns
 from .models import Episode
 from .pipeline import atomic_json, now_iso
 from .quality import (SUBTITLE_POLICIES, QUALITY_POLICY, quality_acceptable, SUBTITLE_POLICY,
@@ -540,9 +541,15 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
         rules = LookupRules.load(root, catalog)
         for key in rules.rejected:
             print(f'::warning::FastShare lookup rule {key} no longer validates and is ignored', flush=True)
-        catalog = [dict(rules.decorate(m), _lookup_revision=LOOKUP_REVISION) for m in catalog]
+        catalog = [lookup_state.decorate(dict(rules.decorate(m), _lookup_revision=LOOKUP_REVISION))
+                   for m in catalog]
         if hasattr(provider, 'lookup_view'):
             provider.lookup_view = lookup_state.view
+    # Patterns read the whole series layout, before any selection narrows it.
+    lookup_catalog = defaultdict(list)
+    if lookup_state:
+        for metadata in catalog:
+            lookup_catalog[metadata['series_id']].append(metadata)
     selected_ids = set(identities or ())
     if selected_ids:
         if selected_ids - {Episode.from_dict(r).identity for r in catalog}:
@@ -567,10 +574,6 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
     refresh_index()
     checkpoint_paths = ((manifest_path, additions_path, repairs_path, report_path) + ((cache.path,) if cache else ())
                         + ((lookup_state.path,) if lookup_state else ()))
-    lookup_catalog = defaultdict(list)
-    if lookup_state:
-        for metadata in catalog:
-            lookup_catalog[metadata['series_id']].append(metadata)
     persister = GitCheckpointPersister(root, checkpoint_paths, min_interval_seconds=15) if persist else None
     started = time.monotonic()
     deadline = time.monotonic() + runtime_minutes * 60 if runtime_minutes else float('inf')
@@ -702,6 +705,9 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                                   queued_series=len(lookup_state.queue),
                                   miss_classes=dict(Counter(r['miss_class'] for r in state['episodes'].values()
                                                             if r.get('miss_class'))),
+                                  patterns=series_patterns.coverage((e.get('derived') or {}) for e in lookup_state.series.values()),
+                                  ambiguous_series=sum(bool((e.get('derived') or {}).get('ambiguous'))
+                                                       for e in lookup_state.series.values()),
                                   search_requests=getattr(getattr(provider, 'search_memo', None), 'requests', 0),
                                   shared_pages=getattr(getattr(provider, 'search_memo', None), 'hits', 0))
                            if lookup_state else {},
@@ -743,6 +749,9 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                 yield DISPATCH_WAIT
                 continue
             metadata = requested.decorate(metadata)
+            if lookup_state:
+                # Patterns verified earlier in this run apply to the series' next tasks.
+                metadata = lookup_state.decorate(metadata)
             episode = Episode.from_dict(metadata)
             key = episode_key(f'{episode.series_title} {episode.code}')
             if episode.identity in identities or key in keys:
@@ -819,6 +828,11 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                 lookup_state.merge(episode, observed, datetime.now(UTC))
                 record['lookup_summary'] = {k: observed[k] for k in
                                             ('outcome', 'complete', 'pages_read', 'requests')}
+                if observed.get('outcome') != 'found':
+                    derived = lookup_state.derive(episode.series_id, lookup_catalog.get(episode.series_id))
+                    if any(e['identity'] == episode.identity for p in derived.get('patterns', ())
+                           for e in p['examples']):
+                        record['miss_class'] = 'pattern_found'
             # Parallel aliases/results are rechecked by the sole publisher. A
             # worker's earlier snapshot is never authority to reserve an episode.
             if replacement is not None:
@@ -891,9 +905,13 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                 failures = previous.get('consecutive_failures', 0) + int(not search_outage)
                 record['consecutive_failures'] = failures
                 minutes = preparation_retry_minutes(reason, failures, repairing_source=repairing_source)
-                if record.get('miss_class') == 'incomplete_search':
-                    # The series cursor has pages left; continue within the hour.
+                if record.get('miss_class') in ('incomplete_search', 'pattern_found'):
+                    # The series cursor has pages left, or a pattern verified in
+                    # this run names the episode: continue within the hour.
                     minutes = min(minutes, 60)
+                elif record.get('miss_class') == 'true_zero':
+                    # Every bare title was read to the end without one file of the series.
+                    minutes = max(minutes, 7 * 24 * 60)
                 shared_retry = (provider.search_health.circuit.snapshot().get('resume_after')
                                 if search_outage and getattr(provider, 'search_health', None) else None)
                 record['retry_after'] = shared_retry or (datetime.now(UTC) + timedelta(minutes=minutes)).isoformat()

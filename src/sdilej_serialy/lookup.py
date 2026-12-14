@@ -37,22 +37,25 @@ from .models import Episode
 # older empty search ("no_matches") is re-evaluated once, whatever the
 # number of seasons, without waiting for its daily backoff.
 # 1: series-wide rows, deeper bare-title pages, approved lookup rules.
-LOOKUP_REVISION = 1
+# 2: every page of the bare titles at once, per-series naming patterns.
+LOOKUP_REVISION = 2
 LOOKUP_STATE = 'state/fastshare-lookup.json'
 SCHEMA_VERSION = 1
-# Pages of the bare series title one missed episode may read beyond the
-# per-episode search. A long series is read over several episodes and runs.
-RESCUE_PAGES_PER_EPISODE = 3
-# Total bare-title pages read for one query term; beyond this the result is
-# "read_limit", not an unread search.
-MAX_TERM_PAGES = 15
-MAX_SERIES_ROWS = 400
+# The first miss of a series reads every page of its bare titles (Czech,
+# original, shortened), as a person would; later misses reuse the rows.
+# A larger result is read over further runs with the series cursor.
+RESCUE_PAGES_PER_EPISODE = 25
+MAX_TERM_PAGES = 25
+MAX_SERIES_ROWS = 600
 MAX_TITLE_LENGTH = 200
 ROW_FIELDS = ('source_id', 'url', 'title', 'size_bytes', 'duration_sec', 'width', 'height')
 # An identity collision: a file names this episode number, but the words
 # before it are not this series (e.g. "Arabela se vraci E14" for Arabela).
+# pattern_found: no file this run, but a verified series pattern now names
+# the episode; the next run matches it. true_zero: every bare title was read
+# to the end and no file names the series at all.
 OUTCOMES = ('found', 'incomplete_search', 'identity_collision', 'numbering_gap', 'true_zero',
-            'search_error')
+            'pattern_found', 'search_error')
 QUEUE_OUTCOMES = ('identity_collision', 'numbering_gap', 'true_zero')
 
 
@@ -121,6 +124,23 @@ def classify(episode: Episode, rows, *, complete: bool, error: str | None = None
     return dict(outcome='true_zero', series_rows=0)
 
 
+def harvest_terms(episode: Episode) -> list[str]:
+    """Bare titles a person would also try: before a colon or dash, no article."""
+    terms = []
+    for title in (episode.series_title, episode.series_original_title or ''):
+        variants = [title]
+        for cut in (':', ' - '):
+            if cut in title:
+                variants.append(title.split(cut)[0])
+        words = title.split()
+        if len(words) > 1 and words[0].casefold() in ('the', 'a', 'an'):
+            variants.append(' '.join(words[1:]))
+        for variant in variants[1:]:
+            if len(normalize(variant)) >= 4 and variant.strip() not in terms:
+                terms.append(variant.strip())
+    return terms
+
+
 def release_group(episode: Episode, title: str) -> str:
     """A deterministic naming-shape key: aliases and numbers abstracted."""
     value = _words(title)
@@ -177,6 +197,36 @@ class LookupState:
         # Replace, never mutate: workers may hold the previous snapshot.
         self.series[key] = entry
 
+    def derive(self, series_id, catalog_rows) -> dict:
+        """Re-derive the series' naming patterns from its rows (coordinator)."""
+        from . import series_patterns
+        key = str(series_id)
+        entry = self.series.get(key)
+        if not entry or not catalog_rows:
+            return {}
+        derived = series_patterns.derive(catalog_rows, [r for r in entry.get('rows', []) if safe_row(r)])
+        named = {e['identity'] for p in derived['patterns'] for e in p['examples']}
+        misses = {i: (dict(m, outcome='pattern_found') if i in named and m['outcome'] != 'pattern_found' else m)
+                  for i, m in entry.get('misses', {}).items()}
+        self.series[key] = dict(entry, derived=derived, misses=misses)
+        return derived
+
+    def patterns(self, series_id) -> list:
+        from . import series_patterns
+        derived = self.series.get(str(series_id), {}).get('derived') or {}
+        if derived.get('revision') != series_patterns.PATTERN_REVISION:
+            return []
+        return series_patterns.attachable(derived)
+
+    def decorate(self, metadata: dict) -> dict:
+        """Attach the series' verified patterns; a new pattern set re-queues its misses."""
+        from . import series_patterns
+        attached = self.patterns(metadata['series_id'])
+        if not attached:
+            return metadata
+        revision = f"{metadata.get('lookup_rules_revision') or ''}+p{series_patterns.signature(attached)}"
+        return dict(metadata, lookup_patterns=attached, lookup_rules_revision=revision)
+
     def resolved(self, episode: Episode) -> None:
         key = str(episode.series_id)
         entry = self.series.get(key)
@@ -208,14 +258,17 @@ class LookupState:
                 groups.setdefault(release_group(first, row['title']), []).append(row['source_id'])
             fingerprint = hashlib.sha256(json.dumps(
                 [missing, sorted(r['source_id'] for r in entry.get('rows', [])), rules_revision,
+                 (entry.get('derived') or {}).get('patterns', []),
                  first.series_title, first.series_original_title, seasons],
                 ensure_ascii=False).encode()).hexdigest()[:20]
+            ambiguous = (entry.get('derived') or {}).get('ambiguous', [])[:8]
             previous = self.queue.get(f'fastshare:{key}', {})
             queue[f'fastshare:{key}'] = dict(
                 source='fastshare', series_id=int(key), series_title=first.series_title,
                 series_original_title=first.series_original_title, season_sizes=seasons,
                 missing=[dict(identity=i, outcome=misses[i]['outcome']) for i in missing],
                 release_groups={g: ids[:20] for g, ids in sorted(groups.items())},
+                ambiguous=ambiguous,
                 fingerprint=fingerprint, rules_revision=rules_revision,
                 queued_at=(previous.get('queued_at') if previous.get('fingerprint') == fingerprint
                            else now.isoformat()))

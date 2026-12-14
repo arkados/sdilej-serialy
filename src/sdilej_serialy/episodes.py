@@ -265,6 +265,9 @@ def episode_match(episode: Episode, candidate_title: str) -> tuple[MatchTier, di
     mapped = (mapped_episode_title(episode, candidate_title, normalize)
               if len(list(EPISODE_CODE_RE.finditer(candidate_title))) <= 1 else None)
     mapped = mapped or layout_episode_title(episode, candidate_title)
+    if not mapped and episode.lookup_patterns:
+        from .series_patterns import pattern_episode_title
+        mapped = pattern_episode_title(episode, candidate_title)
     if mapped:
         tier, evidence = episode_match(episode, mapped)
         evidence['numbering_alias'] = candidate_title

@@ -158,7 +158,18 @@ def test_rows_seen_for_a_sibling_episode_are_found_without_new_requests():
     assert source.last_lookup['outcome'] == 'found'
 
 
-def test_long_series_title_is_read_deeper_with_a_cursor():
+def test_first_miss_reads_every_page_of_the_bare_title():
+    target = episode('1582:2:4')
+    filler = [[(f'Ranc Heartland S03E{n:02d}', 2580)] for n in range(1, 8)]
+    filler[5] = [('Ranc Heartland 2x04 Zkouska', 2600)]
+    api = Api({'ranc heartland': filler})
+    found = provider(api).search(target)
+    assert [c.title for c in found] == ['Ranc Heartland 2x04 Zkouska']
+    assert ('ranc heartland', 6) in api.calls
+
+
+def test_long_series_title_is_read_deeper_with_a_cursor(monkeypatch):
+    monkeypatch.setattr(lookup, 'RESCUE_PAGES_PER_EPISODE', 3)
     target = episode('1582:2:4')
     filler = [[(f'Ranc Heartland S03E{n:02d}', 2580)] for n in range(1, 8)]
     filler[5] = [('Ranc Heartland 2x04 Zkouska', 2600)]
@@ -462,3 +473,49 @@ def test_agent_run_writes_proposals_only_after_validation(tmp_path, monkeypatch)
     assert [r['alias'] for r in lookup_rules.LookupRules.load(tmp_path, CATALOG).rules] == ['Arabela se vraci']
     # The same fingerprint is not analysed again.
     assert lookup_agent.run(tmp_path, asker=asker)['analysed'] == []
+
+
+def test_a_verified_series_pattern_returns_into_preparation(tmp_path, monkeypatch):
+    """Run 1 derives "Series 1 105" = S01E05 from the series' rows; run 2 prepares it."""
+    from dataclasses import replace
+    from test_replenish import setup, discover as czech_file
+    from sdilej_serialy.catalog import write_jsonl_gzip
+    from sdilej_serialy.fastshare_source import FASTSHARE, preparation_path
+    setup(tmp_path, monkeypatch)
+    path = tmp_path / 'backlog/series-episodes.jsonl.gz'
+    catalog = replenish.load_jsonl(path)
+    template = next(m for m in catalog if m['episode'] == 6)
+    catalog += [dict(template, episode_id=900 + n, season=2, episode=n, imdb_rating=None) for n in (1, 2, 3)]
+    write_jsonl_gzip(path, catalog)
+    names = [row('fs-105', 'Series 1 105 CZ', None), row('fs-106', 'Series 1 106', None),
+             row('fs-201', 'Series 1 201', None)]
+    seen = []
+
+    def search(source, found):
+        """The provider: a file is taken only when the matcher accepts its name."""
+        seen.append(found)
+        title = next((r['title'] for r in names if episode_match(found, r['title'])[0] in ACCEPTED), None)
+        if title:
+            return replace(czech_file(found), title=title)
+        source.last_outcome = 'no_matches'
+        source.last_lookup = dict(revision=lookup.LOOKUP_REVISION, outcome='numbering_gap', complete=True,
+                                  pages_read=3, requests=3, cursors={}, detail={}, rows=names)
+        return None
+    replenish.prepare(tmp_path, 'test', fastshare_provider(search), runtime_minutes=0,
+                      identities=['1:1:5', '1:1:6'], source=FASTSHARE)
+    state = json.loads(preparation_path(tmp_path, 'state', FASTSHARE).read_text())
+    assert state['episodes']['1:1:5']['miss_class'] == 'pattern_found'
+    saved = json.loads((tmp_path / lookup.LOOKUP_STATE).read_text())['series']['1']
+    assert [(p['template'], p['episodes']) for p in saved['derived']['patterns']] == [('hundreds', 3)]
+    # The pattern verified after the first miss already names the next episode.
+    assert not seen[0].lookup_patterns and seen[1].lookup_patterns
+    assert state['episodes']['1:1:6']['status'] == 'prepared'
+    report = json.loads(preparation_path(tmp_path, 'report', FASTSHARE).read_text())
+    assert report['lookup']['patterns'] == {'hundreds': dict(series=1, episodes=3)}
+    # The next run re-queues the first miss despite its backoff and prepares it.
+    seen.clear()
+    replenish.prepare(tmp_path, 'test', fastshare_provider(search), runtime_minutes=0,
+                      identities=['1:1:5', '1:1:6'], source=FASTSHARE)
+    state = json.loads(preparation_path(tmp_path, 'state', FASTSHARE).read_text())
+    assert [e.identity for e in seen] == ['1:1:5']
+    assert state['episodes']['1:1:5']['status'] == 'prepared'

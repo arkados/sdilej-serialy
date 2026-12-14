@@ -25,6 +25,9 @@ class Episode:
     # Series names approved in rules/fastshare-lookup.json (reviewed PR only).
     # They count as series titles for search and identity, nothing else.
     lookup_aliases: tuple[str, ...] = ()
+    # Verified naming patterns of this series' uploads (series_patterns):
+    # (shape, template, season or 0, ((season, size), ...)). Hashable.
+    lookup_patterns: tuple[tuple, ...] = ()
 
     @property
     def code(self) -> str:
@@ -52,6 +55,9 @@ class Episode:
             season_count=row.get("season_count"),
             season_size=row.get("season_size"),
             lookup_aliases=tuple(str(a) for a in row.get("lookup_aliases") or ()),
+            lookup_patterns=tuple(
+                (str(p[0]), str(p[1]), int(p[2] or 0), tuple((int(s), int(n)) for s, n in p[3]))
+                for p in row.get("lookup_patterns") or ()),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -64,5 +70,9 @@ class Episode:
             data["lookup_aliases"] = list(data["lookup_aliases"])
         else:
             del data["lookup_aliases"]
+        if data["lookup_patterns"]:
+            data["lookup_patterns"] = [[p[0], p[1], p[2], [list(x) for x in p[3]]] for p in data["lookup_patterns"]]
+        else:
+            del data["lookup_patterns"]
         data["episode_code"] = self.code
         return data

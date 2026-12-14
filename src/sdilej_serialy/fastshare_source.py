@@ -323,11 +323,19 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         for row in known.values():
             consider(row)
         cursors, complete = {}, True
-        for term, total in title_pages.items():
+        # Shortened titles ("Dr. House" of "Dr. House: ...") were not searched yet.
+        pending = dict(title_pages)
+        for title in lookup.harvest_terms(episode):
+            term = fastshare.search_term(title)
+            if term and term.casefold() not in {t.casefold() for t in pending}:
+                pending[term] = None
+        for term, total in pending.items():
             if found:
                 break
             cursor = (view.get('cursors') or {}).get(term.casefold()) or {}
-            page = max(int(cursor.get('next', 0)), MAX_TITLE_PAGES + 1)
+            page = max(int(cursor.get('next', 0)), MAX_TITLE_PAGES + 1 if total is not None else 1)
+            if total is None:
+                total = int(cursor.get('total', 1)) if cursor else 1
             read = 0
             while (page <= min(total, lookup.MAX_TERM_PAGES) and read < lookup.RESCUE_PAGES_PER_EPISODE
                    and not found and time.monotonic() < deadline):
