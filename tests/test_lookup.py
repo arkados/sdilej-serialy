@@ -353,3 +353,112 @@ def test_coordinator_alone_records_observations_and_queues_the_series(tmp_path, 
     assert {e.lookup_aliases for e in seen} == {('Series',)}
     report = json.loads(preparation_path(tmp_path, 'report', FASTSHARE).read_text())
     assert report['lookup']['rules_rejected'] == [invalid['key']]
+
+
+# -- local agent ---------------------------------------------------------------
+
+from sdilej_serialy import lookup_agent  # noqa: E402
+
+
+def agent_item(series_id, missing, rows):
+    entry = dict(rows=rows, misses={})
+    first = Episode.from_dict(next(m for m in CATALOG if m['series_id'] == series_id))
+    item = dict(series_id=series_id, series_title=first.series_title,
+                series_original_title=first.series_original_title, season_sizes={'1': 25},
+                missing=[dict(identity=i, outcome='identity_collision') for i in missing],
+                fingerprint=f'fp-{series_id}', queued_at='2026-12-14T00:00:00+00:00')
+    return item, entry
+
+
+SEQUEL_ROWS = [row('fs-21', 'Arabela se vrací (1993) E14 Podvodný sňatek', 1697),
+               row('fs-22', 'Arabela se vrací (1993) E15 Kouzelný plášť', 1720)]
+
+
+def test_agent_rebuilds_proposals_from_observed_rows_and_validates_them():
+    item, entry = agent_item(9761, ['9761:1:14', '9761:1:15'], SEQUEL_ROWS)
+    hypotheses = [
+        dict(season=1, template='single_season', alias='Arabela se vraci', reason='files use the short name',
+             examples=[dict(identity='9761:1:14', source_id='fs-21'), dict(identity='9761:1:15', source_id='fs-22')]),
+        # A file that is not in the observed rows: the model cannot invent one.
+        dict(season=1, template='single_season', alias='Arabela se vraci', reason='x',
+             examples=[dict(identity='9761:1:16', source_id='fs-99')]),
+        # The other series' name: vetoed.
+        dict(season=1, template='single_season', alias='Arabela', reason='x',
+             examples=[dict(identity='9761:1:14', source_id='fs-21')]),
+    ]
+    accepted, rejected = lookup_agent.judge(item, hypotheses, entry, CATALOG, [])
+    assert [r['alias'] for r in accepted] == ['Arabela se vraci']
+    assert accepted[0]['examples'][0]['title'] == SEQUEL_ROWS[0]['title']
+    assert len(rejected) == 2 and all(r['errors'] for r in rejected)
+    # The confused series receives nothing from the same files.
+    item, entry = agent_item(195, ['195:1:14'], SEQUEL_ROWS)
+    accepted, rejected = lookup_agent.judge(item, [dict(
+        season=1, template='single_season', alias='Arabela', reason='x',
+        examples=[dict(identity='195:1:14', source_id='fs-21')])], entry, CATALOG, [])
+    assert accepted == [] and rejected
+
+
+def test_agent_keeps_to_its_budget_and_never_repeats_an_unchanged_item(tmp_path):
+    ledger = lookup_agent.Ledger(tmp_path / 'ledger.json')
+    queue = {f'fastshare:{n}': dict(series_id=n, fingerprint=f'f{n}', queued_at=f'2026-12-14T0{n % 10}')
+             for n in range(15)}
+    chosen, waiting = lookup_agent.select(queue, ledger, NOW)
+    assert len(chosen) == 10 and waiting == 15
+    for item in chosen:
+        ledger.record(item, {}, NOW)
+    ledger.save()
+    ledger = lookup_agent.Ledger(tmp_path / 'ledger.json')
+    chosen, waiting = lookup_agent.select(queue, ledger, NOW)
+    assert len(chosen) == 5 and waiting == 5
+    for n in range(20, 40):
+        ledger.record(dict(series_id=n, fingerprint=f'x{n}'), {}, NOW)
+    assert lookup_agent.select(queue, ledger, NOW)[0] == []  # 30 a day
+    assert len(lookup_agent.select(queue, ledger, NOW + timedelta(days=1))[0]) == 5
+
+
+def test_agent_sends_bounded_data_and_reads_structured_output():
+    item, entry = agent_item(9761, [f'9761:1:{n}' for n in range(1, 26)], [
+        row(f'fs-{n}', 'Arabela ' + 'x' * 400, 1700) for n in range(1, 400)])
+    data = lookup_agent.prompt_data(item, entry, [m for m in CATALOG if m['series_id'] == 9761])
+    assert len(data['files']) == lookup_agent.MAX_PROMPT_ROWS
+    assert max(len(f['title']) for f in data['files']) == lookup_agent.MAX_TITLE
+    assert set(data['files'][0]) == {'source_id', 'title', 'minutes'}
+    sent = {}
+
+    def runner(command, **kwargs):
+        sent['command'] = command
+        from types import SimpleNamespace
+        return SimpleNamespace(returncode=0, stdout=json.dumps(dict(
+            is_error=False, total_cost_usd=.02, usage=dict(input_tokens=5, cache_read_input_tokens=100,
+                                                           output_tokens=40),
+            structured_output=dict(hypotheses=[dict(season=1)]))))
+    answer = lookup_agent.ask_model(data, runner=runner)
+    assert answer['hypotheses'] == [dict(season=1)] and answer['input_tokens'] == 105
+    assert sent['command'][sent['command'].index('--tools') + 1] == ''
+
+
+def test_agent_run_writes_proposals_only_after_validation(tmp_path, monkeypatch):
+    item, entry = agent_item(9761, ['9761:1:14'], SEQUEL_ROWS)
+    state = dict(queue={'fastshare:9761': item}, series={'9761': entry})
+    monkeypatch.setattr(lookup_agent, 'read_main', lambda repo: (state, [], CATALOG))
+    monkeypatch.setattr(lookup_agent, 'STATE_DIR', tmp_path / 'agent')
+    opened = []
+    monkeypatch.setattr(lookup_agent, 'open_pull_request', lambda repo, paths, summary, at: opened.append(paths))
+
+    def asker(data, model):
+        return dict(hypotheses=[dict(season=1, template='single_season', alias='Arabela se vraci', reason='r',
+                                     examples=[dict(identity='9761:1:14', source_id='fs-21')])],
+                    error=None, seconds=1.0, cost_usd=.01, input_tokens=10, output_tokens=5)
+    report = lookup_agent.run(tmp_path, asker=asker)
+    assert report['proposals'] == ['fastshare:9761:1:A Y e#']
+    proposal = json.loads(opened[0][0].read_text())
+    assert 'status' not in proposal and proposal['alias'] == 'Arabela se vraci'
+    # The proposal is inert until promoted; the promotion validates again.
+    (tmp_path / 'backlog').mkdir()
+    from sdilej_serialy.catalog import write_jsonl_gzip
+    write_jsonl_gzip(tmp_path / 'backlog/series-episodes.jsonl.gz', CATALOG)
+    assert lookup_rules.LookupRules.load(tmp_path).rules == []
+    lookup_rules.promote(tmp_path, opened[0][0])
+    assert [r['alias'] for r in lookup_rules.LookupRules.load(tmp_path, CATALOG).rules] == ['Arabela se vraci']
+    # The same fingerprint is not analysed again.
+    assert lookup_agent.run(tmp_path, asker=asker)['analysed'] == []
