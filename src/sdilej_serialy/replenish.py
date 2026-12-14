@@ -22,6 +22,7 @@ from .lookup import LOOKUP_REVISION, LOOKUP_STATE, LookupState, miss_class, need
 from .lookup_rules import LookupRules
 from . import series_patterns
 from .models import Episode
+from .media.fastshare import is_fastshare
 from .pipeline import atomic_json, now_iso
 from .quality import (SUBTITLE_POLICIES, QUALITY_POLICY, quality_acceptable, SUBTITLE_POLICY,
                       subtitle_request, subtitled_eligible, upload_eligible,
@@ -58,6 +59,9 @@ AUDIO_CONSENSUS_REVISION = 3
 # 2: "Arabela e14" queries, "04dil", the season in words ("1. rada E05"), the
 #    episode name before its code and the main title before "aneb".
 MATCHER_REVISION = 2
+# The source registry trusts a stored rejection only under the same matcher
+# and audio rules; a bump of either re-checks every stored file.
+REGISTRY_RULES = f'm{MATCHER_REVISION}.a{AUDIO_CONSENSUS_REVISION}'
 # Revision 2 sends new FastShare queries, so it retries FastShare misses only.
 FASTSHARE_SEARCH_PATH = '/api/api_kodi.php'
 MATCHER_SCOPES = {
@@ -394,6 +398,7 @@ def inspect_preparation(provider, task):
     if repairing_source:
         record['source_repair_revision'] = REPAIR_SEARCH_REVISION
     replacement, fatal_error = None, False
+    registry_verdicts = []
     try:
         candidate = None
         if metadata.get('source_policy') not in (None, 'czech_audio', SLOVAK_POLICY) and not subtitled:
@@ -425,7 +430,19 @@ def inspect_preparation(provider, task):
         elif candidate is None:
             fresh = repairing_source or fresh_probe or (saved or {}).get('source_policy') == SLOVAK_POLICY
             discover = getattr(provider, 'discover_fresh', provider.discover) if fresh else provider.discover
-            candidate = discover(episode)
+            if (metadata.get('_registry_sources') and known and not fresh
+                    and callable(getattr(provider, 'recheck_stored', None))):
+                # Files found earlier: confirm they are still on FastShare and
+                # re-check them before any new search. A vanished or rejected
+                # file falls through to discovery.
+                candidate = provider.recheck_stored(episode, [Candidate.from_dict(r['selected']) for r in known])
+                registry_verdicts = list(getattr(provider, 'last_verdicts', []))
+                record['method'] = 'registry'
+                if candidate is None or candidate.language_tier != LanguageTier.CZECH_AUDIO:
+                    candidate = discover(episode)
+                    record['method'] = 'registry_then_discovery'
+            else:
+                candidate = discover(episode)
         if candidate is not None and (subtitled or valid_dubbed(episode, candidate)):
             replacement = dict(identity=episode.identity, episode=episode.to_dict(),
                 selected=candidate.to_dict(), display_name=display_name(episode, candidate),
@@ -464,6 +481,13 @@ def inspect_preparation(provider, task):
         record['error'] = error_evidence(error)
         fatal_error = isinstance(error, (TypeError, AttributeError, ImportError))
     record['elapsed_seconds'] = round(time.monotonic() - started, 2)
+    verdicts = registry_verdicts + [v for v in getattr(provider, 'last_verdicts', None) or []
+                                    if v not in registry_verdicts]
+    if verdicts and metadata.get('_lookup_revision') is not None:
+        # The coordinator stores them in the source registry and drops them.
+        record['source_verdicts'] = verdicts
+    if getattr(provider, 'last_registry_skipped', 0):
+        record['registry_skipped'] = provider.last_registry_skipped
     if metadata.get('_lookup_revision') is not None:
         record['lookup_revision'] = metadata['_lookup_revision']
         if metadata.get('lookup_rules_revision'):
@@ -545,6 +569,12 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                    for m in catalog]
         if hasattr(provider, 'lookup_view'):
             provider.lookup_view = lookup_state.view
+        seeded = lookup_state.sources.seed(manifest.rows.values(), datetime.now(UTC), rules=REGISTRY_RULES,
+                                           episode_from=Episode.from_dict)
+        if seeded:
+            print(f'source_registry seeded={seeded}', flush=True)
+        if hasattr(provider, 'registry_rejections'):
+            provider.registry_rejections = lambda identity: lookup_state.sources.rejections(identity, REGISTRY_RULES)
     # Patterns read the whole series layout, before any selection narrows it.
     lookup_catalog = defaultdict(list)
     if lookup_state:
@@ -708,6 +738,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                                   patterns=series_patterns.coverage((e.get('derived') or {}) for e in lookup_state.series.values()),
                                   ambiguous_series=sum(bool((e.get('derived') or {}).get('ambiguous'))
                                                        for e in lookup_state.series.values()),
+                                  source_registry=lookup_state.sources.summary(),
                                   search_requests=getattr(getattr(provider, 'search_memo', None), 'requests', 0),
                                   shared_pages=getattr(getattr(provider, 'search_memo', None), 'hits', 0))
                            if lookup_state else {},
@@ -762,7 +793,13 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                     break
             saved = manifest.rows.get(episode.identity)
             known = saved_groups.get(key) or ({saved['selected']['source_id']: saved} if saved else {})
-            yield metadata, saved, dict(state['episodes'].get(episode.identity, {})), list(known.values())
+            known = list(known.values())
+            if not known and lookup_state:
+                stored = lookup_state.sources.usable(episode.identity)
+                if stored:
+                    known = [dict(selected=row) for row in stored]
+                    metadata = dict(metadata, _registry_sources=len(stored))
+            yield metadata, saved, dict(state['episodes'].get(episode.identity, {})), known
 
     def repair_tasks():
         if source == FASTSHARE:
@@ -823,13 +860,18 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             if repairing_source:
                 record['repair_fingerprint'] = task[2]['repair_fingerprint']
             saved_reviewed += int(direct_review)
+            verdicts = record.pop('source_verdicts', None)
+            if verdicts and lookup_state:
+                record['registry_files'] = lookup_state.sources.observe(episode, verdicts, datetime.now(UTC),
+                                                                        rules=REGISTRY_RULES)
             observed = record.pop('lookup', None)
             if observed and lookup_state:
                 lookup_state.merge(episode, observed, datetime.now(UTC))
                 record['lookup_summary'] = {k: observed[k] for k in
                                             ('outcome', 'complete', 'pages_read', 'requests')}
                 if observed.get('outcome') != 'found':
-                    derived = lookup_state.derive(episode.series_id, lookup_catalog.get(episode.series_id))
+                    derived = lookup_state.derive(episode.series_id, lookup_catalog.get(episode.series_id),
+                                                  now=datetime.now(UTC), rules=REGISTRY_RULES)
                     if any(e['identity'] == episode.identity for p in derived.get('patterns', ())
                            for e in p['examples']):
                         record['miss_class'] = 'pattern_found'
@@ -894,6 +936,9 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                 record.pop('miss_class', None)
                 if lookup_state:
                     lookup_state.resolved(episode)
+                    if is_fastshare(replacement['selected']):
+                        lookup_state.sources.select(episode, replacement['selected'], datetime.now(UTC),
+                                                    rules=REGISTRY_RULES)
                 saved_published += int(direct_review)
                 series_misses[episode.series_id] = 0
                 paused_series.discard(episode.series_id)

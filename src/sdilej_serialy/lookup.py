@@ -32,6 +32,7 @@ from .episodes import (EPISODE_CODE_RE, SEASONLESS_CODE_RE, episode_match, norma
                        runtime_acceptable, series_aliases)
 from .media.models import MatchTier
 from .models import Episode
+from .source_registry import SourceRegistry, assert_public
 
 # Bump when the lookup can find names an older lookup could not. Every
 # older empty search ("no_matches") is re-evaluated once, whatever the
@@ -165,6 +166,7 @@ class LookupState:
             payload = {}
         self.series = payload.get('series', {})
         self.queue = payload.get('queue', {})
+        self.sources = SourceRegistry(payload.get('sources'))
 
     def view(self, series_id) -> dict:
         """A read-only snapshot for workers; the coordinator replaces entries."""
@@ -197,14 +199,28 @@ class LookupState:
         # Replace, never mutate: workers may hold the previous snapshot.
         self.series[key] = entry
 
-    def derive(self, series_id, catalog_rows) -> dict:
-        """Re-derive the series' naming patterns from its rows (coordinator)."""
+    def derive(self, series_id, catalog_rows, *, now: datetime | None = None, rules: str | None = None) -> dict:
+        """Re-derive the series' naming patterns from its rows (coordinator).
+
+        With ``rules`` every file a verified pattern assigns to an episode is
+        also kept in the source registry, so later runs need no new search.
+        """
         from . import series_patterns
         key = str(series_id)
         entry = self.series.get(key)
         if not entry or not catalog_rows:
             return {}
-        derived = series_patterns.derive(catalog_rows, [r for r in entry.get('rows', []) if safe_row(r)])
+        rows = [r for r in entry.get('rows', []) if safe_row(r)]
+        derived = series_patterns.derive(catalog_rows, rows)
+        if rules is not None and now is not None:
+            by_id = {r['source_id']: r for r in rows}
+            by_identity = {f"{m['series_id']}:{m['season']}:{m['episode']}": m for m in catalog_rows}
+            for pattern in derived['patterns']:
+                for example in pattern['examples']:
+                    row, metadata = by_id.get(example['source_id']), by_identity.get(example['identity'])
+                    if row and metadata:
+                        self.sources.note_pattern(Episode.from_dict(metadata), row, pattern['template'],
+                                                  now, rules=rules)
         named = {e['identity'] for p in derived['patterns'] for e in p['examples']}
         misses = {i: (dict(m, outcome='pattern_found') if i in named and m['outcome'] != 'pattern_found' else m)
                   for i, m in entry.get('misses', {}).items()}
@@ -276,7 +292,8 @@ class LookupState:
 
     def save(self) -> None:
         payload = dict(schema_version=SCHEMA_VERSION, revision=LOOKUP_REVISION,
-                       series=self.series, queue=self.queue)
+                       series=self.series, queue=self.queue, sources=self.sources.entries)
+        assert_public(payload)
         temporary = self.path.with_suffix('.json.tmp')
         temporary.parent.mkdir(parents=True, exist_ok=True)
         temporary.write_text(json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=1) + '\n',

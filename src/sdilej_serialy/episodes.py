@@ -379,6 +379,7 @@ class EpisodeSourceProvider:
         self.request_gate = request_gate
         self.audio_lock = audio_lock or threading.Lock()
         self.last_outcome = None
+        self.last_verdicts = []
         self.session_factory = session_factory
         self.czech_subtitle_fallback = czech_subtitle_fallback
         self.search_health = SearchHealth(circuit=search_circuit) if session_factory is not None else None
@@ -552,6 +553,7 @@ class EpisodeSourceProvider:
         # to selection; never downgrade around unresolved original metadata.
         video_fields = ('video_codec', 'width', 'height')
         if all(key in media for key in video_fields) and not any(media[key] for key in video_fields):
+            self._inspect_reason = 'no_video'
             return None
         if not all(media.get(key) for key in ('width', 'height', 'duration_sec')) or not detail.size_bytes:
             raise UnreadableOriginal('Original media metadata is incomplete', 'original_metadata')
@@ -563,9 +565,11 @@ class EpisodeSourceProvider:
             duration_sec=int(media.get("duration_sec") or detail.duration_sec or 0),
         )
         if not runtime_acceptable(episode, detail.duration_sec):
+            self._inspect_reason = 'runtime_mismatch'
             return None
         tier, evidence = episode_match(episode, detail.title)
         if tier not in (MatchTier.STRONG, MatchTier.SOLID) or not quality_acceptable(detail):
+            self._inspect_reason = 'name_mismatch' if tier not in (MatchTier.STRONG, MatchTier.SOLID) else 'low_quality'
             return None
         result = replace(detail, match_tier=tier, match_evidence=evidence)
         result._cache_fingerprint = fingerprint
@@ -625,6 +629,7 @@ class EpisodeSourceProvider:
 
     def discover(self, episode: Episode) -> Candidate | None:
         self.last_outcome = 'transient_search'
+        self.last_verdicts = []
         self.last_search_evidence = []
         deadline = time.monotonic() + self.discovery_timeout_seconds
         if time.monotonic() >= deadline:
@@ -684,7 +689,30 @@ class EpisodeSourceProvider:
                                       time.monotonic() + self.discovery_timeout_seconds,
                                       minimum_resolution=3)
 
-    def _select_originals(self, episode, candidates, deadline, *, minimum_resolution=0, complete_search=False):
+    def recheck_stored(self, episode: Episode, candidates: list[Candidate]) -> Candidate | None:
+        """Recheck files from the source registry without a search, in any accepted quality."""
+        return self._select_originals(episode, candidates,
+                                      time.monotonic() + self.discovery_timeout_seconds)
+
+    def _select_originals(self, episode, candidates, deadline, **options):
+        """Select the best Czech original; ``last_verdicts`` records every checked file.
+
+        The verdicts are public rows (no media URL) for the source registry:
+        which files were verified, matched without an audio check, rejected
+        with a reason, unreadable or gone from the source.
+        """
+        self._verdicts = {}
+        try:
+            return self._select_checked_originals(episode, candidates, deadline, **options)
+        finally:
+            self.last_verdicts = list(self._verdicts.values())
+
+    def _note(self, candidate, status, reason):
+        from .source_registry import verdict
+        self._verdicts[candidate.source_id] = verdict(candidate, status, reason)
+
+    def _select_checked_originals(self, episode, candidates, deadline, *, minimum_resolution=0,
+                                  complete_search=False):
         self.last_czech_absence = None
         self.last_outcome = 'transient_original'
         by_resolution: dict[int, list[Candidate]] = {}
@@ -698,7 +726,10 @@ class EpisodeSourceProvider:
                 if time.monotonic() >= deadline:
                     return None
                 try:
+                    self._inspect_reason = None
                     detail = self._inspect(episode, candidate)
+                    if detail is None:
+                        self._note(candidate, 'rejected', self._inspect_reason or 'not_accepted')
                     break
                 except (InvalidOriginal, MissingSourceDetail) as error:
                     if attempt == 1:
@@ -706,6 +737,8 @@ class EpisodeSourceProvider:
                             return None
                         exclusions.append(dict(error.evidence, confirmations=2,
                             checked_at=datetime.now(UTC).isoformat()))
+                        self._note(candidate, 'gone' if isinstance(error, MissingSourceDetail) else 'unreadable',
+                                   error.evidence.get('reason') or 'invalid_original')
                         detail = None
                         break
                     invalid_original = error.evidence
@@ -720,16 +753,19 @@ class EpisodeSourceProvider:
                         evidence = zero_original_evidence(self.session, candidate, deadline=deadline)
                         if evidence:
                             exclusions.append(evidence)
+                            self._note(candidate, 'unreadable', evidence.get('reason') or 'zero_original')
                             detail = None
                             break
                         _report_unresolved('original_unresolved', episode, candidate, error)
                         if isinstance(error, UnreadableOriginal) and self._unreadable_confirmed(
                                 episode, candidate, error.kind, exclusions):
+                            self._note(candidate, 'unreadable', error.kind)
                             skipped_unreadable = True
                             detail = None
                             break
                         return None
             if detail:
+                self._note(detail, 'matched', 'audio_unchecked')
                 by_resolution.setdefault(resolution_rank(detail.width, detail.height), []).append(detail)
         resolved: list[Candidate] = []
         self.last_outcome = 'inconclusive_audio'
@@ -777,6 +813,8 @@ class EpisodeSourceProvider:
                     # a lower-quality/larger Czech source is the best choice.
                     return None
                 if detail:
+                    czech = detail.language_tier == LanguageTier.CZECH_AUDIO
+                    self._note(detail, 'verified' if czech else 'rejected', 'czech_audio' if czech else 'non_czech_audio')
                     resolved.append(detail)
                     # Candidates in this resolution tier are ordered by size.
                     # All originals were inspected first, and every preceding

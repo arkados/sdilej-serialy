@@ -155,11 +155,16 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         self.lookup_view = None
         self.last_lookup = None
         self._lookup_reads: list[dict] = []
+        # identity -> {source_id: (size, reason)} of files the source registry
+        # rejected for good under the current rules; None disables the skip.
+        self.registry_rejections = None
+        self.last_registry_skipped = 0
 
     def fork_worker(self):
         worker = super().fork_worker()
         worker.search_memo = self.search_memo
         worker.lookup_view = self.lookup_view
+        worker.registry_rejections = self.registry_rejections
         return worker
 
     def _original_detail(self, candidate: Candidate, session: requests.Session | None = None) -> Candidate:
@@ -371,6 +376,26 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
     def revalidate_saved(self, episode: Episode, candidates: list[Candidate]) -> Candidate | None:
         candidates = [c for c in candidates if fastshare.is_fastshare(c)]
         return super().revalidate_saved(episode, candidates) if candidates else None
+
+    def recheck_stored(self, episode: Episode, candidates: list[Candidate]) -> Candidate | None:
+        candidates = [c for c in candidates if fastshare.is_fastshare(c)]
+        return super().recheck_stored(episode, candidates) if candidates else None
+
+    def _select_originals(self, episode, candidates, deadline, **options):
+        """Skip files the registry already rejected for this episode under the same rules.
+
+        The same file (id and byte size) is not probed or listened to again.
+        A changed file, a new matcher or audio revision checks it anew.
+        """
+        known = self.registry_rejections(episode.identity) if self.registry_rejections else {}
+        kept = [c for c in candidates if known.get(c.source_id, (object(),))[0] != c.size_bytes]
+        self.last_registry_skipped = len(candidates) - len(kept)
+        if candidates and not kept:
+            self.last_verdicts = []
+            reasons = {known[c.source_id][1] for c in candidates}
+            self.last_outcome = 'verified_non_czech' if 'non_czech_audio' in reasons else 'no_acceptable_original'
+            return None
+        return super()._select_originals(episode, kept, deadline, **options)
 
 
 PREPARATION_PATHS = {

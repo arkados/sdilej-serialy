@@ -540,6 +540,9 @@ def test_a_verified_series_pattern_returns_into_preparation(tmp_path, monkeypatc
     assert state['episodes']['1:1:5']['miss_class'] == 'pattern_found'
     saved = json.loads((tmp_path / lookup.LOOKUP_STATE).read_text())['series']['1']
     assert [(p['template'], p['episodes']) for p in saved['derived']['patterns']] == [('hundreds', 3)]
+    # The files the verified pattern names are stored for the next upload.
+    sources = json.loads((tmp_path / lookup.LOOKUP_STATE).read_text())['sources']
+    assert sources['1:1:5']['candidates']['fs-105']['naming'] == 'hundreds'
     # The pattern verified after the first miss already names the next episode.
     assert not seen[0].lookup_patterns and seen[1].lookup_patterns
     assert state['episodes']['1:1:6']['status'] == 'prepared'
