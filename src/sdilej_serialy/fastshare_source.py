@@ -11,6 +11,7 @@ such as GitHub runners, while the data host serves the session anywhere.
 from __future__ import annotations
 
 import os
+import threading
 import time
 from urllib.parse import urlsplit
 
@@ -21,6 +22,7 @@ from sdilej_serialy.media.models import Candidate, LanguageTier, MatchTier
 
 from dataclasses import replace
 
+from . import lookup
 from .episodes import EpisodeSourceProvider, episode_match, series_aliases, single_season
 from .models import Episode
 from .search_health import SearchUnavailable
@@ -39,6 +41,54 @@ MAX_SEASONLESS_PAGES = 1
 # Finding one known upload again by its file name needs few results.
 LOOKUP_PAGE_SIZE = 50
 MAX_LOOKUP_PAGES = 2
+# Result pages kept in memory for one run, shared by all workers.
+SEARCH_MEMO_LIMIT = 1500
+ACCEPTED = (MatchTier.STRONG, MatchTier.SOLID)
+
+
+class SearchMemo:
+    """One request per query form and page in a run, whichever worker asks.
+
+    Episodes of one series send the same bare-title query; the first worker
+    fetches a page, every other worker waits for it and reuses the result.
+    A failed request is not remembered.
+    """
+
+    def __init__(self, limit=SEARCH_MEMO_LIMIT):
+        self._lock = threading.Lock()
+        self._entries: dict = {}
+        self.limit = limit
+        self.hits = self.requests = 0
+
+    def get(self, key, compute):
+        while True:
+            with self._lock:
+                entry = self._entries.get(key)
+                owner = entry is None
+                if owner:
+                    entry = self._entries[key] = [threading.Event(), None]
+            if owner:
+                try:
+                    entry[1] = compute()
+                except BaseException:
+                    with self._lock:
+                        self._entries.pop(key, None)
+                    raise
+                finally:
+                    entry[0].set()
+                with self._lock:
+                    self.requests += 1
+                    while len(self._entries) > self.limit:
+                        oldest = next(iter(self._entries))
+                        if not self._entries[oldest][0].is_set():
+                            break
+                        del self._entries[oldest]
+                return entry[1], False
+            entry[0].wait()
+            if entry[1] is not None:
+                with self._lock:
+                    self.hits += 1
+                return entry[1], True
 
 
 def coded_queries(episode: Episode, title: str) -> list[tuple[str, int]]:
@@ -99,6 +149,23 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         super().__init__(*args, **kwargs)
         # file id -> data host from this worker's searches; hosts are public.
         self._data_hosts: dict[str, str] = {}
+        self.search_memo = SearchMemo()
+        # series_id -> read-only lookup snapshot, installed by the preparation
+        # coordinator. None disables the series-wide lookup.
+        self.lookup_view = None
+        self.last_lookup = None
+        self._lookup_reads: list[dict] = []
+        # identity -> {source_id: (size, reason)} of files the source registry
+        # rejected for good under the current rules; None disables the skip.
+        self.registry_rejections = None
+        self.last_registry_skipped = 0
+
+    def fork_worker(self):
+        worker = super().fork_worker()
+        worker.search_memo = self.search_memo
+        worker.lookup_view = self.lookup_view
+        worker.registry_rejections = self.registry_rejections
+        return worker
 
     def _original_detail(self, candidate: Candidate, session: requests.Session | None = None) -> Candidate:
         session = session or self.session
@@ -164,10 +231,25 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         self.last_search_evidence = trace[-12:]
         return candidates, pages, hosts
 
+    def _memo_search(self, term: str, page: int) -> tuple[list[Candidate], int]:
+        key = (fastshare.search_term(term).casefold(), page)
+        (rows, pages, hosts), cached = self.search_memo.get(key, lambda: self._api_search(term, page))
+        if cached:
+            self._data_hosts.update(hosts)
+            trace = getattr(self, 'last_search_evidence', [])
+            trace.append(dict(path=urlsplit(fastshare.API_URL).path, query_kind='api_search_shared', page=page,
+                              parsed_candidates=len(rows), total_pages=pages))
+            self.last_search_evidence = trace[-12:]
+        self._lookup_reads = [*self._lookup_reads[-199:], dict(page=page, rows=len(rows), shared=cached)]
+        # Callers set match fields; never let them leak into another worker's copy.
+        return [replace(row) for row in rows], pages
+
     def search(self, episode: Episode) -> list[Candidate]:
         candidates: dict[str, Candidate] = {}
         deadline = time.monotonic() + self.discovery_timeout_seconds
         searched: set[str] = set()
+        observed: dict[str, dict] = {}
+        title_pages: dict[str, int] = {}
         # Uploads indexed with a break after each accent ("tati nka") are
         # only worth the extra queries when the plain form found nothing.
         for form in (fastshare.search_term, fastshare.split_search_term):
@@ -192,17 +274,97 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
                         while page <= min(pages, page_limit):
                             if time.monotonic() >= deadline:
                                 raise fastshare.FastShareError('Search did not complete before the deadline')
-                            rows, pages, _ = self._api_search(term, page)
+                            rows, pages = self._memo_search(term, page)
                             for candidate in rows:
                                 tier, evidence = episode_match(episode, candidate.title)
                                 candidate.match_tier = tier
                                 candidate.match_evidence = evidence
-                                if tier in (MatchTier.STRONG, MatchTier.SOLID):
+                                if tier in ACCEPTED:
                                     candidates.setdefault(candidate.source_id, candidate)
+                                self._observe(episode, candidate, observed)
                             page += 1
+                        if page_limit == MAX_TITLE_PAGES and stage is coded_queries:
+                            title_pages[term] = pages
+        # discover() repeats an empty search once; the lookup runs once.
+        if self.lookup_view is not None and self.last_lookup is None:
+            if not candidates:
+                candidates = self._series_lookup(episode, deadline, observed, title_pages)
+            else:
+                self.last_lookup = self._lookup_result(episode, 'found', observed, {}, True, {})
         return list(candidates.values())
 
+    @staticmethod
+    def _observe(episode, candidate, observed):
+        if lookup.series_row(episode, candidate.title):
+            row = lookup.sanitize_row(candidate)
+            if row:
+                observed.setdefault(row['source_id'], row)
+
+    def _lookup_result(self, episode, outcome, observed, cursors, complete, detail):
+        return dict(revision=lookup.LOOKUP_REVISION, outcome=outcome, complete=complete,
+                    rows=list(observed.values())[:lookup.MAX_SERIES_ROWS], cursors=cursors,
+                    pages_read=len(self._lookup_reads),
+                    requests=sum(not r['shared'] for r in self._lookup_reads),
+                    detail={k: v for k, v in detail.items() if k != 'outcome'})
+
+    def _series_lookup(self, episode, deadline, observed, title_pages) -> dict[str, Candidate]:
+        """Look for the episode among every file its series has shown so far.
+
+        Rows seen for sibling episodes (this run or earlier runs) are matched
+        first; then the bare series title is read a few pages deeper from the
+        series cursor. Matching is the ordinary episode matcher.
+        """
+        view = self.lookup_view(episode.series_id) or {}
+        known = {r['source_id']: r for r in view.get('rows', ()) if lookup.safe_row(r)}
+        known.update(observed)
+        found: dict[str, Candidate] = {}
+
+        def consider(row):
+            tier, evidence = episode_match(episode, row['title'])
+            if tier in ACCEPTED and row['source_id'] not in found:
+                found[row['source_id']] = Candidate(**row, match_tier=tier,
+                                                    match_evidence=dict(evidence, lookup='series_rows'))
+
+        for row in known.values():
+            consider(row)
+        cursors, complete = {}, True
+        # Shortened titles ("Dr. House" of "Dr. House: ...") were not searched yet.
+        pending = dict(title_pages)
+        for title in lookup.harvest_terms(episode):
+            term = fastshare.search_term(title)
+            if term and term.casefold() not in {t.casefold() for t in pending}:
+                pending[term] = None
+        for term, total in pending.items():
+            if found:
+                break
+            cursor = (view.get('cursors') or {}).get(term.casefold()) or {}
+            page = max(int(cursor.get('next', 0)), MAX_TITLE_PAGES + 1 if total is not None else 1)
+            if total is None:
+                total = int(cursor.get('total', 1)) if cursor else 1
+            read = 0
+            while (page <= min(total, lookup.MAX_TERM_PAGES) and read < lookup.RESCUE_PAGES_PER_EPISODE
+                   and not found and time.monotonic() < deadline):
+                rows, total = self._memo_search(term, page)
+                read += 1
+                page += 1
+                for candidate in rows:
+                    self._observe(episode, candidate, observed)
+                    row = observed.get(candidate.source_id)
+                    if row:
+                        known[row['source_id']] = row
+                        consider(row)
+            cursors[term.casefold()] = dict(next=page, total=total)
+            complete = complete and page > min(total, lookup.MAX_TERM_PAGES)
+        if found:
+            self.last_lookup = self._lookup_result(episode, 'found', observed, cursors, complete, {})
+        else:
+            verdict = lookup.classify(episode, list(known.values()), complete=complete)
+            self.last_lookup = self._lookup_result(episode, verdict['outcome'], observed, cursors, complete, verdict)
+        return found
+
     def discover(self, episode: Episode) -> Candidate | None:
+        self.last_lookup = None
+        self._lookup_reads = []
         candidate = super().discover(episode)
         if candidate is not None and candidate.language_tier != LanguageTier.CZECH_AUDIO:
             # Foreign or Slovak audio needs a complete Czech-subtitle or Slovak
@@ -214,6 +376,26 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
     def revalidate_saved(self, episode: Episode, candidates: list[Candidate]) -> Candidate | None:
         candidates = [c for c in candidates if fastshare.is_fastshare(c)]
         return super().revalidate_saved(episode, candidates) if candidates else None
+
+    def recheck_stored(self, episode: Episode, candidates: list[Candidate]) -> Candidate | None:
+        candidates = [c for c in candidates if fastshare.is_fastshare(c)]
+        return super().recheck_stored(episode, candidates) if candidates else None
+
+    def _select_originals(self, episode, candidates, deadline, **options):
+        """Skip files the registry already rejected for this episode under the same rules.
+
+        The same file (id and byte size) is not probed or listened to again.
+        A changed file, a new matcher or audio revision checks it anew.
+        """
+        known = self.registry_rejections(episode.identity) if self.registry_rejections else {}
+        kept = [c for c in candidates if known.get(c.source_id, (object(),))[0] != c.size_bytes]
+        self.last_registry_skipped = len(candidates) - len(kept)
+        if candidates and not kept:
+            self.last_verdicts = []
+            reasons = {known[c.source_id][1] for c in candidates}
+            self.last_outcome = 'verified_non_czech' if 'non_czech_audio' in reasons else 'no_acceptable_original'
+            return None
+        return super()._select_originals(episode, kept, deadline, **options)
 
 
 PREPARATION_PATHS = {

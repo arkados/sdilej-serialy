@@ -1,0 +1,15 @@
+[Unit]
+Description=Analyse the FastShare lookup queue of sdilej-serialy with the local model
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# The agent clones the public repository into its own state directory and opens
+# proposal PRs with the gh login of the repository owner.
+Environment=PATH=%h/.config/pocitac/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+WorkingDirectory=%h/.local/state/sdilej-serialy-lookup-agent
+ExecStartPre=/usr/bin/mkdir -p %h/.local/state/sdilej-serialy-lookup-agent
+ExecStart=/bin/sh -c 'GH_TOKEN=$(gh auth token -u arkados) exec %h/.local/share/sdilej-serialy-lookup-agent/venv/bin/python -m sdilej_serialy.lookup_agent'
+TimeoutStartSec=1h
+Nice=10
