@@ -88,13 +88,13 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
     def _lookup_host(self, candidate: Candidate, session: requests.Session) -> str:
         """Find a saved upload again (e.g. at transfer time) by its file name."""
         identifier = fastshare.file_id(candidate)
-        term = fastshare.lookup_term(candidate)
-        page, pages = 1, 1
-        while term and page <= min(pages, MAX_LOOKUP_PAGES):
-            _, pages, hosts = self._api_search(term, page, session=session, page_size=LOOKUP_PAGE_SIZE)
-            if identifier in hosts:
-                return hosts[identifier]
-            page += 1
+        for term in fastshare.search_terms(fastshare.lookup_term(candidate)):
+            page, pages = 1, 1
+            while page <= min(pages, MAX_LOOKUP_PAGES):
+                _, pages, hosts = self._api_search(term, page, session=session, page_size=LOOKUP_PAGE_SIZE)
+                if identifier in hosts:
+                    return hosts[identifier]
+                page += 1
         # A deleted upload drops out of search; exclude this source only.
         raise MissingSourceDetail(candidate.source_id)
 
@@ -146,26 +146,32 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         candidates: dict[str, Candidate] = {}
         deadline = time.monotonic() + self.discovery_timeout_seconds
         searched: set[str] = set()
-        for title in series_aliases(episode):
-            if not title or not title.strip():
-                continue
-            for query, page_limit in ((f'{title} {episode.code}', MAX_CODE_PAGES), (title, MAX_TITLE_PAGES)):
-                # Aliases that differ only in accents are one API query.
-                if fastshare.search_term(query).casefold() in searched:
+        # Uploads indexed with a break after each accent ("tati nka") are
+        # only worth the extra queries when the plain form found nothing.
+        for form in (fastshare.search_term, fastshare.split_search_term):
+            if candidates:
+                break
+            for title in series_aliases(episode):
+                if not title or not title.strip():
                     continue
-                searched.add(fastshare.search_term(query).casefold())
-                page, pages = 1, 1
-                while page <= min(pages, page_limit):
-                    if time.monotonic() >= deadline:
-                        raise fastshare.FastShareError('Search did not complete before the deadline')
-                    rows, pages, _ = self._api_search(query, page)
-                    for candidate in rows:
-                        tier, evidence = episode_match(episode, candidate.title)
-                        candidate.match_tier = tier
-                        candidate.match_evidence = evidence
-                        if tier in (MatchTier.STRONG, MatchTier.SOLID):
-                            candidates.setdefault(candidate.source_id, candidate)
-                    page += 1
+                for query, page_limit in ((f'{title} {episode.code}', MAX_CODE_PAGES), (title, MAX_TITLE_PAGES)):
+                    # Aliases that differ only in accents are one API query.
+                    term = form(query)
+                    if not term or term.casefold() in searched:
+                        continue
+                    searched.add(term.casefold())
+                    page, pages = 1, 1
+                    while page <= min(pages, page_limit):
+                        if time.monotonic() >= deadline:
+                            raise fastshare.FastShareError('Search did not complete before the deadline')
+                        rows, pages, _ = self._api_search(term, page)
+                        for candidate in rows:
+                            tier, evidence = episode_match(episode, candidate.title)
+                            candidate.match_tier = tier
+                            candidate.match_evidence = evidence
+                            if tier in (MatchTier.STRONG, MatchTier.SOLID):
+                                candidates.setdefault(candidate.source_id, candidate)
+                        page += 1
         return list(candidates.values())
 
     def discover(self, episode: Episode) -> Candidate | None:

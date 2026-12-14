@@ -226,6 +226,12 @@ def original_url(host: str, identifier: str, session_hash: str) -> str:
 
 
 _APOSTROPHES = re.compile("['\u2019\u02bc`]")
+# Zero-width characters some uploads carry after every accented letter.
+INVISIBLE = re.compile('[\u00ad\u200b-\u200f\u2060\ufeff]')
+
+
+def _words(text: str) -> str:
+    return ' '.join(_APOSTROPHES.sub('', text).replace('.', ' ').split())
 
 
 def search_term(text: str) -> str:
@@ -237,10 +243,29 @@ def search_term(text: str) -> str:
     words only: a dot between words ("Dexter.Vzkriseni") or an apostrophe
     ("Grey's") finds nothing, so dots become spaces and apostrophes go.
     """
-    decomposed = unicodedata.normalize('NFKD', text or '')
-    folded = ''.join(c for c in decomposed if not unicodedata.combining(c))
-    words = _APOSTROPHES.sub('', folded).replace('.', ' ')
-    return ' '.join(words.split())
+    decomposed = unicodedata.normalize('NFKD', INVISIBLE.sub('', text or ''))
+    return _words(''.join(c for c in decomposed if not unicodedata.combining(c)))
+
+
+def split_search_term(text: str) -> str:
+    """The query for uploads indexed with a word break after each accent.
+
+    Some file names carry a zero-width space after every accented letter
+    ("Tatí\u200bnka"); the index splits the word there ("tati nka"), so
+    "Jak dostat tatinka do polepsovny" finds 0 files while
+    "Jak dostat tati nka do poleps ovny" finds the upload.
+    """
+    decomposed = unicodedata.normalize('NFKD', INVISIBLE.sub('', text or ''))
+    return _words(''.join(' ' if unicodedata.combining(c) else c for c in decomposed))
+
+
+def search_terms(text: str) -> list[str]:
+    """Every distinct query form to send for one title, plain form first."""
+    terms = []
+    for term in (search_term(text), split_search_term(text)):
+        if term and term.casefold() not in {t.casefold() for t in terms}:
+            terms.append(term)
+    return terms
 
 
 def lookup_term(candidate: Candidate) -> str:

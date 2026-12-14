@@ -52,7 +52,8 @@ def normalize(value: str) -> str:
     value = "".join(
         character
         for character in unicodedata.normalize("NFKD", value)
-        if not unicodedata.combining(character)
+        # Zero-width characters inside a word ("Zázrač\u200bná") are no break.
+        if not unicodedata.combining(character) and unicodedata.category(character) != "Cf"
     )
     value = NOISE_RE.sub(" ", value.casefold().replace('_', ' '))
     return re.sub(r"\s+", " ", re.sub(r"[\W_]+", " ", value)).strip()

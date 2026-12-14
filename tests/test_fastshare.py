@@ -9,6 +9,7 @@ from sdilej_serialy.fastshare_source import (FASTSHARE, SDILEJ, FastShareEpisode
                                              configured_source, preparation_path, source_kind)
 from sdilej_serialy.media import fastshare
 from sdilej_serialy.media.models import Candidate, LanguageTier, MatchTier
+from sdilej_serialy.episodes import episode_match
 from sdilej_serialy.models import Episode
 from sdilej_serialy.search_health import SearchCircuit, SearchUnavailable
 from sdilej_serialy.source_detail import MissingSourceDetail
@@ -179,7 +180,8 @@ def test_search_keeps_only_matching_episodes_and_caps_pagination(monkeypatch):
     provider, calls = provider_with_pages(pages, monkeypatch=monkeypatch)
     found = provider.search(EPISODE)
     assert {c.source_id for c in found} == {f'fs-{p}' for p in range(1, fastshare_source.MAX_CODE_PAGES + 1)}
-    for title in ('Naše planeta', 'Our Planet'):
+    # Queries are sent in the accent-free form the API matches.
+    for title in ('Nase planeta', 'Our Planet'):
         assert [p for q, p in calls if q == f'{title} S01E02'] == list(range(1, fastshare_source.MAX_CODE_PAGES + 1))
         assert [p for q, p in calls if q == title] == list(range(1, fastshare_source.MAX_TITLE_PAGES + 1))
 
@@ -337,3 +339,58 @@ def test_discovery_and_transfer_lookup_send_accent_free_queries_and_still_match_
     worker = ApiSession(OTHER_HASH, [api_row('26320949', filename='Zázračná planeta II - 05 Pláně.mkv')])
     provider.refresh(candidate('26320949', title='Zázračná planeta II - 05 Pláně.mkv'), session=worker)
     assert [q['term'] for q in worker.queries] == ['Zazracna planeta II - 05 Plane']
+
+
+SPLIT_NAME = 'Jak Dostat Tatí​nka Do Polepš​ovny S01E01.mp4'
+
+
+class TermApiSession(ApiSession):
+    """Finds rows only for the exact terms the live index answers."""
+
+    def __init__(self, value, rows_by_term):
+        super().__init__(value, [])
+        self.rows_by_term = rows_by_term
+
+    def get(self, url, params=None, **kwargs):
+        self.rows = self.rows_by_term.get(params['term'], [])
+        return super().get(url, params=params, **kwargs)
+
+
+def test_split_search_term_breaks_words_where_the_index_split_an_accented_letter():
+    # fs-35773650 "Jak Dostat Tatí​nka Do Polepš​ovny_1978​_.mp4" is found
+    # live only by "Jak dostat tati nka do poleps ovny"; the folded query finds 0.
+    assert fastshare.search_terms('Jak dostat tatínka do polepšovny') == [
+        'Jak dostat tatinka do polepsovny', 'Jak dostat tati nka do poleps ovny']
+    assert fastshare.search_terms('Dexter Resurrection S02E07') == ['Dexter Resurrection S02E07']
+    assert fastshare.search_term('Tatí​nka') == 'Tatinka'
+
+
+def test_split_word_upload_matches_the_episode_after_invisible_characters_are_dropped():
+    episode = Episode(1, 996, 'Jak dostat tatínka do polepšovny', 'Jak dostat tatinka do polepsovny', 1, 1)
+    assert episode_match(episode, SPLIT_NAME)[0] == MatchTier.STRONG
+
+
+def test_discovery_retries_with_split_words_only_when_the_folded_queries_find_nothing():
+    episode = Episode(1, 996, 'Jak dostat tatínka do polepšovny', 'Jak dostat tatinka do polepsovny', 1, 1)
+    row = api_row('35773650', filename=SPLIT_NAME)
+    session = TermApiSession(HASH, {'Jak dostat tati nka do poleps ovny S01E01': [row]})
+    provider = FastShareEpisodeProvider(session, detector=object(), request_gap_seconds=0)
+    assert [c.source_id for c in provider.search(episode)] == ['fs-35773650']
+    assert [q['term'] for q in session.queries] == [
+        'Jak dostat tatinka do polepsovny S01E01', 'Jak dostat tatinka do polepsovny',
+        'Jak dostat tati nka do poleps ovny S01E01', 'Jak dostat tati nka do poleps ovny']
+    # A folded hit needs no split queries.
+    session = TermApiSession(HASH, {'Jak dostat tatinka do polepsovny S01E01': [row]})
+    FastShareEpisodeProvider(session, detector=object(), request_gap_seconds=0).search(episode)
+    assert [q['term'] for q in session.queries] == [
+        'Jak dostat tatinka do polepsovny S01E01', 'Jak dostat tatinka do polepsovny']
+
+
+def test_transfer_lookup_finds_a_split_word_upload_again():
+    row = api_row('35773650', filename=SPLIT_NAME)
+    worker = TermApiSession(OTHER_HASH, {'Jak Dostat Tati nka Do Poleps ovny S01E01': [row]})
+    provider = FastShareEpisodeProvider(ApiSession(HASH, []), detector=object(), request_gap_seconds=0)
+    refreshed = provider.refresh(candidate('35773650', title=SPLIT_NAME), session=worker)
+    assert [q['term'] for q in worker.queries] == [
+        'Jak Dostat Tatinka Do Polepsovny S01E01', 'Jak Dostat Tati nka Do Poleps ovny S01E01']
+    assert 'id=35773650' in refreshed.download_url
