@@ -114,7 +114,7 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         if session is None:
             self._wait_for_request()
         active = session or self.session
-        params = dict(process='search', pagination=page_size, term=query, adult=0,
+        params = dict(process='search', pagination=page_size, term=fastshare.search_term(query), adult=0,
                       hash=fastshare.session_hash(active))
         if page > 1:
             params['page'] = page
@@ -145,10 +145,15 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
     def search(self, episode: Episode) -> list[Candidate]:
         candidates: dict[str, Candidate] = {}
         deadline = time.monotonic() + self.discovery_timeout_seconds
+        searched: set[str] = set()
         for title in series_aliases(episode):
             if not title or not title.strip():
                 continue
             for query, page_limit in ((f'{title} {episode.code}', MAX_CODE_PAGES), (title, MAX_TITLE_PAGES)):
+                # Aliases that differ only in accents are one API query.
+                if fastshare.search_term(query).casefold() in searched:
+                    continue
+                searched.add(fastshare.search_term(query).casefold())
                 page, pages = 1, 1
                 while page <= min(pages, page_limit):
                     if time.monotonic() >= deadline:

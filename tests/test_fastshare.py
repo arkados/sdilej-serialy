@@ -300,3 +300,22 @@ def test_supervisor_ignores_sdilej_cooldown_for_fastshare_discovery(tmp_path, mo
     assert supervise.decision('source', enabled=True, runs=[], now=now,
                               source_resume_at=supervise.discovery_resume_at(tmp_path, 'test', now, FASTSHARE)
                               )['action'] == 'dispatch'
+
+
+def test_search_terms_are_accent_free_because_the_api_finds_nothing_with_diacritics():
+    assert fastshare.search_term('Zázračná planeta  S01E05') == 'Zazracna planeta S01E05'
+    assert fastshare.search_term('Místo činu Mnichov - 15. Amnézie') == 'Misto cinu Mnichov - 15. Amnezie'
+    assert fastshare.search_term('나를 충전해줘') == fastshare.search_term('나를 충전해줘')  # non-Latin stays searchable
+
+
+def test_discovery_and_transfer_lookup_send_accent_free_queries_and_still_match_accented_titles():
+    episode = Episode(1, 998, 'Zázračná planeta', 'Zazracna planeta', 1, 5)
+    session = ApiSession(HASH, [api_row(filename='Zazracna planeta S01E05 Plane CZ.mkv')])
+    provider = FastShareEpisodeProvider(session, detector=object(), request_gap_seconds=0)
+    found = provider.search(episode)
+    assert [c.source_id for c in found] == ['fs-7009134']
+    # Aliases differing only in accents are one query each, never re-sent.
+    assert [q['term'] for q in session.queries] == ['Zazracna planeta S01E05', 'Zazracna planeta']
+    worker = ApiSession(OTHER_HASH, [api_row('26320949', filename='Zázračná planeta II - 05 Pláně.mkv')])
+    provider.refresh(candidate('26320949', title='Zázračná planeta II - 05 Pláně.mkv'), session=worker)
+    assert [q['term'] for q in worker.queries] == ['Zazracna planeta II - 05 Plane']

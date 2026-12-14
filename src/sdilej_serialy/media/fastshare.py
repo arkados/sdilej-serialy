@@ -11,6 +11,7 @@ from __future__ import annotations
 import html as html_lib
 import mimetypes
 import re
+import unicodedata
 from urllib.parse import parse_qs, quote, urlsplit
 
 import requests
@@ -222,6 +223,17 @@ def original_url(host: str, identifier: str, session_hash: str) -> str:
     if not _SESSION_RE.fullmatch(session_hash or ''):
         raise FastShareError('FastShare session hash is not valid')
     return f'https://{host}/download.php?id={identifier}&session={session_hash}'
+
+
+def search_term(text: str) -> str:
+    """The form of a query the FastShare API can match.
+
+    The API compares accent-free text: a query with Czech diacritics returns
+    nothing even for an upload named exactly that way ("Zázračná planeta"
+    finds 0 files, "Zazracna planeta" over a hundred).
+    """
+    decomposed = unicodedata.normalize('NFKD', text or '')
+    return ' '.join(''.join(c for c in decomposed if not unicodedata.combining(c)).split())
 
 
 def lookup_term(candidate: Candidate) -> str:
