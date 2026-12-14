@@ -1,18 +1,17 @@
 """FastShare.cz login, catalogue search and authenticated original links.
 
 FastShare authenticates with one ``FASTSHARE`` cookie. Its KODI search API
-needs the same session hash, and every detail page contains a per-session
-stream link (``download.php?...&stream=1&session=<hash>``) to the original
-file. These links are credentials: they may be used for range requests and
-media probes in memory only and must never be persisted or logged.
+needs the same session hash and names the data host of each upload. The
+original is read from ``https://<data host>/download.php?id=<id>&session=<hash>``.
+These links are credentials: they may be used for range requests and media
+probes in memory only and must never be persisted or logged.
 """
 from __future__ import annotations
 
 import html as html_lib
 import mimetypes
 import re
-from dataclasses import replace
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 import requests
 from bs4 import BeautifulSoup
@@ -20,7 +19,6 @@ from bs4 import BeautifulSoup
 from sdilej_serialy.media.models import Candidate
 from sdilej_serialy.media.ranking import infer_video_codec
 from sdilej_serialy.media.sdilej import SdilejError
-from sdilej_serialy.source_detail import MissingSourceDetail
 
 BASE_URL = 'https://fastshare.cloud'
 ACCOUNT_URL = 'https://fastshare.cz/user'
@@ -32,7 +30,6 @@ SOURCE_PREFIX = 'fs-'
 USER_AGENT = ('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 '
               '(KHTML, like Gecko) Chrome/131.0 Safari/537.36')
 LOGGED_IN_MARKER = 'Odhlásit'
-DELETED_MARKER = 'Tento soubor již není dostupný'
 RESOLUTIONS = {'4320p': (7680, 4320), '2160p': (3840, 2160), '1440p': (2560, 1440),
                '1080p': (1920, 1080), '720p': (1280, 720), '576p': (1024, 576),
                '540p': (960, 540), '480p': (854, 480), '360p': (640, 360)}
@@ -158,6 +155,7 @@ def candidate_from_api(row: dict, *, query: str | None = None) -> Candidate | No
         duration = int((row.get('duration') or {}).get('value') or 0) or None
     except (TypeError, ValueError):
         duration = None
+    duration = duration or parse_clock(row.get('duration_f'))
     width, height = parse_resolution(row.get('resolution'))
     title = html_lib.unescape(title)
     return Candidate(source_id=SOURCE_PREFIX + identifier, url=detail_url(identifier, slug), title=title,
@@ -166,7 +164,9 @@ def candidate_from_api(row: dict, *, query: str | None = None) -> Candidate | No
                      mime_type=mimetypes.guess_type(title)[0])
 
 
-def parse_search_payload(payload: dict, *, query: str | None = None) -> tuple[list[Candidate], int]:
+def parse_search_payload(payload: dict, *, query: str | None = None
+                         ) -> tuple[list[Candidate], int, dict[str, str]]:
+    """Candidates with a known data host, total pages and file id -> data host."""
     search = (payload or {}).get('search')
     if not isinstance(search, dict):
         raise FastShareError('FastShare search response is malformed')
@@ -179,58 +179,53 @@ def parse_search_payload(payload: dict, *, query: str | None = None) -> tuple[li
         pages = int(search.get('total_pages') or 0)
     except (TypeError, ValueError):
         pages = 0
-    candidates = [c for c in (candidate_from_api(r, query=query) for r in files if isinstance(r, dict)) if c]
-    return candidates, pages
+    candidates, hosts = [], {}
+    for row in files:
+        candidate = candidate_from_api(row, query=query) if isinstance(row, dict) else None
+        host = data_host(row) if candidate else None
+        if candidate and host:
+            candidates.append(candidate)
+            hosts[file_id(candidate)] = host
+    return candidates, pages, hosts
 
 
-def _download_params(url: str, hosts: re.Pattern) -> tuple[str, dict[str, str]] | None:
-    parts = urlsplit(url or '')
-    if parts.scheme != 'https' or not hosts.fullmatch(parts.hostname or '') or parts.path != '/download.php':
-        return None
-    return parts.hostname, dict(item.split('=', 1) for item in parts.query.split('&') if '=' in item)
+def data_host(row: dict) -> str | None:
+    """The data host serving one API search row's original, or None.
 
-
-def original_link(html_text: str, identifier: str, session_hash: str) -> str | None:
-    """Return the session-bound URL of the uploaded original, never a transcode.
-
-    The player ``<source>`` may point at a streaming host serving a re-encoded
-    MP4 (MKV uploads), and 4K pages have no player at all. The original is the
-    page's plain download link on a data host; FastShare accepts the login
-    session hash as a query parameter there, so ffprobe, ffmpeg and the relay
-    can read ranges without cookies. The result is a credential: keep it in
-    memory only.
+    The detail web page shows download links only to visitors from some
+    countries (a GitHub runner sees none), but the data host serves an
+    authenticated session from anywhere. The API's own URL is reduced to its
+    validated host; the URL itself is never retained.
     """
-    if not _SESSION_RE.fullmatch(session_hash or ''):
+    parts = urlsplit(str(row.get('download_url') or ''))
+    try:
+        query = parse_qs(parts.query)
+    except ValueError:
         return None
-    for node in BeautifulSoup(html_text, 'html.parser').select('a[href]'):
-        found = _download_params(node.get('href'), _DATA_HOST_RE)
-        if found and found[1].get('id') == identifier and 'stream' not in found[1]:
-            return f'https://{found[0]}/download.php?id={identifier}&session={session_hash}'
-    return None
+    if (parts.scheme != 'https' or not _DATA_HOST_RE.fullmatch(parts.hostname or '')
+            or parts.path != '/download.php' or query.get('id') != [str(row.get('id') or '')]):
+        return None
+    return parts.hostname
 
 
-def parse_detail_html(html_text: str, candidate: Candidate, *, session_hash: str) -> Candidate:
-    """Attach the original's per-session download URL to a stable search candidate."""
-    identifier = file_id(candidate)
-    if LOGGED_IN_MARKER not in html_text:
-        raise FastShareError('FastShare session is not logged in')
-    url = original_link(html_text, identifier, session_hash)
-    if not url and DELETED_MARKER in html_text:
-        # Search keeps deleted uploads for a while; confirm and exclude only them.
-        raise MissingSourceDetail(candidate.source_id)
-    if not url:
-        raise FastShareError('Authenticated FastShare original link is unavailable')
-    soup = BeautifulSoup(html_text, 'html.parser')
-    heading = soup.select_one('h1[title]') or soup.select_one('h1')
-    filename = ((heading.get('title') or heading.get_text(' ', strip=True)).strip()
-                if heading else '') or candidate.title
-    text = soup.get_text(' ', strip=True)
-    resolution = re.search(r'Rozlišení\s*:\s*(\d{2,5}\s*x\s*\d{2,5})', text, re.I)
-    duration = re.search(r'Délka\s*:\s*((?:\d{1,2}:)?\d{1,2}:\d{2})', text, re.I)
-    width, height = parse_resolution(resolution.group(1)) if resolution else (0, 0)
-    return replace(candidate, title=filename, filename=filename,
-                   duration_sec=(parse_clock(duration.group(1)) if duration else None) or candidate.duration_sec,
-                   width=width or candidate.width, height=height or candidate.height,
-                   video_codec=infer_video_codec(filename) or candidate.video_codec,
-                   mime_type=mimetypes.guess_type(filename)[0] or 'application/octet-stream',
-                   download_url=url, sample_url=url)
+def original_url(host: str, identifier: str, session_hash: str) -> str:
+    """The session-bound URL of the uploaded original, never a transcode.
+
+    The player ``<source>`` may be a re-encoded MP4 (MKV uploads), and 4K
+    pages have no player. The data host's ``download.php`` serves the original
+    and accepts the login session hash as a query parameter, so ffprobe,
+    ffmpeg and the relay can read ranges without cookies. The result is a
+    credential: keep it in memory only.
+    """
+    if not _DATA_HOST_RE.fullmatch(host or '') or not str(identifier).isdigit():
+        raise FastShareError('FastShare data host is not valid')
+    if not _SESSION_RE.fullmatch(session_hash or ''):
+        raise FastShareError('FastShare session hash is not valid')
+    return f'https://{host}/download.php?id={identifier}&session={session_hash}'
+
+
+def lookup_term(candidate: Candidate) -> str:
+    """An API search term that finds this upload again by its file name."""
+    name = (candidate.filename or candidate.title or '').strip()
+    stem, dot, extension = name.rpartition('.')
+    return stem if dot and stem and 1 <= len(extension) <= 4 and extension.isalnum() else name

@@ -22,75 +22,69 @@ def candidate(identifier='7009134', title='Planet.Earth.II.2016.S01E06.1080p.mkv
     return Candidate(source_id=f'fs-{identifier}', url=f'https://fastshare.cloud/{identifier}/file.mkv', title=title)
 
 
-def detail_page(identifier='7009134', *, player=True, data_host='data4.fastshare.cloud', extra=''):
-    source = (f'<video id="player"><source src="https://stream3.fastshare.cloud/download.php?id={identifier}'
-              f'&stream=1&session={HASH}&file.mkv&enc=enc_{identifier}_c164bdbf.mp4" type="video/mp4"></video>'
-              if player else '')
-    return f'''<html><body><a href="/user">Odhlásit se</a>
-    <h1 title="Our.Planet.2019.S01E02.1080p.mkv">Our.Planet.2019.S01E02...</h1>{source}{extra}
-    <a href="http://{data_host}/download.php?id={identifier}&file.mkv">RYCHLÉ STAŽENÍ</a>
-    <a href="https://{data_host}/download.php?id={identifier}&file.mkv">RYCHLÉ STAŽENÍ</a>
-    <p>Rozlišení: 1920x1080 Délka: 53:40 Audio stopy: česky</p></body></html>'''
+def api_row(identifier='7009134', *, host='data4.fastshare.cloud', filename='Our.Planet.2019.S01E02.1080p.mkv'):
+    return {'id': identifier, 'filename': filename, 'url': 'our-planet-s01e02.mkv',
+            'download_url': f'https://{host}/download.php?id={identifier}',
+            'data': {'unit': 'B', 'value': '1938027638'}, 'resolution': '1920x1080',
+            'duration_f': '53:40', 'duration': {'unit': 's', 'value': '3220'}}
 
 
-def test_original_is_the_data_host_download_never_the_transcoded_player_stream():
-    detail = fastshare.parse_detail_html(detail_page(), candidate(), session_hash=OTHER_HASH)
-    # MKV players stream a re-encoded MP4 (HTTP 402 for some files); the relay
-    # must read the uploaded original, bound to the session that fetched it.
-    assert detail.download_url == f'https://data4.fastshare.cloud/download.php?id=7009134&session={OTHER_HASH}'
-    assert detail.sample_url == detail.download_url
-    assert (detail.title, detail.width, detail.height, detail.duration_sec) == (
+def test_original_is_built_from_the_api_data_host_never_a_web_page_or_player():
+    # The detail page hides download links from foreign visitors (a GitHub
+    # runner saw neither links nor a player), and MKV players stream a
+    # re-encoded MP4. The data host serves the authenticated original anywhere.
+    rows, pages, hosts = fastshare.parse_search_payload({'search': {'total_pages': 1, 'file': [
+        api_row(), api_row('13411377', host='data.fastshare.cloud')]}})
+    assert hosts == {'7009134': 'data4.fastshare.cloud', '13411377': 'data.fastshare.cloud'}
+    assert fastshare.original_url(hosts['7009134'], '7009134', OTHER_HASH) == (
+        f'https://data4.fastshare.cloud/download.php?id=7009134&session={OTHER_HASH}')
+    assert (rows[0].title, rows[0].width, rows[0].height, rows[0].duration_sec) == (
         'Our.Planet.2019.S01E02.1080p.mkv', 1920, 1080, 3220)
-    assert detail.mime_type == 'video/matroska'
 
 
-def test_page_without_player_still_yields_the_original_on_an_unnumbered_data_host():
-    page = detail_page('13411377', player=False, data_host='data.fastshare.cloud')
-    detail = fastshare.parse_detail_html(page, candidate('13411377'), session_hash=HASH)
-    assert detail.download_url == f'https://data.fastshare.cloud/download.php?id=13411377&session={HASH}'
-
-
-@pytest.mark.parametrize('page,session_hash', [
-    (detail_page('999'), HASH),                                      # links of another file
-    (detail_page(data_host='data4.fastshare.cloud.evil.test'), HASH),  # foreign host
-    (detail_page(), 'not-a-hash'),                                   # no usable session
-    (detail_page().replace('https://data4', 'http://data4'), HASH),  # plaintext only
+@pytest.mark.parametrize('row', [
+    api_row(host='data4.fastshare.cloud.evil.test'),                                      # foreign host
+    dict(api_row(), download_url='http://data4.fastshare.cloud/download.php?id=7009134'),  # plaintext
+    dict(api_row(), download_url='https://data4.fastshare.cloud/download.php?id=999'),     # another file
+    dict(api_row(), download_url='https://stream3.fastshare.cloud/download.php?id=7009134'),  # transcode host
+    dict(api_row(), download_url=None),
 ])
-def test_original_link_requires_matching_file_https_data_host_and_session(page, session_hash):
+def test_rows_without_a_valid_data_host_for_the_same_file_are_dropped(row):
+    rows, _, hosts = fastshare.parse_search_payload({'search': {'file': [row]}})
+    assert rows == [] and hosts == {}
+
+
+@pytest.mark.parametrize('host,identifier,session_hash', [
+    ('evil.test', '7009134', HASH), ('data4.fastshare.cloud', '70x', HASH),
+    ('data4.fastshare.cloud', '7009134', 'not-a-hash')])
+def test_original_url_requires_data_host_numeric_id_and_session(host, identifier, session_hash):
     with pytest.raises(fastshare.FastShareError):
-        fastshare.parse_detail_html(page, candidate(), session_hash=session_hash)
-
-
-def test_deleted_upload_still_listed_by_search_is_a_missing_detail_for_that_source():
-    page = '<a>Odhlásit se</a><h1>Tento soubor již není dostupný</h1>'
-    with pytest.raises(MissingSourceDetail) as error:
-        fastshare.parse_detail_html(page, candidate(), session_hash=HASH)
-    assert error.value.evidence['source_id'] == 'fs-7009134'
-
-
-def test_logged_out_detail_is_rejected():
-    with pytest.raises(fastshare.FastShareError, match='not logged in'):
-        fastshare.parse_detail_html(detail_page().replace('Odhlásit se', ''), candidate(), session_hash=HASH)
+        fastshare.original_url(host, identifier, session_hash)
 
 
 def test_search_payload_keeps_stable_detail_urls_and_drops_api_download_links():
     payload = {'search': {'total_pages': 3, 'file': [
-        {'id': '7009134', 'filename': 'Planet &amp; Earth S01E06.mkv', 'url': 'planet-earth-s01e06.mkv',
-         'download': f'https://data4.fastshare.cloud/download.php?id=7009134&session={HASH}',
-         'data': {'value': '1938027638'}, 'resolution': '1080p', 'duration': {'value': '3519'}},
+        dict(api_row(filename='Planet &amp; Earth S01E06.mkv'), url='planet-earth-s01e06.mkv',
+             resolution='1080p', duration={'value': '3519'}),
         {'id': 'x', 'filename': 'bad', 'url': 'bad'},
     ]}}
-    rows, pages = fastshare.parse_search_payload(payload, query='q')
+    rows, pages, _ = fastshare.parse_search_payload(payload, query='q')
     assert pages == 3 and len(rows) == 1
     row = rows[0]
     assert (row.source_id, row.url, row.title) == (
         'fs-7009134', 'https://fastshare.cloud/7009134/planet-earth-s01e06.mkv', 'Planet & Earth S01E06.mkv')
     assert (row.size_bytes, row.width, row.height, row.duration_sec) == (1938027638, 1920, 1080, 3519)
-    assert HASH not in json.dumps(row.to_dict())
-    single, _ = fastshare.parse_search_payload({'search': {'file': payload['search']['file'][0]}})
+    assert 'download.php' not in json.dumps(row.to_dict())
+    single, _, _ = fastshare.parse_search_payload({'search': {'file': payload['search']['file'][0]}})
     assert [c.source_id for c in single] == ['fs-7009134']
     with pytest.raises(fastshare.FastShareError):
         fastshare.parse_search_payload({'error': 'x'})
+
+
+def test_lookup_term_is_the_file_name_without_its_extension():
+    # The API finds an upload by its name; a name with the extension finds nothing.
+    assert fastshare.lookup_term(candidate(title='Our planet (2019) s01e01 CZ.mkv')) == 'Our planet (2019) s01e01 CZ'
+    assert fastshare.lookup_term(candidate(title='Our planet s01e01 v1.0 CZ')) == 'Our planet s01e01 v1.0 CZ'
 
 
 @pytest.mark.parametrize('html,expected', [
@@ -173,7 +167,7 @@ def provider_with_pages(pages, *, monkeypatch):
 
     def search(query, page):
         calls.append((query, page))
-        return pages(query, page), 99
+        return pages(query, page), 99, {}
     monkeypatch.setattr(provider, '_api_search', search)
     return provider, calls
 
@@ -202,14 +196,46 @@ def test_rate_limited_search_records_endpoint_without_session_hash():
     assert HASH not in json.dumps(circuit.snapshot(), default=str)
 
 
-def test_detail_link_uses_the_session_that_fetched_the_page(monkeypatch):
+class ApiSession(requests.Session):
+    """Answers FastShare API searches; any web page request is a test failure."""
+
+    def __init__(self, value, rows):
+        super().__init__()
+        self.cookies.set('FASTSHARE', value, domain='fastshare.cz')
+        self.rows, self.queries = rows, []
+
+    def get(self, url, params=None, **kwargs):
+        assert url == fastshare.API_URL, 'detail pages are not used for originals'
+        self.queries.append(dict(params))
+        response = requests.Response()
+        response.status_code = 200
+        response._content = json.dumps({'search': {'total_pages': 1, 'file': self.rows}}).encode()
+        return response
+
+
+def test_inspection_uses_the_host_from_this_workers_search_without_a_page_request():
+    session = ApiSession(HASH, [api_row()])
+    provider = FastShareEpisodeProvider(session, detector=object(), request_gap_seconds=0)
+    provider._api_search('Our Planet S01E02', 1)
+    detail = provider._original_detail(candidate())
+    assert detail.download_url == f'https://data4.fastshare.cloud/download.php?id=7009134&session={HASH}'
+    assert detail.sample_url == detail.download_url and len(session.queries) == 1
+
+
+def test_transfer_refresh_finds_the_saved_upload_by_name_with_the_workers_own_session():
     provider = FastShareEpisodeProvider(logged_in_session(), detector=object(), request_gap_seconds=0)
-    other = logged_in_session(OTHER_HASH)
-    page = requests.Response()
-    page.status_code, page._content = 200, detail_page().encode()
-    other.get = lambda *a, **k: page
-    fresh = provider.refresh(candidate(), session=other)
-    assert fresh.download_url.endswith(f'session={OTHER_HASH}')
+    other = ApiSession(OTHER_HASH, [api_row('5'), api_row()])
+    fresh = provider.refresh(candidate(title='Our.Planet.2019.S01E02.1080p.mkv'), session=other)
+    assert fresh.download_url == f'https://data4.fastshare.cloud/download.php?id=7009134&session={OTHER_HASH}'
+    assert [(q['term'], q['hash']) for q in other.queries] == [('Our.Planet.2019.S01E02.1080p', OTHER_HASH)]
+
+
+def test_upload_no_longer_listed_is_a_missing_detail_for_that_source_only():
+    provider = FastShareEpisodeProvider(logged_in_session(), detector=object(), request_gap_seconds=0)
+    other = ApiSession(HASH, [api_row('5')])
+    with pytest.raises(MissingSourceDetail) as error:
+        provider.refresh(candidate(), session=other)
+    assert error.value.evidence['source_id'] == 'fs-7009134'
 
 
 @pytest.mark.parametrize('tier,expected', [(LanguageTier.CZECH_AUDIO, 'fs-1'), (LanguageTier.FOREIGN_AUDIO, None), (LanguageTier.SLOVAK_AUDIO, None)])

@@ -3,8 +3,10 @@
 Search uses the FastShare JSON API. Every candidate is then held to the same
 rules as a Sdilej source: exact series/episode identity, runtime, original
 size read from the media endpoint, ffprobe metadata and Whisper-verified
-Czech audio. Only a stable public detail URL is persisted; the per-session
-stream link is rebuilt from the detail page before each probe or transfer.
+Czech audio. Only a stable public detail URL is persisted. The per-session
+link to the original is built from the data host the API names, never from
+the detail web page: that page hides download links from foreign visitors
+such as GitHub runners, while the data host serves the session anywhere.
 """
 from __future__ import annotations
 
@@ -17,9 +19,12 @@ import requests
 from sdilej_serialy.media import fastshare
 from sdilej_serialy.media.models import Candidate, LanguageTier, MatchTier
 
+from dataclasses import replace
+
 from .episodes import EpisodeSourceProvider, episode_match, series_aliases
 from .models import Episode
 from .search_health import SearchUnavailable
+from .source_detail import MissingSourceDetail
 
 FASTSHARE = 'fastshare'
 SDILEJ = 'sdilej'
@@ -28,6 +33,9 @@ SEARCH_PAGE_SIZE = 200
 # relevance-ranked fallback for alternative numbering; bound its cost.
 MAX_CODE_PAGES = 5
 MAX_TITLE_PAGES = 2
+# Finding one known upload again by its file name needs few results.
+LOOKUP_PAGE_SIZE = 50
+MAX_LOOKUP_PAGES = 2
 
 
 def source_kind(source) -> str:
@@ -65,8 +73,30 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         factory = lambda: login_with_retry(email, password)
         return cls(factory(), session_factory=factory, **kwargs)
 
-    def _parse_detail(self, html_text: str, candidate: Candidate, session: requests.Session) -> Candidate:
-        return fastshare.parse_detail_html(html_text, candidate, session_hash=fastshare.session_hash(session))
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # file id -> data host from this worker's searches; hosts are public.
+        self._data_hosts: dict[str, str] = {}
+
+    def _original_detail(self, candidate: Candidate, session: requests.Session | None = None) -> Candidate:
+        session = session or self.session
+        identifier = fastshare.file_id(candidate)
+        host = self._data_hosts.get(identifier) or self._lookup_host(candidate, session)
+        url = fastshare.original_url(host, identifier, fastshare.session_hash(session))
+        return replace(candidate, download_url=url, sample_url=url)
+
+    def _lookup_host(self, candidate: Candidate, session: requests.Session) -> str:
+        """Find a saved upload again (e.g. at transfer time) by its file name."""
+        identifier = fastshare.file_id(candidate)
+        term = fastshare.lookup_term(candidate)
+        page, pages = 1, 1
+        while term and page <= min(pages, MAX_LOOKUP_PAGES):
+            _, pages, hosts = self._api_search(term, page, session=session, page_size=LOOKUP_PAGE_SIZE)
+            if identifier in hosts:
+                return hosts[identifier]
+            page += 1
+        # A deleted upload drops out of search; exclude this source only.
+        raise MissingSourceDetail(candidate.source_id)
 
     def _wait_for_request(self):
         if self.search_health is not None:
@@ -78,14 +108,18 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
             if delay > 0:
                 time.sleep(delay)
 
-    def _api_search(self, query: str, page: int) -> tuple[list[Candidate], int]:
-        self._wait_for_request()
-        params = dict(process='search', pagination=SEARCH_PAGE_SIZE, term=query, adult=0,
-                      hash=fastshare.session_hash(self.session))
+    def _api_search(self, query: str, page: int, *, session: requests.Session | None = None,
+                    page_size: int = SEARCH_PAGE_SIZE) -> tuple[list[Candidate], int, dict[str, str]]:
+        # An upload worker's own session is not paced by the discovery gate.
+        if session is None:
+            self._wait_for_request()
+        active = session or self.session
+        params = dict(process='search', pagination=page_size, term=query, adult=0,
+                      hash=fastshare.session_hash(active))
         if page > 1:
             params['page'] = page
         try:
-            response = self.session.get(fastshare.API_URL, params=params, timeout=45)
+            response = active.get(fastshare.API_URL, params=params, timeout=45)
             response.raise_for_status()
             payload = response.json()
         except requests.RequestException as error:
@@ -100,12 +134,13 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
             raise fastshare.FastShareError('FastShare search returned no JSON') from error
         finally:
             self._last_request = time.monotonic()
-        candidates, pages = fastshare.parse_search_payload(payload, query=query)
+        candidates, pages, hosts = fastshare.parse_search_payload(payload, query=query)
+        self._data_hosts.update(hosts)
         trace = getattr(self, 'last_search_evidence', [])
         trace.append(dict(path=urlsplit(fastshare.API_URL).path, query_kind='api_search', page=page,
                           parsed_candidates=len(candidates), total_pages=pages))
         self.last_search_evidence = trace[-12:]
-        return candidates, pages
+        return candidates, pages, hosts
 
     def search(self, episode: Episode) -> list[Candidate]:
         candidates: dict[str, Candidate] = {}
@@ -118,7 +153,7 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
                 while page <= min(pages, page_limit):
                     if time.monotonic() >= deadline:
                         raise fastshare.FastShareError('Search did not complete before the deadline')
-                    rows, pages = self._api_search(query, page)
+                    rows, pages, _ = self._api_search(query, page)
                     for candidate in rows:
                         tier, evidence = episode_match(episode, candidate.title)
                         candidate.match_tier = tier
