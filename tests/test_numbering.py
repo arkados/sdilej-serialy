@@ -158,3 +158,71 @@ def test_older_matcher_misses_of_single_season_series_are_retried_once():
     assert not replenish.preparation_due(current, single, None, now)
     # Other failures keep their own policies.
     assert not replenish.preparation_due(dict(miss, reason='verified_non_czech'), single, None, now)
+
+
+# Every video file of the user's FastShare search for "druha svetova valka
+# v barve" (https://fastshare.cloud/druha-svetova-valka-v-barve/s, 2026-12-14):
+# episode, duration shown by FastShare and the file name (issue 1189).
+WW2_FASTSHARE_SEARCH = [
+    ( 1, '51:14', 'Druha svetova valka v barve S01E01.mkv'),
+    (12, '51:20', 'Druhá světová válka v barvě E12.mp4'),
+    (13, '51:17', 'Druhá světová válka v barvě E13.mp4'),
+    ( 2, '51:18', 'Druhá světová válka v barvě - díl 2 - Blesková válka.mkv'),
+    (10, '51:17', 'Druhá-světová-válka-v-barvě_10.AVI'),
+    ( 8, '51:18', 'Druhá světová válka v barvě E08.mp4'),
+    ( 9, '51:16', 'Druhá světová válka v barvě E09.mp4'),
+    ( 7, '51:14', 'Druhá světová válka v barvě E07.mp4'),
+    ( 6, '51:18', 'Druhá světová válka v barvě E06.mp4'),
+    (11, '51:17', 'druha-svetova-valka-v-barve-11-ostrovni-valka.avi'),
+    ( 3, '51:18', '3 Druhá světová válka v barvě.avi'),
+    (11, '51:18', 'Druhá-světová-válka-v-barvě_11.AVI'),
+    ( 1, '51:15', 'Druhá světová válka v barvě - díl 1 - Přicházející bouře.mkv'),
+    ( 4, '51:17', '4 Druhá světová válka v barvě.avi'),
+    ( 1, '51:15', '1 Druhá světová válka v barvě.avi'),
+    ( 2, '51:17', '2 Druhá světová válka v barvě.avi'),
+    ( 5, '51:18', '5 Druhá světová válka v barvě.avi'),
+    ( 8, '51:18', 'Druhá-světová-válka-v-barvě_08.AVI'),
+    ( 9, '51:17', 'Druhá-světová-válka-v-barvě_09.AVI'),
+    ( 7, '51:14', 'Druhá-světová-válka-v-barvě_07.AVI'),
+    ( 1, '51:15', 'Druhá světová válka v barvě E01.mp4'),
+    ( 3, '51:18', 'Druhá světová válka v barvě E03.mp4'),
+    ( 4, '51:17', 'Druhá světová válka v barvě E04.mp4'),
+    (10, '51:17', 'Druhá světová válka v barvě E10.mp4'),
+    ( 7, '51:17', 'Druha svetova valka v barve S01E07.mkv'),
+    ( 6, '51:20', 'Druha svetova valka v barve S01E06.mkv'),
+    (12, '51:23', 'Druhá světová válka v barvě s01e12.mkv'),
+    ( 2, '51:16', 'Druhá světová válka v barvě E02.mp4'),
+    ( 6, '51:17', 'druha-svetova-valka-v-barve-06-stredomori-a-severni-afrika.avi'),
+    ( 2, '51:18', 'Druhá světová válka v barvě 02-Blesková válka.avi'),
+    ( 2, '51:18', 'Druhá světová válka v barvě, 02of13 Blesková válka.flv'),
+    ( 2, '51:19', 'Druhá světová válka v barvě 02 Blesková válka.mp4'),
+]
+
+
+@pytest.mark.parametrize('number, duration, title', WW2_FASTSHARE_SEARCH)
+def test_user_search_names_of_world_war_ii_in_colour(number, duration, title):
+    minutes, seconds = map(int, duration.split(':'))
+    episode = Episode(1, 3851, 'Druhá světová válka v barvě', 'World War II in HD Colour', 1, number,
+                      runtime_min=50, season_count=1, season_size=13)
+    assert episode_match(episode, title)[0] == MatchTier.STRONG
+    from sdilej_serialy.episodes import runtime_acceptable
+    assert runtime_acceptable(episode, minutes * 60 + seconds)
+    others = [other for other in range(1, 14) if other != number
+              and episode_match(ww2(other), title)[0] != MatchTier.REJECT]
+    assert others == []
+
+
+@pytest.mark.parametrize('episode, title', [
+    # The total must be the catalog's season length.
+    (ww2(2), 'Druhá světová válka v barvě, 02of10 Blesková válka.flv'),
+    (ww2(2), 'Druhá světová válka v barvě, 14of13 Blesková válka.flv'),
+    # A longer series' "of" numbering stays unmatched.
+    (single_season('Druhá světová válka v barvě', 2, 13, season_count=2),
+     'Druhá světová válka v barvě, 02of13 Blesková válka.flv'),
+])
+def test_episode_of_season_total_needs_the_single_season_layout(episode, title):
+    assert episode_match(episode, title)[0] == MatchTier.REJECT
+
+
+def test_episode_of_season_total_in_czech():
+    assert episode_match(ww2(2), 'Druhá světová válka v barvě 2 z 13.avi')[0] == MatchTier.STRONG
