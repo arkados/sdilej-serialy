@@ -76,7 +76,8 @@ def main():
     feed.refresh()
     target = json.loads((directory / 'state.json').read_text())
     metrics = stock(rows, target, fresh_sources=feed.ready(target))
-    state_path = root / 'state/reserve-preparation.json'
+    from .fastshare_source import preparation_path
+    state_path = preparation_path(root, 'state')
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
     wanted = should_prepare(metrics, state, args.low_water, args.target_stock)
     if args.decision:

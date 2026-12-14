@@ -797,3 +797,38 @@ def test_empty_reserve_publishes_first_original_before_searching_for_next(tmp_pa
     result = replenish.prepare(tmp_path, 'test', SimpleNamespace(discover=inspect),
                                runtime_minutes=0, maintain_reserve=True, checkpoint_batch=5)
     assert result['prepared_this_run'] == 2
+
+
+def test_fastshare_preparation_searches_anew_and_keeps_separate_state(tmp_path, monkeypatch):
+    from sdilej_serialy.fastshare_source import FASTSHARE, preparation_path
+    directory, _, rows = setup(tmp_path, monkeypatch)
+    # A verified Sdilej source for episode 5 must not be reused for FastShare.
+    manifest = SourceManifest(tmp_path / 'manifests/selected-episodes.jsonl')
+    saved = source(number=5)
+    saved['selected'] = discover(Episode.from_dict(saved['episode'])).to_dict()
+    manifest.add(saved)
+    manifest.save()
+    sdilej_manifest = (tmp_path / 'manifests/selected-episodes.jsonl').read_bytes()
+    calls = []
+
+    def provider(episode):
+        calls.append(episode.identity)
+        return replace(discover(episode), source_id=f'fs-{episode.number}',
+                       url=f'https://fastshare.cloud/{episode.number}/episode.mkv')
+    result = replenish.prepare(tmp_path, 'test', SimpleNamespace(discover=provider), runtime_minutes=0,
+                               source=FASTSHARE)
+    assert calls == ['1:1:5', '1:1:6']
+    assert result['prepared_this_run'] == 2 and result['source'] == FASTSHARE
+    _, _, extended = dual.load(tmp_path, 'test')
+    assert extended[:4] == rows
+    assert [r['selected']['source_id'] for r in extended[4:]] == ['fs-5', 'fs-6']
+    assert [r['target_account'] for r in extended[4:]] == ['a', 'b']
+    assert (tmp_path / 'manifests/selected-episodes.jsonl').read_bytes() == sdilej_manifest
+    assert not (tmp_path / 'state/reserve-preparation.json').exists()
+    assert not (tmp_path / 'reports/reserve-preparation.json').exists()
+    for name in ('manifest', 'state', 'report'):
+        assert preparation_path(tmp_path, name, FASTSHARE).exists()
+    again = replenish.prepare(tmp_path, 'test', SimpleNamespace(discover=provider), runtime_minutes=0,
+                              source=FASTSHARE)
+    assert again['attempted_this_run'] == 0
+    assert len(dual.load(tmp_path, 'test')[2]) == 6

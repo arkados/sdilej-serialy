@@ -23,7 +23,10 @@ from .quality import (SUBTITLE_POLICIES, QUALITY_POLICY, quality_acceptable, SUB
                       subtitle_request, subtitled_eligible, upload_eligible,
                       SLOVAK_POLICY, slovak_eligible, audio_policy_fields)
 from .subtitle_policy import discover_subtitled
-from .source_access import verified_source
+from .source_access import verified_fastshare, verified_source
+from .fastshare_source import (FASTSHARE, SDILEJ, FastShareEpisodeProvider, configured_source,
+                               login_with_retry as fastshare_login, preparation_path)
+from .fastshare_source import credentials as fastshare_credentials
 from .source_audit import AuditProvider, low_resolution
 from .media.sdilej import login
 from .target import episode_key
@@ -424,7 +427,7 @@ def inspect_preparation(provider, task):
 
 def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persist=False, identities=None,
             workers=1, checkpoint_batch=1, checkpoint_seconds=60, maintain_reserve=False,
-            low_water=LOW_WATER, target_stock=TARGET_STOCK):
+            low_water=LOW_WATER, target_stock=TARGET_STOCK, source=SDILEJ):
     if (limit < 1 or not 0 <= runtime_minutes <= 110 or not 1 <= workers <= 4
             or not 1 <= checkpoint_batch <= 20 or not 1 <= checkpoint_seconds <= 60
             or not 0 < low_water <= target_stock):
@@ -433,9 +436,9 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
         raise ValueError('Parallel preparation requires independent source sessions')
     directory, plan, queue = load(root, generation)
     additions_path = directory / 'additions.jsonl'
-    manifest_path = root / 'manifests/selected-episodes.jsonl'
-    state_path = root / 'state/reserve-preparation.json'
-    report_path = root / 'reports/reserve-preparation.json'
+    manifest_path = preparation_path(root, 'manifest', source)
+    state_path = preparation_path(root, 'state', source)
+    report_path = preparation_path(root, 'report', source)
     repairs_path = directory / 'source-repairs.jsonl'
     state = json.loads(state_path.read_text()) if state_path.exists() else {'schema_version': 1, 'episodes': {}}
     if state.get('schema_version') != 1:
@@ -512,6 +515,9 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
         key = episode_key(f'{episode.series_title} {episode.code}')
         if episode.identity in identities or key in keys:
             continue
+        if source == FASTSHARE and subtitle_request(metadata):
+            # Subtitle-only episodes need Sdilej's subtitle verification.
+            continue
         # Retain cooling-down identities in the scheduler's pending set. Their
         # backoff may expire while other episodes are being inspected.
         eligible.append(metadata)
@@ -587,7 +593,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
         state['updated_at'] = now_iso()
         atomic_json(state_path, state)
         elapsed = max(time.monotonic() - started, .001)
-        report = dict(generation=generation, run_id=os.environ.get('GITHUB_RUN_ID'),
+        report = dict(generation=generation, run_id=os.environ.get('GITHUB_RUN_ID'), source=source,
                       attempted_this_run=attempted, prepared_this_run=published,
                       reserve_total=len(additions), queue_total=len(queue), updated_at=now_iso(),
                       workers=workers, elapsed_seconds=round(elapsed, 2),
@@ -654,6 +660,10 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             yield metadata, saved, dict(state['episodes'].get(episode.identity, {})), list(known.values())
 
     def repair_tasks():
+        if source == FASTSHARE:
+            # Repairs replace a failed queued Sdilej original in place; they
+            # stay with Sdilej. FastShare publishes new reserve rows only.
+            return
         target = current_target_state()
         already_ready = repair_feed.ready(target)
         ordered = sorted(queue, key=lambda r: (index.rank(r['identity']), r['queue_rank'])) if index else queue
@@ -805,7 +815,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
     if source_restart_required():
         print('::warning::Source search failed after a shared recovery pause; '
               'all results are checkpointed and this worker is yielding to the next scheduled run.', flush=True)
-    return dict(attempted_this_run=attempted, prepared_this_run=published, repaired_this_run=repaired, reserve_total=len(additions),
+    return dict(source=source, attempted_this_run=attempted, prepared_this_run=published, repaired_this_run=repaired, reserve_total=len(additions),
                 saved_reviewed_this_run=saved_reviewed, saved_prepared_this_run=saved_published,
                 restart_required=source_restart_required())
 
@@ -829,11 +839,32 @@ def main():
         raise SystemExit('Source preparation is disabled')
     root = Path(os.environ.get('GITHUB_WORKSPACE', Path(__file__).resolve().parents[2])).resolve()
     (root / 'state').mkdir(exist_ok=True)
+    source = configured_source()
     with (root / 'state/.reserve-preparation.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        report_path = root / 'reports/reserve-preparation.json'
+        report_path = preparation_path(root, 'report', source)
         previous = json.loads(report_path.read_text()).get('search_health') if report_path.exists() else None
         circuit = SearchCircuit(restored=previous, max_failed_cycles=2)
+        options = dict(limit=args.limit, runtime_minutes=args.runtime_minutes, persist=args.persist_git_state,
+                       identities=args.identity, workers=args.workers, checkpoint_batch=args.checkpoint_batch,
+                       maintain_reserve=args.maintain_reserve, low_water=args.low_water,
+                       target_stock=args.target_stock)
+        if source == FASTSHARE:
+            def connect_fastshare():
+                return fastshare_login(*fastshare_credentials())
+
+            def connect_fastshare_for_preparation():
+                circuit.wait()
+                return connect_fastshare()
+
+            with verified_fastshare(root, connect_fastshare_for_preparation) as session:
+                if session is None:
+                    return
+                provider = FastShareEpisodeProvider(session, session_factory=connect_fastshare,
+                    discovery_timeout_seconds=900, cache=SourceCache(preparation_path(root, 'cache', source)),
+                    request_gate=RequestGate(pace=circuit.request_gap), search_circuit=circuit)
+                print(json.dumps(prepare(root, args.generation, provider, source=source, **options)))
+            return
         def connect():
             return source_login_with_retry(login, os.environ['SDILEJ_EMAIL'], os.environ['SDILEJ_PASSWORD'])
 

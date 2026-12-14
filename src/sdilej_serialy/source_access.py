@@ -7,12 +7,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from bs4 import BeautifulSoup
-from sdilej_serialy.media import sdilej
+from sdilej_serialy.media import fastshare, sdilej
 
 from .auth import source_login_deadline, source_login_with_retry, source_retry_after
 from .pipeline import atomic_json
 from .git_state import GitCheckpointPersister, persist_source_checkpoint
 from .resilience import error_evidence
+from .fastshare_source import FASTSHARE, configured_source, login_with_retry, preparation_path
+from .fastshare_source import credentials as fastshare_credentials
 
 
 def account_status(html):
@@ -92,8 +94,25 @@ def verified_source(root, generation, connect):
         yield session if report['available'] else None
 
 
-def record_access(root, report):
-    path = root / 'reports/source-access.json'
+@contextmanager
+def verified_fastshare(root, connect):
+    """Check the paid FastShare entitlement; it shares no Sdilej cooldown."""
+    report = dict(checked_at=datetime.now(UTC).isoformat(), run_id=os.environ.get('GITHUB_RUN_ID'),
+                  source=FASTSHARE)
+    with ExitStack() as stack:
+        session = None
+        try:
+            session = stack.enter_context(connect())
+            report['status'] = fastshare.account_status(session)
+        except Exception as error:
+            report.update(status='check_failed', error=access_error_evidence(error))
+        report['available'] = report['status'] == 'active'
+        record_access(root, report, path=preparation_path(root, 'access', FASTSHARE))
+        yield session if report['available'] else None
+
+
+def record_access(root, report, *, path=None):
+    path = path or root / 'reports/source-access.json'
     atomic_json(path, report)
     persist_source_checkpoint(GitCheckpointPersister(root), path)
     output_available(report['available'])
@@ -107,6 +126,13 @@ def record_access(root, report):
 def main(*, cooldown_only=False):
     root = Path(os.environ.get('GITHUB_WORKSPACE', Path.cwd()))
     generation = os.environ.get('DUAL_GENERATION')
+    if configured_source() == FASTSHARE:
+        if cooldown_only:
+            output_available(True)
+            return
+        with verified_fastshare(root, lambda: login_with_retry(*fastshare_credentials())):
+            pass
+        return
     if cooldown_only:
         deadline = source_login_deadline(root, generation, datetime.now(UTC))
         output_available(deadline is None)

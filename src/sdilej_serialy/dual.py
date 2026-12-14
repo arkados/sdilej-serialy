@@ -23,6 +23,8 @@ from .auth import TargetLoginUnavailable, source_login_deadline, source_retry_af
 from .catalog import load_jsonl
 from .continuous import SourceUnavailable, upload_continuously, uploaded_identities
 from .episodes import EpisodeSourceProvider
+from .fastshare_source import FASTSHARE, SDILEJ, FastShareEpisodeProvider
+from .fastshare_source import credentials as fastshare_credentials
 from .git_state import GitCheckpointPersister, CheckpointError
 from .manifest import SourceManifest
 from .models import Episode
@@ -397,7 +399,9 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
     source_deadlines = {slot: source_login_deadline(root, generation, now, slot)
                         for slot in (None, *ACCOUNTS)}
 
-    def source_provider(slot):
+    def source_provider(slot, kind=SDILEJ):
+        if kind == FASTSHARE:
+            return fastshare_provider()
         # Workers for the same source account share one authentication attempt.
         with source_lock:
             if slot in source_errors:
@@ -416,6 +420,25 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                 source_masters[slot] = master
                 source_sessions.callback(master.session.close)
             worker = source_masters[slot].fork_worker()
+            source_sessions.callback(worker.session.close)
+            return worker
+
+    def fastshare_provider():
+        # One paid FastShare account serves both targets. It has no Sdilej
+        # login cooldown; a failed login defers only FastShare rows.
+        with source_lock:
+            if FASTSHARE in source_errors:
+                raise SourceUnavailable('FastShare login unavailable') from source_errors[FASTSHARE]
+            if FASTSHARE not in source_masters:
+                source_login_slots.add(FASTSHARE)
+                try:
+                    master = FastShareEpisodeProvider.authenticated(*fastshare_credentials())
+                except (SdilejError, requests.RequestException) as error:
+                    source_errors[FASTSHARE] = error
+                    raise SourceUnavailable('FastShare login unavailable') from error
+                source_masters[FASTSHARE] = master
+                source_sessions.callback(master.session.close)
+            worker = source_masters[FASTSHARE].fork_worker()
             source_sessions.callback(worker.session.close)
             return worker
 
@@ -474,7 +497,8 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                 return upload_continuously(batches[alias], state, workers=2,
                     source_email=source_email, source_password=source_password,
                     target_email=email, target_password=password, require_original_size=True,
-                    target_login=worker_login, source_provider=lambda: source_provider(slot), stop_event=stop,
+                    target_login=worker_login, stop_event=stop,
+                    source_provider=lambda kind=SDILEJ: source_provider(slot, kind),
                     select_source=select_source, recover_source_errors=True,
                     recover_target_errors=True, transient_pause=transient_pause,
                     claim_deadline=claim_deadline,
@@ -541,6 +565,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
         if dedicated_deadlines:
             report['dedicated_source_resume_at'] = dedicated_deadlines
         report['source_login_started'] = sorted(slot or 'shared' for slot in source_login_slots)
+        report['fastshare_login_verified'] = FASTSHARE in source_masters
         report['source_login_verified'] = [alias for alias in active_accounts
                                            if source_for[alias] in source_masters]
         report['source_session_restored'] = [alias for alias in report['source_login_verified']

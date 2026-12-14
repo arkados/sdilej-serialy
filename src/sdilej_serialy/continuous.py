@@ -16,6 +16,8 @@ from sdilej_serialy.media.models import Candidate
 from sdilej_serialy.media.sdilej import SdilejError
 
 from .episodes import EpisodeSourceProvider
+from .fastshare_source import FASTSHARE, SDILEJ, FastShareEpisodeProvider, source_kind
+from .fastshare_source import credentials as fastshare_credentials
 from .models import Episode
 from .pipeline import EpisodeState, target_session
 from .target import existing_episode
@@ -77,7 +79,9 @@ def upload_continuously(
     claim_deadline: float | None = None,
     require_original_size: bool = False,
     target_login: Callable[[], object] | None = None,
-    source_provider: Callable[[], EpisodeSourceProvider] | None = None,
+    # Called with no argument for Sdilej (compatible with existing callers)
+    # and with FASTSHARE for FastShare rows: each source has its own account.
+    source_provider: Callable[..., EpisodeSourceProvider] | None = None,
     stop_event: threading.Event | None = None,
     select_source: Callable[[dict], dict] | None = None,
     recover_source_errors: bool = False,
@@ -112,7 +116,10 @@ def upload_continuously(
     refill_closed = False
     idle_since = None
 
-    def login_source():
+    def login_source(kind=SDILEJ):
+        if kind == FASTSHARE:
+            return (source_provider(FASTSHARE) if source_provider is not None
+                    else FastShareEpisodeProvider.authenticated(*fastshare_credentials()))
         return (source_provider() if source_provider is not None
                 else EpisodeSourceProvider.authenticated(source_email, source_password))
 
@@ -221,6 +228,9 @@ def upload_continuously(
         def worker(index: int) -> int:
             nonlocal in_flight
             provider, target = pairs[index]
+            # One session per source kind: a Sdilej login cooldown must not
+            # stop FastShare rows, nor the reverse.
+            providers = {} if provider is None else {SDILEJ: provider}
             completed = 0
             while True:
                 row = take_next_row()
@@ -236,7 +246,8 @@ def upload_continuously(
                         continue
                     episode = Episode.from_dict(row["episode"])
                     with state._lock:
-                        if index in source_login_errors and not state.row(episode).get('prepared_target'):
+                        if ((index, source_kind(row)) in source_login_errors
+                                and not state.row(episode).get('prepared_target')):
                             continue
                         # Check after acquiring the shared state lock as well:
                         # another worker's checkpoint can outlive the deadline.
@@ -282,18 +293,21 @@ def upload_continuously(
                             state.row(episode).pop('claim', None)
                             state.save()
                         continue
-                    if provider is None:
+                    kind = source_kind(candidate)
+                    if kind not in providers:
                         # Checking an existing target receipt or waiting for refill
                         # does not require opening a source session.
                         try:
-                            provider = login_source()
+                            providers[kind] = login_source(kind)
                         except (SdilejError, requests.RequestException, SourceUnavailable) as error:
-                            source_login_errors[index] = error_evidence(error.__cause__ or error)
+                            source_login_errors[(index, kind)] = error_evidence(error.__cause__ or error)
                             with state._lock:
                                 state.row(episode).pop('claim', None)
                                 state.save()
-                            print(f"source_login_deferred error={source_login_errors[index]}", flush=True)
+                            print(f"source_login_deferred source={kind} "
+                                  f"error={source_login_errors[(index, kind)]}", flush=True)
                             continue
+                    provider = providers[kind]
                     if select_source:
                         with state._lock:
                             if row.get('source_repair'):

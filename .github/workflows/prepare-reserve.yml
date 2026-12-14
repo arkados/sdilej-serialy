@@ -29,6 +29,8 @@ jobs:
       DUAL_GENERATION: ${{ vars.DUAL_GENERATION }}
       PREPARATION_IDENTITY: ${{ inputs.identity }}
       SOURCE_DISCOVERY_WORKERS: ${{ vars.SOURCE_DISCOVERY_WORKERS || '2' }}
+      # sdilej (default) or fastshare: the source searched for new reserve rows.
+      SOURCE_PROVIDER: ${{ vars.SOURCE_PROVIDER || 'sdilej' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,7 +61,7 @@ jobs:
       - name: Restore encrypted Sdilej sessions
         id: source-sessions
         uses: actions/cache/restore@v4
-        if: steps.reserve.outputs.needed == 'true' && steps.cooldown.outputs.available == 'true'
+        if: steps.reserve.outputs.needed == 'true' && steps.cooldown.outputs.available == 'true' && env.SOURCE_PROVIDER != 'fastshare'
         with:
           path: ${{ runner.temp }}/sdilej-sessions
           key: sdilej-sessions-v1-reserve-${{ github.run_id }}-${{ github.run_attempt }}
@@ -78,9 +80,11 @@ jobs:
           SDILEJ_SESSION_CACHE_DIR: ${{ runner.temp }}/sdilej-sessions
           SDILEJ_EMAIL: ${{ secrets.SDILEJ_EMAIL }}
           SDILEJ_PASSWORD: ${{ secrets.SDILEJ_PASSWORD }}
+          FASTSHARE_EMAIL: ${{ secrets.FASTSHARE_EMAIL }}
+          FASTSHARE_PASSWORD: ${{ secrets.FASTSHARE_PASSWORD }}
         run: python -m sdilej_serialy.source_access
       - name: Save verified Sdilej session immediately
-        if: steps.bootstrap-source-session.outputs.available == 'true'
+        if: steps.bootstrap-source-session.outputs.available == 'true' && env.SOURCE_PROVIDER != 'fastshare'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/sdilej-sessions
@@ -119,6 +123,8 @@ jobs:
           SDILEJ_SESSION_CACHE_DIR: ${{ runner.temp }}/sdilej-sessions
           SDILEJ_EMAIL: ${{ secrets.SDILEJ_EMAIL }}
           SDILEJ_PASSWORD: ${{ secrets.SDILEJ_PASSWORD }}
+          FASTSHARE_EMAIL: ${{ secrets.FASTSHARE_EMAIL }}
+          FASTSHARE_PASSWORD: ${{ secrets.FASTSHARE_PASSWORD }}
         run: |
           set -euo pipefail
           [[ "$DUAL_GENERATION" =~ ^[a-z0-9][a-z0-9-]{0,63}$ ]]

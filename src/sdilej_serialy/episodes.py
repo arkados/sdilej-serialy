@@ -366,8 +366,13 @@ class EpisodeSourceProvider:
         finally:
             self._fresh_search = previous
 
+    def _parse_detail(self, html_text: str, candidate: Candidate, session: requests.Session) -> Candidate:
+        # session is the one that fetched the page; sources whose download
+        # links are bound to the login session derive them from it.
+        return parse_detail_html(html_text, candidate)
+
     def _inspect(self, episode: Episode, candidate: Candidate) -> Candidate | None:
-        detail = parse_detail_html(self._get(candidate.url).text, candidate)
+        detail = self._parse_detail(self._get(candidate.url).text, candidate, self.session)
         evidence = {}
         if self.request_gate is not None:
             self.request_gate.wait()
@@ -652,4 +657,4 @@ class EpisodeSourceProvider:
         return ranked[0] if ranked else None
 
     def refresh(self, candidate: Candidate, *, session: requests.Session) -> Candidate:
-        return parse_detail_html(self._get(candidate.url, session=session).text, candidate)
+        return self._parse_detail(self._get(candidate.url, session=session).text, candidate, session)
