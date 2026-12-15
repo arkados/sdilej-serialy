@@ -464,6 +464,11 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                                 if r['target_account'] == alias)
                 if count < confirmed:
                     raise RuntimeError('Target lost confirmed videos; refusing automatic replay')
+        if mode == 'full':
+            from .pending_reconcile import reconcile_pending
+            outcome = reconcile_pending(state, rows, sessions)
+            if any(outcome.values()):
+                print(f'pending_reconcile {json.dumps(outcome)}', flush=True)
         blocked = uploaded_identities(state) | state.retry_deferred_identities()
         # These allocations require manual evidence, not another upload attempt.
         # Reclaiming them every batch cannot resolve anything and can consume all
