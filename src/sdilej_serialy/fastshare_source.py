@@ -19,6 +19,7 @@ import requests
 
 from sdilej_serialy.media import fastshare
 from sdilej_serialy.media.models import Candidate, LanguageTier, MatchTier
+from .quality import ANY_LANGUAGE_POLICY
 
 from dataclasses import replace
 
@@ -144,6 +145,8 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         kwargs.setdefault('request_gap_seconds', 1.0)
         factory = lambda: login_with_retry(email, password)
         return cls(factory(), session_factory=factory, **kwargs)
+
+    accept_any_language = True
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -373,9 +376,10 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         self.last_lookup = None
         self._lookup_reads = []
         candidate = super().discover(episode)
-        if candidate is not None and candidate.language_tier != LanguageTier.CZECH_AUDIO:
-            # Foreign or Slovak audio needs a complete Czech-subtitle or Slovak
-            # policy review, which this source does not provide.
+        if (candidate is not None and candidate.language_tier != LanguageTier.CZECH_AUDIO
+                and getattr(candidate, '_language_selection', {}).get('policy') != ANY_LANGUAGE_POLICY):
+            # Foreign or Slovak audio is published only through the ranked
+            # language policy (Czech dubbing, Czech subtitles, any language).
             self.last_outcome = 'verified_non_czech'
             return None
         return candidate
