@@ -35353,7 +35353,7 @@
       "retry_after": "2026-12-16T07:26:34.675581+00:00"
     },
     "1060:3:8": {
-      "at": "2026-12-15T07:25:20.105925+00:00",
+      "at": "2026-12-15T09:27:44.279615+00:00",
       "status": "deferred",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
@@ -35361,20 +35361,21 @@
       "audio_sampling_revision": 1,
       "audio_consensus_revision": 3,
       "matcher_revision": 2,
-      "method": "discovery",
+      "method": "registry_then_discovery",
       "reason": "inconclusive_audio",
-      "elapsed_seconds": 97.31,
+      "elapsed_seconds": 295.7,
+      "registry_skipped": 1,
       "lookup_revision": 2,
       "miss_class": "audio",
-      "registry_files": 5,
+      "registry_files": 4,
       "lookup_summary": {
         "outcome": "found",
         "complete": true,
         "pages_read": 3,
-        "requests": 1
+        "requests": 3
       },
-      "consecutive_failures": 1,
-      "retry_after": "2026-12-15T08:26:57.416516+00:00"
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-15T11:32:39.976373+00:00"
     },
     "1145:3:1": {
       "at": "2026-12-15T07:26:20.539989+00:00",
@@ -41875,6 +41876,30 @@
       },
       "consecutive_failures": 1,
       "retry_after": "2026-12-16T09:29:35.443834+00:00"
+    },
+    "1212:1:2": {
+      "at": "2026-12-15T09:32:40.109160+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "matcher_revision": 2,
+      "method": "discovery",
+      "reason": "verified_non_czech",
+      "elapsed_seconds": 30.27,
+      "lookup_revision": 2,
+      "miss_class": "audio",
+      "registry_files": 2,
+      "lookup_summary": {
+        "outcome": "found",
+        "complete": true,
+        "pages_read": 4,
+        "requests": 4
+      },
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-16T09:33:10.380272+00:00"
     }
   },
   "repairs": {},
@@ -42612,9 +42637,10 @@
     },
     "1212": {
       "misses": [
-        "1212:1:1"
+        "1212:1:1",
+        "1212:1:2"
       ],
-      "updated_at": "2026-12-14T21:04:34.815342+00:00"
+      "updated_at": "2026-12-15T09:33:10.380286+00:00"
     },
     "1180": {
       "misses": [
@@ -44109,7 +44135,7 @@
         "1060:3:1",
         "1060:3:8"
       ],
-      "updated_at": "2026-12-15T07:26:57.416533+00:00"
+      "updated_at": "2026-12-15T09:32:39.976392+00:00"
     },
     "2772": {
       "misses": [
@@ -44847,7 +44873,7 @@
     ]
   },
   "refilling": true,
-  "updated_at": "2026-12-15T09:32:00.789426+00:00",
+  "updated_at": "2026-12-15T09:33:16.964401+00:00",
   "fastshare_series": {
     "998": {
       "revision": 1,
