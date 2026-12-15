@@ -1,17 +1,17 @@
 {
   "generation": "pair-2026-09-25",
-  "run_id": "forpsi-21414808de8b4e4d85d2fbec863419f1-2",
+  "run_id": "forpsi-9fedd3b632704f43855deec25c170721-1",
   "source": "fastshare",
-  "attempted_this_run": 286,
-  "prepared_this_run": 23,
+  "attempted_this_run": 5,
+  "prepared_this_run": 0,
   "reserve_total": 42671,
   "queue_total": 51106,
-  "updated_at": "2026-12-15T20:22:57.888273+00:00",
+  "updated_at": "2026-12-15T20:37:11.724464+00:00",
   "workers": 4,
-  "elapsed_seconds": 6942.6,
-  "prepared_per_hour": 11.93,
-  "available_this_run": 23,
-  "available_per_hour": 11.93,
+  "elapsed_seconds": 306.47,
+  "prepared_per_hour": 0.0,
+  "available_this_run": 0,
+  "available_per_hour": 0.0,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
@@ -31,24 +31,26 @@
       "a": 25120,
       "b": 25131
     },
-    "uploads_last_24h": 276,
-    "uploads_per_hour_24h": 11.5,
+    "uploads_last_24h": 275,
+    "uploads_per_hour_24h": 11.46,
     "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "waiting_for_sources",
-    "starved_accounts": [],
+    "status": "starved",
+    "starved_accounts": [
+      "a",
+      "b"
+    ],
     "seconds_since_upload": {
-      "a": 1052,
-      "b": 985
+      "a": 1906,
+      "b": 1839
     },
     "preparation_outcomes_last_hour": {
-      "verified_non_czech": 43,
-      "no_matches": 71,
-      "inconclusive_audio": 16,
-      "no_acceptable_original": 3,
-      "prepared": 15,
-      "transient_original": 1
+      "verified_non_czech": 28,
+      "no_matches": 43,
+      "inconclusive_audio": 12,
+      "prepared": 14,
+      "no_acceptable_original": 2
     }
   },
   "indexed_candidates_in_scan": 0,
@@ -62,25 +64,15 @@
     ]
   },
   "cache": {
-    "media_miss": 415,
-    "media_seconds": 924.03,
-    "audio_miss": 460,
-    "audio_seconds": 12568.12,
-    "media_hit": 146,
-    "audio_hit": 7
+    "media_miss": 4,
+    "media_seconds": 3.12
   },
-  "audio_pipeline": {
-    "sample_count": 1014,
-    "download_seconds": 8490.58,
-    "inference_wait_seconds": 1312.88,
-    "inference_seconds": 2756.01,
-    "failures": 48
-  },
-  "productive_seasons": 1197,
-  "series_paused_this_run": 286,
+  "audio_pipeline": {},
+  "productive_seasons": 1281,
+  "series_paused_this_run": 324,
   "series_probe": {
-    "czech": 390,
-    "deferred": 315,
+    "czech": 427,
+    "deferred": 358,
     "recovering": 104
   },
   "lookup": {
@@ -90,9 +82,9 @@
     "rules_rejected": [],
     "queued_series": 554,
     "miss_classes": {
-      "true_zero": 230,
+      "true_zero": 231,
       "identity_collision": 137,
-      "numbering_gap": 488,
+      "numbering_gap": 492,
       "audio": 644,
       "pattern_found": 3,
       "other": 2
@@ -121,15 +113,15 @@
         "gone": 0
       }
     },
-    "search_requests": 1307,
-    "shared_pages": 1200
+    "search_requests": 26,
+    "shared_pages": 30
   },
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
   "repair_statuses": {},
   "statuses": {
-    "deferred": 1815,
+    "deferred": 1820,
     "prepared": 280
   },
   "requested_series": [
@@ -178,10 +170,11 @@
         {
           "season": 2,
           "episodes": 16,
-          "status": "sampling",
+          "status": "samples_checked_no_verified_dub",
           "checked_samples": [
             "893:2:1",
-            "893:2:2"
+            "893:2:2",
+            "893:2:3"
           ],
           "foreign_audio_samples": [],
           "hinted_samples": []
@@ -259,10 +252,11 @@
         {
           "season": 2,
           "episodes": 20,
-          "status": "sampling",
+          "status": "samples_checked_no_verified_dub",
           "checked_samples": [
             "27:2:1",
-            "27:2:2"
+            "27:2:2",
+            "27:2:3"
           ],
           "foreign_audio_samples": [],
           "hinted_samples": []
@@ -454,10 +448,11 @@
         {
           "season": 2,
           "episodes": 11,
-          "status": "sampling",
+          "status": "samples_checked_no_verified_dub",
           "checked_samples": [
             "2661:2:1",
-            "2661:2:2"
+            "2661:2:2",
+            "2661:2:3"
           ],
           "foreign_audio_samples": [],
           "hinted_samples": []
