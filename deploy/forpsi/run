@@ -34,6 +34,19 @@ if ! flock -n 9; then
     exit 75
 fi
 
+# Cap git's memory: a fetch or gc on this 8 GB host repacked in one thread-heavy
+# pass and the kernel OOM-killed git (anon-rss over 4 GB), stalling the lanes.
+bound_git_memory() {
+    git config pack.threads 1
+    git config pack.windowMemory 128m
+    git config pack.deltaCacheSize 64m
+    git config core.packedGitLimit 256m
+    git config core.packedGitWindowSize 32m
+    git config gc.auto 0
+    git config gc.autoDetach false
+}
+bound_git_memory
+
 refresh() {
     git fetch --depth 1 origin main
     git reset --hard origin/main
