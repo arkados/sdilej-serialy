@@ -15,6 +15,40 @@ SUBTITLE_SEASONS = frozenset({(581, 4)})
 SLOVAK_POLICY = 'czech-preferred-slovak-fallback-v1'
 AUTO_SUBTITLE_POLICY = 'verified-original-czech-subtitles-v2'
 SUBTITLE_POLICIES = (SUBTITLE_POLICY, AUTO_SUBTITLE_POLICY)
+# FastShare ranks Czech dubbing, then files marked with Czech subtitles, then
+# any other language including an undetected one; the matched episode, its
+# runtime and the usual media checks still apply.
+ANY_LANGUAGE_POLICY = 'fastshare-ranked-language-v1'
+ANY_LANGUAGE_RANKS = ('czech_subtitles', 'any_language')
+NON_CZECH_POLICIES = (*SUBTITLE_POLICIES, SLOVAK_POLICY, ANY_LANGUAGE_POLICY)
+CZECH_SUBTITLE_NAME = re.compile(r'(?<![a-z])(?:cz|cs|cesk\w*)[ ._-]*(?:tit|sub)|(?:tit|sub)\w*[ ._-]*(?:cz|cs)(?![a-z])',
+                                 re.I)
+
+
+def marked_czech_subtitles(candidate):
+    """True when the file name announces Czech subtitles (a hint, not proof)."""
+    return bool(CZECH_SUBTITLE_NAME.search(f'{candidate.filename or ""} {candidate.title or ""}'))
+
+
+def any_language_eligible(row):
+    """A ranked-language FastShare original: right episode, runtime and media."""
+    selected, proof = row.get('selected', {}), row.get('language_selection', {})
+    try:
+        from .episodes import episode_match, runtime_acceptable
+        from sdilej_serialy.media.models import Candidate
+        episode = Episode.from_dict(row['episode'])
+        candidate = Candidate.from_dict(selected)
+        tier, _ = episode_match(episode, candidate.title)
+        datetime.fromisoformat(proof['checked_at'])
+        return (row.get('identity') == episode.identity and row.get('source_policy') == ANY_LANGUAGE_POLICY
+                and tier in (MatchTier.STRONG, MatchTier.SOLID)
+                and candidate.match_tier in (MatchTier.STRONG, MatchTier.SOLID)
+                and runtime_acceptable(episode, candidate.duration_sec) and quality_acceptable(candidate)
+                and str(candidate.source_id).startswith('fs-')
+                and proof.get('policy') == ANY_LANGUAGE_POLICY and proof.get('rank') in ANY_LANGUAGE_RANKS
+                and proof.get('source_id') == candidate.source_id)
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 def slovak_eligible(row):
@@ -50,7 +84,10 @@ def slovak_eligible(row):
 
 
 def audio_policy_fields(candidate):
-    return (dict(source_policy=SLOVAK_POLICY, language_selection=getattr(candidate, '_language_selection', {}))
+    selection = getattr(candidate, '_language_selection', {})
+    if selection.get('policy') == ANY_LANGUAGE_POLICY:
+        return dict(source_policy=ANY_LANGUAGE_POLICY, language_selection=selection)
+    return (dict(source_policy=SLOVAK_POLICY, language_selection=selection)
             if candidate.language_tier == LanguageTier.SLOVAK_AUDIO else {})
 
 
@@ -110,6 +147,8 @@ def upload_eligible(row):
         return False
     if row.get('source_policy') == SLOVAK_POLICY:
         return slovak_eligible(row)
+    if row.get('source_policy') == ANY_LANGUAGE_POLICY:
+        return any_language_eligible(row)
     if row.get('source_policy') == AUTO_SUBTITLE_POLICY:
         return fallback_eligible(row)
     if row.get('source_policy'):
