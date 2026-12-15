@@ -32,7 +32,8 @@ from sdilej_serialy.media.sdilej import (
 from .models import Episode
 from .language_hints import audio_language_hint
 from .source_detail import InvalidOriginal, MissingSourceDetail, UnreadableOriginal, parse_detail_html, resolve_original, sampled_content_fingerprint
-from .quality import quality_acceptable, rank_candidates, resolution_label, resolution_rank, SLOVAK_POLICY
+from .quality import (ANY_LANGUAGE_POLICY, marked_czech_subtitles, quality_acceptable, rank_candidates,
+                      resolution_label, resolution_rank, SLOVAK_POLICY)
 from .numbering import mapped_episode_title
 from .auth import source_login_with_retry
 from .source_cache import media_key, stable_url, search_url
@@ -768,6 +769,7 @@ class EpisodeSourceProvider:
                 self._note(detail, 'matched', 'audio_unchecked')
                 by_resolution.setdefault(resolution_rank(detail.width, detail.height), []).append(detail)
         resolved: list[Candidate] = []
+        undetected: list[Candidate] = []
         self.last_outcome = 'inconclusive_audio'
         for resolution in sorted(by_resolution, reverse=True):
             if resolution < minimum_resolution:
@@ -808,6 +810,12 @@ class EpisodeSourceProvider:
                         and self._unreadable_confirmed(episode, candidate, 'audio_detection', exclusions)):
                     skipped_unreadable = True
                     continue
+                if (not verification_completed and self.accept_any_language
+                        and isinstance(last_error, LanguageDetectionError)):
+                    # Audio of unknown language is still a candidate of the
+                    # last tier; keep looking for Czech audio first.
+                    undetected.append(candidate)
+                    continue
                 if not verification_completed:
                     # An unresolved better/smaller source is not evidence that
                     # a lower-quality/larger Czech source is the best choice.
@@ -825,6 +833,10 @@ class EpisodeSourceProvider:
                         best._source_exclusions = exclusions
                         return best
         ranked = rank_candidates(resolved)
+        if self.accept_any_language:
+            chosen = self._ranked_language_choice(ranked, undetected, exclusions)
+            if chosen is not None:
+                return chosen
         self.last_outcome = 'verified_non_czech' if ranked else 'no_acceptable_original'
         # A skipped unreadable original has unknown audio. It can never prove
         # Czech absence for Slovak or subtitle fallbacks.
@@ -847,6 +859,29 @@ class EpisodeSourceProvider:
                 source_id=best.source_id, source_url=best.url, source_size_bytes=best.size_bytes)
             best._source_exclusions = exclusions
         return ranked[0] if ranked else None
+
+    accept_any_language = False
+
+    def _ranked_language_choice(self, ranked, undetected, exclusions):
+        """Third tier of the FastShare language order: no Czech audio exists.
+
+        Files marked with Czech subtitles come first, then any other language,
+        including audio whose language could not be detected. Within a tier the
+        highest resolution wins, then the smallest file.
+        """
+        pool = list(ranked) + [c for c in undetected if c.match_tier in (MatchTier.STRONG, MatchTier.SOLID)
+                               and quality_acceptable(c)]
+        if not pool:
+            return None
+        subtitled = [c for c in pool if marked_czech_subtitles(c)]
+        tier, group = ('czech_subtitles', subtitled) if subtitled else ('any_language', pool)
+        best = sorted(group, key=lambda c: (-resolution_rank(c.width, c.height), c.size_bytes or 0, c.source_id))[0]
+        best._language_selection = dict(policy=ANY_LANGUAGE_POLICY, rank=tier, audio_language=best.audio_language,
+                                        checked_at=datetime.now(UTC).isoformat(), checked_source_count=len(pool),
+                                        source_id=best.source_id)
+        best._source_exclusions = exclusions
+        self.last_outcome = 'verified_any_language'
+        return best
 
     def refresh(self, candidate: Candidate, *, session: requests.Session) -> Candidate:
         return self._original_detail(candidate, session)
