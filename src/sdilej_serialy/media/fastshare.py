@@ -232,7 +232,11 @@ INVISIBLE = re.compile('[\u00ad\u200b-\u200f\u2060\ufeff]')
 
 
 def _words(text: str) -> str:
-    return ' '.join(_APOSTROPHES.sub('', text).replace('.', ' ').split())
+    text = _APOSTROPHES.sub('', text).replace('.', ' ')
+    # Bullets, brackets and letters with no ASCII form ("SƊ") are tokens the index never matches, so a
+    # query that keeps them finds nothing ("S06E01 • Peggy - 1. část").
+    text = ''.join(' ' if (c != '-' and unicodedata.category(c)[0] in 'PS') or ord(c) > 127 else c for c in text)
+    return ' '.join(text.split())
 
 
 def search_term(text: str) -> str:

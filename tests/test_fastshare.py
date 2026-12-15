@@ -446,3 +446,10 @@ def test_seasonless_queries_are_not_sent_when_a_coded_query_matched_or_the_serie
     FastShareEpisodeProvider(session, detector=object(), request_gap_seconds=0).search(
         Episode(1, 3911, 'Zapadákov', 'Northern Exposure', 1, 1, season_count=6, season_size=8))
     assert not any(q['term'].endswith((' e01', ' 01')) for q in session.queries)
+
+
+def test_search_term_drops_bullets_and_brackets_that_the_index_never_matches():
+    assert fastshare.search_term('Ženatý se závazky • S06E01 • Peggy je těhotná - 1. část') == (
+        'Zenaty se zavazky S06E01 Peggy je tehotna - 1 cast')
+    assert fastshare.search_term('Chicago P.D. S08E01 (150) (2020 HD)') == 'Chicago P D S08E01 150 2020 HD'
+    assert fastshare.search_term('Neviditelný nepřítel (SƊ)') == 'Neviditelny nepritel S'
