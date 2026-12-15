@@ -17653,17 +17653,20 @@
       "retry_after": "2026-12-16T07:25:27.778391+00:00"
     },
     "27:0:2": {
-      "at": "2026-12-14T21:22:00.746486+00:00",
+      "at": "2026-12-15T08:50:00.208755+00:00",
       "status": "deferred",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "search_recovery_revision": 2,
       "audio_sampling_revision": 1,
       "audio_consensus_revision": 3,
+      "matcher_revision": 2,
       "request_probe_revision": 1,
       "method": "discovery",
       "reason": "no_matches",
-      "elapsed_seconds": 54.18,
+      "elapsed_seconds": 26.03,
+      "lookup_revision": 2,
+      "miss_class": "true_zero",
       "search_evidence": [
         {
           "path": "/api/api_kodi.php",
@@ -17695,35 +17698,41 @@
         },
         {
           "path": "/api/api_kodi.php",
-          "query_kind": "api_search",
+          "query_kind": "api_search_shared",
           "page": 1,
           "parsed_candidates": 0,
           "total_pages": 0
         },
         {
           "path": "/api/api_kodi.php",
-          "query_kind": "api_search",
+          "query_kind": "api_search_shared",
           "page": 1,
           "parsed_candidates": 0,
           "total_pages": 0
         },
         {
           "path": "/api/api_kodi.php",
-          "query_kind": "api_search",
+          "query_kind": "api_search_shared",
           "page": 1,
           "parsed_candidates": 0,
           "total_pages": 0
         },
         {
           "path": "/api/api_kodi.php",
-          "query_kind": "api_search",
+          "query_kind": "api_search_shared",
           "page": 1,
           "parsed_candidates": 0,
           "total_pages": 0
         }
       ],
-      "consecutive_failures": 1,
-      "retry_after": "2026-12-15T21:22:54.922707+00:00"
+      "lookup_summary": {
+        "outcome": "true_zero",
+        "complete": true,
+        "pages_read": 4,
+        "requests": 4
+      },
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-22T08:50:26.243283+00:00"
     },
     "2661:0:2": {
       "at": "2026-12-14T21:22:00.748298+00:00",
@@ -39720,15 +39729,91 @@
       },
       "consecutive_failures": 1,
       "retry_after": "2026-12-15T09:15:37.367689+00:00"
+    },
+    "1643:1:7": {
+      "at": "2026-12-15T08:50:28.791891+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "matcher_revision": 2,
+      "method": "discovery",
+      "reason": "no_matches",
+      "elapsed_seconds": 13.55,
+      "lookup_revision": 2,
+      "miss_class": "numbering_gap",
+      "search_evidence": [
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search",
+          "page": 1,
+          "parsed_candidates": 0,
+          "total_pages": 0
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search",
+          "page": 1,
+          "parsed_candidates": 14,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search_shared",
+          "page": 1,
+          "parsed_candidates": 0,
+          "total_pages": 0
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search_shared",
+          "page": 1,
+          "parsed_candidates": 14,
+          "total_pages": 1
+        }
+      ],
+      "lookup_summary": {
+        "outcome": "numbering_gap",
+        "complete": true,
+        "pages_read": 2,
+        "requests": 2
+      },
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-16T08:50:42.340512+00:00"
+    },
+    "10455:1:2": {
+      "at": "2026-12-15T08:50:00.213487+00:00",
+      "status": "prepared",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "matcher_revision": 2,
+      "method": "discovery",
+      "elapsed_seconds": 46.14,
+      "lookup_revision": 2,
+      "registry_files": 1,
+      "lookup_summary": {
+        "outcome": "found",
+        "complete": true,
+        "pages_read": 4,
+        "requests": 4
+      },
+      "source_id": "fs-34825146",
+      "queue_rank": 50970
     }
   },
   "repairs": {},
   "series_discovery": {
     "27": {
       "misses": [
-        "27:0:1"
+        "27:0:1",
+        "27:0:2"
       ],
-      "updated_at": "2026-12-15T06:23:42.021044+00:00"
+      "updated_at": "2026-12-15T08:50:26.243307+00:00"
     },
     "10494": {
       "misses": [
@@ -40212,12 +40297,9 @@
     },
     "1643": {
       "misses": [
-        "1643:1:3",
-        "1643:1:2",
-        "1643:1:4"
+        "1643:1:7"
       ],
-      "updated_at": "2026-12-15T07:46:54.601106+00:00",
-      "retry_after": "2026-12-15T08:16:54.601106+00:00"
+      "updated_at": "2026-12-15T08:50:42.340531+00:00"
     },
     "1392": {
       "misses": [
@@ -42454,7 +42536,7 @@
     },
     "10455": {
       "misses": [],
-      "updated_at": "2026-12-15T06:24:07.617648+00:00"
+      "updated_at": "2026-12-15T08:50:46.352823+00:00"
     },
     "1058": {
       "misses": [],
@@ -42531,7 +42613,7 @@
     ]
   },
   "refilling": true,
-  "updated_at": "2026-12-15T08:15:41.133601+00:00",
+  "updated_at": "2026-12-15T08:50:49.812507+00:00",
   "fastshare_series": {
     "998": {
       "revision": 1,
@@ -43972,6 +44054,486 @@
       "at": "2026-12-15T06:19:10.179673+00:00",
       "matched": 18,
       "czech": 18
+    },
+    "4046": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 48,
+      "czech": 15
+    },
+    "5734": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 28,
+      "czech": 8
+    },
+    "5586": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 7,
+      "czech": 4
+    },
+    "5403": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 13,
+      "czech": 6
+    },
+    "2413": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 50,
+      "czech": 50
+    },
+    "1612": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 33,
+      "czech": 0
+    },
+    "6807": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "3697": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 30,
+      "czech": 30
+    },
+    "2323": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 6,
+      "czech": 0
+    },
+    "2944": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 42,
+      "czech": 27
+    },
+    "3537": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 31,
+      "czech": 31
+    },
+    "5454": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "3378": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 25,
+      "czech": 13
+    },
+    "105": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 13,
+      "czech": 13
+    },
+    "5596": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "2108": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "807": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "2506": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "4492": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 6,
+      "czech": 6
+    },
+    "5328": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 33,
+      "czech": 1
+    },
+    "8384": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "5401": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 11,
+      "czech": 11
+    },
+    "4901": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 13,
+      "czech": 13
+    },
+    "7305": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "3367": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "3602": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 8,
+      "czech": 0
+    },
+    "9193": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "1314": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 19,
+      "czech": 6
+    },
+    "9545": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 14,
+      "czech": 14
+    },
+    "2907": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "2938": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "8054": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 4,
+      "czech": 4
+    },
+    "10383": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 1,
+      "czech": 0
+    },
+    "2820": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 1,
+      "czech": 0
+    },
+    "2286": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 113,
+      "czech": 113
+    },
+    "7901": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "1599": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "2710": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 72,
+      "czech": 72
+    },
+    "3014": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "8229": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 2,
+      "czech": 2
+    },
+    "5436": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 4,
+      "czech": 4
+    },
+    "3988": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "8266": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 6,
+      "czech": 6
+    },
+    "8542": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 2,
+      "czech": 2
+    },
+    "9645": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 16,
+      "czech": 0
+    },
+    "7680": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 4,
+      "czech": 2
+    },
+    "2464": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "6809": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "8409": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "6429": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "6797": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 12,
+      "czech": 12
+    },
+    "7791": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 3,
+      "czech": 0
+    },
+    "7241": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "7734": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 7,
+      "czech": 7
+    },
+    "5657": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "7803": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "6091": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "5455": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "7748": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "1769": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "70": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 141,
+      "czech": 99
+    },
+    "8045": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "2949": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 167,
+      "czech": 167
+    },
+    "9358": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 2,
+      "czech": 2
+    },
+    "2239": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 60,
+      "czech": 60
+    },
+    "9350": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 0,
+      "czech": 0
+    },
+    "1076": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 338,
+      "czech": 95
+    },
+    "47": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 394,
+      "czech": 195
+    },
+    "1054": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 292,
+      "czech": 91
+    },
+    "142": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 28,
+      "czech": 0
+    },
+    "935": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 345,
+      "czech": 302
+    },
+    "1097": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 204,
+      "czech": 132
+    },
+    "1440": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 200,
+      "czech": 189
+    },
+    "144": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 200,
+      "czech": 81
+    },
+    "1058": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 194,
+      "czech": 194
+    },
+    "2216": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 22,
+      "czech": 22
+    },
+    "1255": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 143,
+      "czech": 143
+    },
+    "137": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 73,
+      "czech": 1
+    },
+    "1086": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 144,
+      "czech": 14
+    },
+    "1090": {
+      "revision": 1,
+      "at": "2026-12-15T08:45:57.714026+00:00",
+      "matched": 153,
+      "czech": 150
     }
   }
 }
