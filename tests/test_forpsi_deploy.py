@@ -77,6 +77,12 @@ def test_every_transfer_pass_publishes_leftover_state_before_resetting_the_clone
     result, calls = server("transfer")
 
     assert result.returncode == 0, result.stderr
+    # git runs with bounded memory before the first fetch (OOM-killed pack-objects on 2026-12-15).
+    configured = [c for c in calls if c.startswith("git config pack.") or c.startswith("git config core.packed")
+                  or c.startswith("git config gc.")]
+    assert "git config pack.threads 1" in configured and "git config gc.auto 0" in configured
+    assert calls.index("git config pack.threads 1") < calls.index("git fetch --depth 1 origin main")
+    calls = [c for c in calls if c not in configured]
     first = calls[:calls.index(next(c for c in calls if c.startswith("python dual ")))]
     # The workflow's "Preserve progress after interruption" runs before every reset.
     assert first[0].startswith("python forpsi run=forpsi-abc-1 provider=fastshare preserve")

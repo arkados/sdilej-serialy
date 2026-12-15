@@ -170,9 +170,16 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
     def _original_detail(self, candidate: Candidate, session: requests.Session | None = None) -> Candidate:
         session = session or self.session
         identifier = fastshare.file_id(candidate)
-        host = self._data_hosts.get(identifier) or self._lookup_host(candidate, session)
+        host = (self._data_hosts.get(identifier) or self._stored_host(candidate)
+                or self._lookup_host(candidate, session))
         url = fastshare.original_url(host, identifier, fastshare.session_hash(session))
         return replace(candidate, download_url=url, sample_url=url)
+
+    @staticmethod
+    def _stored_host(candidate: Candidate) -> str | None:
+        """The data host recorded when preparation verified this file, if valid."""
+        host = candidate.data_host
+        return host if host and fastshare._DATA_HOST_RE.fullmatch(host) else None
 
     def _lookup_host(self, candidate: Candidate, session: requests.Session) -> str:
         """Find a saved upload again (e.g. at transfer time) by its file name."""

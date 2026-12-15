@@ -232,6 +232,27 @@ def test_transfer_refresh_finds_the_saved_upload_by_name_with_the_workers_own_se
     assert [(q['term'], q['hash']) for q in other.queries] == [('Our Planet 2019 S01E02 1080p', OTHER_HASH)]
 
 
+def test_search_records_the_data_host_and_transfer_uses_it_without_any_search():
+    searcher = FastShareEpisodeProvider(ApiSession(HASH, [api_row()]), detector=object(), request_gap_seconds=0)
+    found, _ = searcher._memo_search('Our Planet S01E02', 1)
+    stored = Candidate.from_dict(found[0].to_dict())  # what the preparation persists
+    assert stored.data_host == 'data4.fastshare.cloud'
+    provider = FastShareEpisodeProvider(logged_in_session(), detector=object(), request_gap_seconds=0)
+    other = ApiSession(OTHER_HASH, [])  # the file is not listed any more: a name lookup would fail
+    fresh = provider.refresh(stored, session=other)
+    assert fresh.download_url == f'https://data4.fastshare.cloud/download.php?id=7009134&session={OTHER_HASH}'
+    assert other.queries == []
+
+
+def test_invalid_stored_host_falls_back_to_the_name_lookup():
+    provider = FastShareEpisodeProvider(logged_in_session(), detector=object(), request_gap_seconds=0)
+    other = ApiSession(OTHER_HASH, [api_row()])
+    stale = candidate()
+    stale.data_host = 'evil.example.com/x'
+    fresh = provider.refresh(stale, session=other)
+    assert 'data4.fastshare.cloud' in fresh.download_url and len(other.queries) == 1
+
+
 def test_upload_no_longer_listed_is_a_missing_detail_for_that_source_only():
     provider = FastShareEpisodeProvider(logged_in_session(), detector=object(), request_gap_seconds=0)
     other = ApiSession(HASH, [api_row('5')])
