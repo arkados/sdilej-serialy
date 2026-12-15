@@ -72,6 +72,8 @@ class Candidate:
     video_codec: str | None = None
     download_url: str | None = None
     sample_url: str | None = None
+    # Public FastShare data host that served this file when it was found.
+    data_host: str | None = None
 
     @classmethod
     def from_dict(cls, row: dict[str, Any]) -> Candidate:
