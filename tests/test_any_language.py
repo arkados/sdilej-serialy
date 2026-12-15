@@ -66,3 +66,18 @@ def test_ranked_language_row_is_upload_eligible_only_with_matching_proof():
     assert upload_eligible(row)
     row['language_selection']['source_id'] = 'fs-2'
     assert not upload_eligible(row)
+
+
+def test_prepared_row_accepts_ranked_language_candidate_and_names_its_language(monkeypatch):
+    from sdilej_serialy import replenish
+    from sdilej_serialy.episodes import display_name
+    ep = episode()
+    cand = replace(foreign('fs-1'), title='Teorie velkého třesku S01E01')
+    provider = provider_with(monkeypatch, [cand], lambda e, c: c)
+    provider.accept_any_language = True
+    chosen = provider.discover(ep)
+    assert chosen._language_selection['rank'] == 'any_language'
+    assert replenish.valid_dubbed(ep, chosen)
+    assert display_name(ep, chosen).endswith(' EN')
+    chosen._language_selection['rank'] = 'czech_subtitles'
+    assert display_name(ep, chosen).endswith('CZ titulky')
