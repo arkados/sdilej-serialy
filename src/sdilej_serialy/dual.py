@@ -29,7 +29,7 @@ from .git_state import GitCheckpointPersister, CheckpointError
 from .manifest import SourceManifest
 from .models import Episode
 from .pipeline import EpisodeState, atomic_json, now_iso, target_session
-from .quality import SUBTITLE_POLICIES, QUALITY_POLICY, rank_candidates, upload_eligible, SUBTITLE_POLICY, SLOVAK_POLICY
+from .quality import ANY_LANGUAGE_POLICY, NON_CZECH_POLICIES, SUBTITLE_POLICIES, QUALITY_POLICY, rank_candidates, upload_eligible, SUBTITLE_POLICY, SLOVAK_POLICY
 from .recovery import digest
 from .target import episode_key, episode_search_params, listing_rows, target_episode_key
 from .resilience import error_evidence, receipt_matches, transient_http
@@ -99,8 +99,8 @@ def ranked_sources(sources, catalog):
         if not upload_eligible(row):
             continue
         selected = row['selected']
-        if ((row.get('source_policy') not in (*SUBTITLE_POLICIES, SLOVAK_POLICY) and selected.get('audio_language') != 'cs')
-                or (selected.get('language_probability') or 0) < .65):
+        if ((row.get('source_policy') not in NON_CZECH_POLICIES and selected.get('audio_language') != 'cs')
+                or ((selected.get('language_probability') or 0) < .65 and row.get('source_policy') != ANY_LANGUAGE_POLICY)):
             continue
         key = episode_key(row['display_name'])
         if not key or row['identity'] != Episode.from_dict(row['episode']).identity:
@@ -179,8 +179,9 @@ def load(root, generation, *, additions_payload=None):
             if (row.get('generation') != generation
                     or row.get('base_manifest_sha256') != plan['manifest_sha256']
                     or row['identity'] != Episode.from_dict(row['episode']).identity
-                    or (row.get('source_policy') not in (*SUBTITLE_POLICIES, SLOVAK_POLICY) and row['selected'].get('audio_language') != 'cs')
-                    or (row['selected'].get('language_probability') or 0) < .65):
+                    or (row.get('source_policy') not in NON_CZECH_POLICIES and row['selected'].get('audio_language') != 'cs')
+                    or ((row['selected'].get('language_probability') or 0) < .65
+                        and row.get('source_policy') != ANY_LANGUAGE_POLICY)):
                 raise ValueError('Invalid prepared addition')
         rows.extend(additions)
     mapping = {r['identity']: r for r in rows}
@@ -349,7 +350,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
         # An older, still-running uploader must never receive foreign rows.
         capability_path = directory / 'uploader-capabilities.json'
         atomic_json(capability_path, dict(schema_version=1, subtitle_queue_version=2, audio_queue_version=1, generation=generation,
-                    source_policies=[*SUBTITLE_POLICIES, SLOVAK_POLICY], updated_at=now_iso(),
+                    source_policies=list(NON_CZECH_POLICIES), updated_at=now_iso(),
                     run_id=os.environ.get('GITHUB_RUN_ID')))
         persister(capability_path)
     state = SharedState(directory / 'state.json', {r['identity']: r['target_account'] for r in rows},
