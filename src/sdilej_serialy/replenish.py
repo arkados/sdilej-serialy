@@ -24,7 +24,7 @@ from . import series_patterns
 from .models import Episode
 from .media.fastshare import is_fastshare
 from .pipeline import atomic_json, now_iso
-from .quality import (SUBTITLE_POLICIES, QUALITY_POLICY, quality_acceptable, SUBTITLE_POLICY,
+from .quality import (NON_CZECH_POLICIES, SUBTITLE_POLICIES, QUALITY_POLICY, quality_acceptable, SUBTITLE_POLICY,
                       subtitle_request, subtitled_eligible, upload_eligible,
                       SLOVAK_POLICY, slovak_eligible, audio_policy_fields)
 from .subtitle_policy import discover_subtitled
@@ -891,7 +891,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                 elif replacement['selected']['source_id'] in source_ids:
                     replacement = None
                     record['reason'] = 'source_already_assigned'
-            if replacement is not None and replacement.get('source_policy') in (*SUBTITLE_POLICIES, SLOVAK_POLICY):
+            if replacement is not None and replacement.get('source_policy') in NON_CZECH_POLICIES:
                 capability_path = directory / 'uploader-capabilities.json'
                 payload = (persister.read_remote_file(str(capability_path.relative_to(root)), missing_ok=True)
                            if persister else capability_path.read_text() if capability_path.exists() else '')
