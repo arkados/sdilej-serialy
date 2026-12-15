@@ -184,6 +184,7 @@ def test_unit_template_runs_each_lane_in_its_own_clone_with_private_credentials(
     example = (DEPLOY / "runtime.env.example").read_text()
     assert "SOURCE_PROVIDER=fastshare" in example
     assert "DUAL_ENABLED=true" in example
+    assert "SOURCE_PREPARATION_ENABLED=true" in example
     secrets = [line for line in example.splitlines() if line.split("=")[0].endswith(("PASSWORD", "EMAIL", "KEY"))]
     assert len(secrets) == 14 and all(line.endswith("=") for line in secrets)
 
