@@ -185,6 +185,7 @@ def parse_search_payload(payload: dict, *, query: str | None = None
         candidate = candidate_from_api(row, query=query) if isinstance(row, dict) else None
         host = data_host(row) if candidate else None
         if candidate and host:
+            candidate.data_host = host
             candidates.append(candidate)
             hosts[file_id(candidate)] = host
     return candidates, pages, hosts
