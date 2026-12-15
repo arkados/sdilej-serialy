@@ -555,3 +555,26 @@ def test_a_verified_series_pattern_returns_into_preparation(tmp_path, monkeypatc
     state = json.loads(preparation_path(tmp_path, 'state', FASTSHARE).read_text())
     assert [e.identity for e in seen] == ['1:1:5']
     assert state['episodes']['1:1:5']['status'] == 'prepared'
+
+
+def test_the_agent_clone_is_shallow_and_fetches_only_when_main_moved(tmp_path):
+    import subprocess
+    run = lambda *a, cwd=None: subprocess.run(a, cwd=cwd, check=True, capture_output=True, text=True).stdout
+    origin = tmp_path / 'origin'
+    run('git', 'init', '-q', '-b', 'main', str(origin))
+    commit = lambda msg: run('git', '-C', str(origin), '-c', 'user.name=t', '-c', 'user.email=t@t',
+                             'commit', '-qam', msg)
+    (origin / 'f').write_text('0')
+    run('git', '-C', str(origin), 'add', 'f')
+    commit('c0')
+    (origin / 'f').write_text('1')
+    commit('c1')
+    clone = tmp_path / 'clone'
+    lookup_agent.clone_repo(f'file://{origin}', clone)
+    assert run('git', '-C', str(clone), 'rev-list', '--count', 'HEAD').strip() == '1'
+    assert lookup_agent.fetch_main(clone) is False
+    (origin / 'f').write_text('new')
+    commit('c2')
+    assert lookup_agent.fetch_main(clone) is True
+    assert run('git', '-C', str(clone), 'rev-list', '--count', 'origin/main').strip() == '1'
+    assert lookup_agent.fetch_main(clone) is False

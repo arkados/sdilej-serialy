@@ -131,9 +131,33 @@ def git(repo: Path, *args, binary=False):
     return output if binary else output.decode()
 
 
+def fetch_main(repo: Path) -> bool:
+    """Bring ``origin/main`` up to date as cheaply as possible; True if it moved.
+
+    main receives thousands of checkpoint commits with large state files, so a
+    full fetch costs minutes of CPU in ``git index-pack``. The agent only reads
+    the tip: ask the remote for its head first and fetch a depth-1 tip only
+    when it differs from the local ``origin/main``.
+    """
+    remote = git(repo, 'ls-remote', 'origin', 'refs/heads/main').split()
+    try:
+        local = git(repo, 'rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main').strip()
+    except subprocess.CalledProcessError:
+        local = None
+    if remote and remote[0] == local:
+        return False
+    git(repo, 'fetch', '--quiet', '--depth', '1', '--no-tags', 'origin', 'main')
+    return True
+
+
+def clone_repo(url: str, repo: Path) -> None:
+    subprocess.run(['git', 'clone', '--quiet', '--depth', '1', '--no-tags', '--single-branch', url, str(repo)],
+                   check=True)
+
+
 def read_main(repo: Path, ref='origin/main'):
     """Queue, observed rows, rules and catalog exactly as published on main."""
-    git(repo, 'fetch', '--quiet', 'origin', 'main')
+    fetch_main(repo)
     git(repo, 'checkout', '--quiet', '--detach', ref)
     state = json.loads(git(repo, 'show', f'{ref}:{LOOKUP_STATE}'))
     try:
@@ -309,8 +333,7 @@ def main():
     parser.add_argument('--model', default=MODEL)
     args = parser.parse_args()
     if not (args.repo / '.git').exists():
-        subprocess.run(['git', 'clone', '--quiet', 'https://github.com/arkados/sdilej-serialy.git', str(args.repo)],
-                       check=True)
+        clone_repo('https://github.com/arkados/sdilej-serialy.git', args.repo)
     report = run(args.repo, dry_run=args.dry_run, per_run=args.per_run, per_day=args.per_day, model=args.model)
     print(json.dumps({k: v for k, v in report.items() if k != 'analysed'}, ensure_ascii=False))
     for analysed in report['analysed']:
