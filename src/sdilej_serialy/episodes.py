@@ -332,6 +332,10 @@ def display_name(episode: Episode, candidate: Candidate) -> str:
         return title if episode.original_language == 'cs' else title + " CZ Dabing"
     if candidate.language_tier == LanguageTier.SLOVAK_AUDIO:
         return title + " SK Dabing"
+    selection = getattr(candidate, '_language_selection', None) or {}
+    if selection.get('policy') == ANY_LANGUAGE_POLICY and selection.get('rank') == 'any_language':
+        # No Czech audio or subtitles: name the real audio language.
+        return f"{title} {(candidate.audio_language or 'original').upper()}"
     return title + " CZ titulky"
 
 
