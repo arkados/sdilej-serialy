@@ -26,7 +26,7 @@ from .media.fastshare import is_fastshare
 from .pipeline import atomic_json, now_iso
 from .quality import (NON_CZECH_POLICIES, SUBTITLE_POLICIES, QUALITY_POLICY, quality_acceptable, SUBTITLE_POLICY,
                       subtitle_request, subtitled_eligible, upload_eligible,
-                      SLOVAK_POLICY, slovak_eligible, audio_policy_fields)
+                      SLOVAK_POLICY, slovak_eligible, audio_policy_fields, any_language_eligible, ANY_LANGUAGE_POLICY)
 from .subtitle_policy import discover_subtitled
 from .source_access import verified_fastshare, verified_source
 from .fastshare_source import (FASTSHARE, SDILEJ, FastShareEpisodeProvider, configured_source,
@@ -305,8 +305,9 @@ def valid_czech(episode, candidate):
 def valid_dubbed(episode, candidate):
     if valid_czech(episode, candidate):
         return True
-    return slovak_eligible(dict(identity=episode.identity, episode=episode.to_dict(),
-        selected=candidate.to_dict(), **audio_policy_fields(candidate)))
+    row = dict(identity=episode.identity, episode=episode.to_dict(),
+               selected=candidate.to_dict(), **audio_policy_fields(candidate))
+    return slovak_eligible(row) or any_language_eligible(row)
 
 
 def with_catalog_layout(catalog):
@@ -401,7 +402,7 @@ def inspect_preparation(provider, task):
     registry_verdicts = []
     try:
         candidate = None
-        if metadata.get('source_policy') not in (None, 'czech_audio', SLOVAK_POLICY) and not subtitled:
+        if metadata.get('source_policy') not in (None, 'czech_audio', SLOVAK_POLICY, ANY_LANGUAGE_POLICY) and not subtitled:
             raise ValueError('Unapproved episode language policy')
         if subtitled and not repairing_source and saved and subtitled_eligible(saved):
             candidate = Candidate.from_dict(saved['selected'])
