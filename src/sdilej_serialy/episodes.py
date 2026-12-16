@@ -353,6 +353,10 @@ def native_czech_name(row, metadata):
                 display_name=display_name(episode, Candidate.from_dict(row['selected'])))
 
 
+class AudioDeferred(Exception):
+    """The fast lane holds no cached audio verdict; the slow lane samples it."""
+
+
 class EpisodeSourceProvider:
     """Find, verify and later refresh stable episode detail URLs.
 
@@ -383,6 +387,7 @@ class EpisodeSourceProvider:
         self.cache = cache
         self.request_gate = request_gate
         self.audio_lock = audio_lock or threading.Lock()
+        self.audio_cache_only = False
         self.last_outcome = None
         self.last_verdicts = []
         self.session_factory = session_factory
@@ -592,6 +597,8 @@ class EpisodeSourceProvider:
 
     def _verify_language(self, episode: Episode, detail: Candidate, *, sample_offset=None) -> Candidate:
         def detect():
+            if self.audio_cache_only:
+                raise AudioDeferred(detail.source_id)
             # The built-in detector downloads samples concurrently and locks
             # only model loading/inference. Custom detectors stay serialized.
             with (nullcontext() if getattr(self.detector, 'concurrent_samples', False)
@@ -801,6 +808,12 @@ class EpisodeSourceProvider:
                                   else self._verify_language(episode, candidate))
                         verification_completed = True
                         break
+                    except AudioDeferred:
+                        # Fast lane: no cached verdict. Sampling audio is the
+                        # slow part; park the episode for the slow lane instead
+                        # of waiting here or guessing from a lower resolution.
+                        self.last_outcome = 'audio_deferred'
+                        return None
                     except SearchUnavailable:
                         self.last_outcome = 'source_search_unavailable'
                         raise
