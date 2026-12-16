@@ -69,3 +69,8 @@ def test_only_the_slow_lane_may_sample_audio(monkeypatch):
             pass
         seen.append(provider.audio_cache_only)
     assert seen == [True, False]
+
+
+def test_fast_slow_lanes_stay_off_for_fastshare_until_they_beat_the_single_pass():
+    from sdilej_serialy.fastshare_source import FastShareEpisodeProvider
+    assert FastShareEpisodeProvider.fast_slow_lanes is False

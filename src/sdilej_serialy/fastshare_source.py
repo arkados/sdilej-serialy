@@ -147,8 +147,11 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         return cls(factory(), session_factory=factory, **kwargs)
 
     accept_any_language = True
-    # Cheap fast lane plus deep audio lane (see replenish.prepare).
-    fast_slow_lanes = True
+    # Fast/slow lanes (see replenish.prepare) are implemented but off: measured
+    # over 2 h they cut preparation from 49 to 20 per hour, because audio
+    # sampling is the only way to verify most sources and the slow lane drains
+    # it no faster than the old single pass.
+    fast_slow_lanes = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
