@@ -74,3 +74,9 @@ def test_only_the_slow_lane_may_sample_audio(monkeypatch):
 def test_fast_slow_lanes_stay_off_for_fastshare_until_they_beat_the_single_pass():
     from sdilej_serialy.fastshare_source import FastShareEpisodeProvider
     assert FastShareEpisodeProvider.fast_slow_lanes is False
+
+
+def test_episodes_parked_for_audio_are_retried_when_the_lanes_are_off():
+    from datetime import UTC, datetime
+    record = dict(reason='audio_deferred', retry_after='2999-01-01T00:00:00+00:00')
+    assert replenish.preparation_retry_due(record, datetime.now(UTC))

@@ -171,6 +171,9 @@ def preparation_retry_minutes(reason, failures, *, repairing_source=False):
 
 
 def preparation_retry_due(record, now, *, repairing_source=False):
+    if record.get('reason') == AUDIO_DEFERRED:
+        # Parked by the (now disabled) fast lane; nothing else will pick it up.
+        return True
     retry = record.get('retry_after')
     if retry and datetime.fromisoformat(retry) > now:
         return False
