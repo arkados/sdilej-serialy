@@ -369,12 +369,29 @@ def preparation_order(catalog, records, paused_series=None, productive_seasons=N
                 yield metadata
 
 
+SLOW_LANE = 'slow'
+AUDIO_DEFERRED = 'audio_deferred'
+
+
+def slow_lane_order(eligible, records):
+    """Episodes parked by the fast lane for audio sampling, oldest first."""
+    parked = [(records[Episode.from_dict(m).identity].get('at', ''), index, m)
+              for index, m in enumerate(eligible)
+              if records.get(Episode.from_dict(m).identity, {}).get('reason') == AUDIO_DEFERRED]
+    for _, _, metadata in sorted(parked, key=lambda item: item[:2]):
+        yield metadata
+
+
 def inspect_preparation(provider, task):
     """Read-only worker result; no worker may assign ranks, owners or write files."""
     if getattr(provider, 'czech_subtitle_fallback', False):
         from .czech_fallback import inspect_episode
         return inspect_episode(provider, task)
     metadata, saved, old_record, known = task
+    if getattr(provider, 'fast_slow_lanes', False):
+        # The fast lane never samples audio itself; an episode needing it is
+        # parked as ``audio_deferred`` and the slow lane checks it later.
+        provider.audio_cache_only = metadata.get('_lane') != SLOW_LANE
     episode = Episode.from_dict(metadata)
     subtitled = subtitle_request(metadata)
     started = time.monotonic()
@@ -773,10 +790,21 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                                filename_recovery=index is not None and identity in index.recovered_hints,
                                source_hint=index is not None and index.rank(identity) < 2)
 
-    def new_tasks():
-        for metadata in reserve_order(eligible, state['episodes'], manifest.rows, paused_series, productive_seasons,
+    def fast_order():
+        return reserve_order(eligible, state['episodes'], manifest.rows, paused_series, productive_seasons,
                 index=index, refresh=refresh_discovery, progress=state['discovery_progress'], available=available,
-                requested=requested, urgent=initial_stock['ready'] < low_water):
+                requested=requested, urgent=initial_stock['ready'] < low_water)
+
+    def slow_order():
+        if not getattr(provider, 'fast_slow_lanes', False):
+            return
+        for metadata in slow_lane_order(eligible, state['episodes']):
+            # Backoff does not apply: the fast lane parked it on purpose.
+            if requested.available(metadata):
+                yield dict(metadata, _lane=SLOW_LANE)
+
+    def new_tasks(ordered=None):
+        for metadata in (ordered if ordered is not None else fast_order()):
             if metadata is DISPATCH_WAIT:
                 yield DISPATCH_WAIT
                 continue
@@ -832,10 +860,10 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                    None, dict(old, repair_fingerprint=fingerprint(row)), [])
 
     def tasks():
-        lanes = [iter(repair_tasks()), iter(new_tasks())]
-        active = [True, True]
+        lanes = [iter(repair_tasks()), iter(new_tasks()), iter(new_tasks(slow_order()))]
+        active = [True, True, True]
         while any(active):
-            budgets = ((0, 1), (1, 8)) if index is not None and initial_stock['ready'] < low_water else ((0, 2), (1, 4))
+            budgets = ((0, 1), (1, 8), (2, 1)) if index is not None and initial_stock['ready'] < low_water else ((0, 2), (1, 4), (2, 1))
             for lane_index, budget in budgets:
                 for _ in range(budget):
                     if not active[lane_index]:
