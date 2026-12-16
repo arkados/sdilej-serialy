@@ -147,6 +147,8 @@ class FastShareEpisodeProvider(EpisodeSourceProvider):
         return cls(factory(), session_factory=factory, **kwargs)
 
     accept_any_language = True
+    # Cheap fast lane plus deep audio lane (see replenish.prepare).
+    fast_slow_lanes = True
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
