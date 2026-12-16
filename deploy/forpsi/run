@@ -51,6 +51,11 @@ refresh() {
     git fetch --depth 1 origin main
     git reset --hard origin/main
     git clean -fdq
+    # The reset strands every superseded checkpoint commit as loose objects (three
+    # state files of tens of MB each). gc is off to bound memory, so drop them here
+    # while nothing else writes to this clone; 64 GB piled up by 2026-12-16.
+    git reflog expire --expire=now --all
+    git prune --expire=now
 }
 
 py() {
