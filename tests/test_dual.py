@@ -187,7 +187,7 @@ def test_pilot_then_restart_uploads_only_remaining_rows(tmp_path, monkeypatch):
     calls = []
     def upload(batch, state, **kwargs):
         alias = kwargs['target_login']().alias
-        assert kwargs['workers'] == 2 and kwargs['require_original_size']
+        assert kwargs['workers'] == 1 and kwargs['require_original_size']
         for row in batch:
             assert row['target_account'] == alias
             episode = Episode.from_dict(row['episode'])
@@ -312,7 +312,9 @@ def test_local_process_lock(tmp_path, monkeypatch):
             dual.run(tmp_path, 'test', 'pilot')
 
 
-def test_real_workers_never_exceed_two_per_account(tmp_path, monkeypatch):
+@pytest.mark.parametrize('workers', [1, 2])
+def test_real_workers_never_exceed_configured_per_account(tmp_path, monkeypatch, workers):
+    monkeypatch.setenv('DUAL_WORKERS_PER_ACCOUNT', str(workers))
     from sdilej_serialy import source_detail, resilience
     directory, _, rows = setup_plan(tmp_path, monkeypatch)
     videos, sessions = stub_live(monkeypatch)
@@ -333,7 +335,7 @@ def test_real_workers_never_exceed_two_per_account(tmp_path, monkeypatch):
     active = dict(a=0, b=0)
     peak = dict(a=0, b=0)
     lock = threading.Lock()
-    barrier = threading.Barrier(4)
+    barrier = threading.Barrier(2 * workers)
     calls = []
     monkeypatch.setattr(resilience.requests, 'post', lambda *a, **k: SimpleNamespace(status_code=201))
     def relay(target, source, candidate, name, description, on_prepared, upload_requester, require_gateway_receipt):
@@ -357,7 +359,7 @@ def test_real_workers_never_exceed_two_per_account(tmp_path, monkeypatch):
     result = dual.run(tmp_path, 'test', 'pilot')
     assert logins == ['source']
     assert result['completed_by_account'] == {'a': 2, 'b': 2}
-    assert peak == {'a': 2, 'b': 2}
+    assert peak == {'a': workers, 'b': workers}
     assert len({c[1] for c in calls}) == 4
     assert {c[1] for c in calls if c[0] == 'a'} == {'101', '103'}
     assert {c[1] for c in calls if c[0] == 'b'} == {'102', '104'}
@@ -375,3 +377,30 @@ def test_real_workers_never_exceed_two_per_account(tmp_path, monkeypatch):
 def test_idle_confirmation_batches_leave_room_for_source_publication(accounts, minimum, expected):
     from sdilej_serialy.dual import batch_retry_delay
     assert batch_retry_delay(accounts, minimum) == expected
+
+
+def test_upload_workers_per_account_defaults_to_one(monkeypatch):
+    monkeypatch.delenv('DUAL_WORKERS_PER_ACCOUNT', raising=False)
+    assert dual.upload_workers_per_account() == 1
+    monkeypatch.setenv('DUAL_WORKERS_PER_ACCOUNT', '2')
+    assert dual.upload_workers_per_account() == 2
+    for bad in ('0', '9', 'x'):
+        monkeypatch.setenv('DUAL_WORKERS_PER_ACCOUNT', bad)
+        assert dual.upload_workers_per_account() in (1, 2)
+
+
+def test_new_plan_has_one_worker_per_account_and_old_plan_still_loads(tmp_path, monkeypatch):
+    monkeypatch.delenv('DUAL_WORKERS_PER_ACCOUNT', raising=False)
+    setup_plan(tmp_path, monkeypatch)
+    path = tmp_path / 'dual' / 'test' / 'plan.json'
+    plan = json.loads(path.read_text())
+    assert (plan['workers_per_account'], plan['total_workers']) == (1, 2)
+    plan.update(workers_per_account=2, total_workers=4)
+    path.write_text(json.dumps(plan))
+    dual.load(tmp_path, 'test')
+
+
+def test_account_workers_use_configured_concurrency(tmp_path, monkeypatch):
+    import inspect
+    monkeypatch.delenv('DUAL_WORKERS_PER_ACCOUNT', raising=False)
+    assert 'workers=upload_workers_per_account()' in inspect.getsource(dual._run)

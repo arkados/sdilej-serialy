@@ -37,6 +37,15 @@ from .resilience import error_evidence, receipt_matches, transient_http
 ACCOUNTS = ('a', 'b')
 
 
+def upload_workers_per_account():
+    """Concurrent Prehraj.to uploads per target account (DUAL_WORKERS_PER_ACCOUNT, default 1, max 2)."""
+    try:
+        value = int(os.environ.get('DUAL_WORKERS_PER_ACCOUNT', '1'))
+    except ValueError:
+        return 1
+    return min(2, max(1, value))
+
+
 def batch_retry_delay(accounts, minimum=60):
     """Give source checkpoints a quiet window when reconciliation makes no progress."""
     for result in accounts.values():
@@ -145,7 +154,8 @@ def prepare(root, generation, manifest, catalog, emails):
                 manifest_sha256=digest(payload), source_manifest_sha256=digest(manifest.read_bytes()),
                 catalog_sha256=digest(catalog.read_bytes()), order='imdb_desc_votes_desc_series_season_episode',
                 account_hashes=dict(zip(ACCOUNTS, map(account_digest, emails))),
-                workers_per_account=2, total_workers=4)
+                workers_per_account=upload_workers_per_account(),
+                total_workers=2 * upload_workers_per_account())
     directory.mkdir(parents=True)
     (directory / 'manifest.jsonl').write_bytes(payload)
     atomic_json(directory / 'plan.json', plan)
@@ -162,7 +172,8 @@ def load(root, generation, *, additions_payload=None):
     payload = (directory / 'manifest.jsonl').read_bytes()
     if (plan.get('generation') != generation or state.get('generation') != generation
             or plan.get('schema_version') != 1 or plan.get('quality_policy') != QUALITY_POLICY
-            or plan.get('workers_per_account') != 2 or plan.get('total_workers') != 4
+            or plan.get('workers_per_account') not in (1, 2)
+            or plan.get('total_workers') != 2 * plan.get('workers_per_account')
             or plan.get('account_hashes') != state.get('account_hashes')
             or plan.get('manifest_sha256') != digest(payload)
             or state.get('manifest_sha256') != plan['manifest_sha256']):
@@ -500,7 +511,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                     return ManagedTargetSession(client, state, alias)
                 return client
             try:
-                return upload_continuously(batches[alias], state, workers=2,
+                return upload_continuously(batches[alias], state, workers=upload_workers_per_account(),
                     source_email=source_email, source_password=source_password,
                     target_email=email, target_password=password, require_original_size=True,
                     target_login=worker_login, stop_event=stop,

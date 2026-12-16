@@ -105,7 +105,7 @@ def test_both_accounts_share_one_absolute_deadline_across_batches(tmp_path, monk
     monkeypatch.setattr(dual.time, 'time', lambda: wall[0])
     monkeypatch.setattr(dual.time, 'monotonic', lambda: monotonic[0])
     def upload(rows, state, **kwargs):
-        assert kwargs['workers'] == 2
+        assert kwargs['workers'] == 1
         deadlines.append(kwargs['claim_deadline'])
         return dict(uploaded_or_reconciled=0)
     monkeypatch.setattr(dual, 'upload_continuously', upload)
