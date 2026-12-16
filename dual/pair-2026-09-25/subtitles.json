@@ -849,11 +849,12 @@
       "processing_guard_revision": 1,
       "listing_page": 385,
       "detail_url": "https://prehraj.to/phineas-a-ferb-s02e18-robinsoni-z-danvillu-1080p-cz-titulky-titulky-cekaji-mkv/5b0dfde6dc28b392",
-      "checked_at": "2026-12-16T14:12:41.590915+00:00",
-      "retry_after": "2026-12-16T14:27:41.590929+00:00",
+      "checked_at": "2026-12-16T16:51:53.480984+00:00",
+      "retry_after": "2026-12-16T17:06:53.480999+00:00",
       "listing_search_offset": 8,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -868,7 +869,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 74
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4994,5 +5005,5 @@
       "retry_after": "2026-12-16T12:23:41.258487+00:00"
     }
   },
-  "updated_at": "2026-12-16T16:50:34.828221+00:00"
+  "updated_at": "2026-12-16T16:51:53.481029+00:00"
 }
