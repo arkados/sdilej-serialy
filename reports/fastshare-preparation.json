@@ -1,55 +1,55 @@
 {
   "generation": "pair-2026-09-25",
-  "run_id": "forpsi-a9eae2e1c1394bc39a2f9d9bc1975feb-4",
+  "run_id": "forpsi-a9eae2e1c1394bc39a2f9d9bc1975feb-5",
   "source": "fastshare",
-  "attempted_this_run": 251,
-  "prepared_this_run": 73,
+  "attempted_this_run": 5,
+  "prepared_this_run": 0,
   "reserve_total": 43223,
   "queue_total": 51658,
-  "updated_at": "2026-12-16T16:28:43.676516+00:00",
+  "updated_at": "2026-12-16T17:03:11.804554+00:00",
   "workers": 4,
-  "elapsed_seconds": 6653.82,
-  "prepared_per_hour": 39.5,
-  "available_this_run": 73,
-  "available_per_hour": 39.5,
+  "elapsed_seconds": 69.1,
+  "prepared_per_hour": 0.0,
+  "available_this_run": 0,
+  "available_per_hour": 0.0,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
     "queue_total": 51658,
-    "ready": 3,
+    "ready": 0,
     "ready_by_account": {
-      "a": 1,
-      "b": 2
+      "a": 0,
+      "b": 0
     },
     "categories": {
-      "completed": 51635,
+      "completed": 51640,
       "failed": 13,
-      "allocated": 3,
-      "language_review": 3,
-      "in_flight": 1,
-      "ready": 3
+      "allocated": 2,
+      "language_review": 3
     },
     "completed_by_account": {
-      "a": 25816,
-      "b": 25819
+      "a": 25818,
+      "b": 25822
     },
-    "uploads_last_24h": 1434,
-    "uploads_per_hour_24h": 59.75,
-    "stock_hours_24h": 0.05
+    "uploads_last_24h": 1433,
+    "uploads_per_hour_24h": 59.71,
+    "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "buffered",
-    "starved_accounts": [],
+    "status": "starved",
+    "starved_accounts": [
+      "a"
+    ],
     "seconds_since_upload": {
-      "a": 166,
-      "b": 175
+      "a": 1823,
+      "b": 1775
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 85,
-      "verified_non_czech": 15,
-      "no_acceptable_original": 4,
-      "prepared": 39,
-      "transient_original": 3
+      "no_matches": 34,
+      "verified_non_czech": 3,
+      "no_acceptable_original": 2,
+      "prepared": 17,
+      "transient_original": 2
     }
   },
   "indexed_candidates_in_scan": 0,
@@ -63,26 +63,17 @@
     ]
   },
   "cache": {
-    "media_miss": 274,
-    "media_seconds": 486.0,
-    "audio_miss": 143,
-    "audio_seconds": 1833.56,
-    "media_hit": 9,
-    "audio_hit": 8
+    "media_miss": 1,
+    "media_seconds": 4.39,
+    "audio_miss": 1
   },
-  "audio_pipeline": {
-    "sample_count": 236,
-    "download_seconds": 777.58,
-    "inference_wait_seconds": 311.21,
-    "inference_seconds": 742.95,
-    "failures": 2
-  },
+  "audio_pipeline": {},
   "productive_seasons": 1679,
-  "series_paused_this_run": 385,
+  "series_paused_this_run": 382,
   "series_probe": {
     "czech": 514,
     "deferred": 425,
-    "recovering": 103
+    "recovering": 104
   },
   "lookup": {
     "revision": 2,
@@ -91,9 +82,9 @@
     "rules_rejected": [],
     "queued_series": 905,
     "miss_classes": {
-      "true_zero": 407,
+      "true_zero": 409,
       "identity_collision": 232,
-      "numbering_gap": 879,
+      "numbering_gap": 881,
       "audio": 745,
       "other": 112,
       "pattern_found": 4
@@ -122,15 +113,15 @@
         "gone": 0
       }
     },
-    "search_requests": 1001,
-    "shared_pages": 1017
+    "search_requests": 28,
+    "shared_pages": 32
   },
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
   "repair_statuses": {},
   "statuses": {
-    "deferred": 2606,
+    "deferred": 2610,
     "prepared": 832
   },
   "requested_series": [
@@ -319,7 +310,8 @@
           "episodes": 21,
           "status": "sampling",
           "checked_samples": [
-            "27:6:1"
+            "27:6:1",
+            "27:6:2"
           ],
           "foreign_audio_samples": [],
           "hinted_samples": []
@@ -1010,10 +1002,11 @@
         {
           "season": 3,
           "episodes": 105,
-          "status": "sampling",
+          "status": "samples_checked_no_verified_dub",
           "checked_samples": [
             "5:3:1",
-            "5:3:2"
+            "5:3:2",
+            "5:3:3"
           ],
           "foreign_audio_samples": [],
           "hinted_samples": []
