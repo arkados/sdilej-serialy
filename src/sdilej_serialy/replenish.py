@@ -863,7 +863,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
         lanes = [iter(repair_tasks()), iter(new_tasks()), iter(new_tasks(slow_order()))]
         active = [True, True, True]
         while any(active):
-            budgets = ((0, 1), (1, 8), (2, 1)) if index is not None and initial_stock['ready'] < low_water else ((0, 2), (1, 4), (2, 1))
+            budgets = ((0, 1), (1, 2), (2, 8)) if index is not None and initial_stock['ready'] < low_water else ((0, 2), (1, 4), (2, 4))
             for lane_index, budget in budgets:
                 for _ in range(budget):
                     if not active[lane_index]:
