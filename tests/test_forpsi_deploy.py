@@ -253,3 +253,13 @@ def test_batch_status_clamps_the_retry_delay_like_the_workflow(tmp_path):
     assert batch_status(tmp_path, GENERATION) == (3, 60, 1)
     report.write_text(json.dumps({"remaining": 0, "retry_delay_seconds": 9000}))
     assert batch_status(tmp_path, GENERATION) == (0, 300, 0)
+
+
+def test_every_refresh_prunes_the_checkpoint_objects_the_reset_strands(server):
+    result, calls = server("transfer", passes=1)
+
+    assert result.returncode == 0, result.stderr
+    reset = calls.index("git reset --hard origin/main")
+    # gc stays off (it was OOM-killed); pruning is cheap and runs while the clone is idle.
+    assert calls[reset + 1:reset + 4] == ["git clean -fdq", "git reflog expire --expire=now --all",
+                                          "git prune --expire=now"]
