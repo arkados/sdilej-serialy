@@ -1107,26 +1107,32 @@
       "processing_guard_revision": 1,
       "listing_page": 388,
       "detail_url": "https://prehraj.to/zlomove-okamziky-atomova-bomba-a-studena-valka-s01e05-valecne-hry-1080p-cz-titulky-titulky-cekaji-mkv/4fb51b53425540e5",
-      "checked_at": "2026-12-16T14:15:04.280476+00:00",
-      "retry_after": "2026-12-16T14:30:04.280491+00:00",
+      "checked_at": "2026-12-16T19:17:36.258327+00:00",
+      "retry_after": "2026-12-16T19:32:36.258343+00:00",
       "listing_search_offset": 4,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
             "function": "run",
-            "line": 250
+            "line": 238
           },
           {
-            "file": "episode_subtitles.py",
-            "function": "refresh",
-            "line": 242
+            "file": "continuous.py",
+            "function": "target_confirmed",
+            "line": 62
           },
           {
-            "file": "episode_subtitles.py",
-            "function": "owned_listing",
-            "line": 98
+            "file": "prehrajto.py",
+            "function": "uploaded_video_count",
+            "line": 221
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5021,5 +5027,5 @@
       "retry_after": "2026-12-16T12:23:41.258487+00:00"
     }
   },
-  "updated_at": "2026-12-16T19:17:09.112433+00:00"
+  "updated_at": "2026-12-16T19:17:36.258353+00:00"
 }
