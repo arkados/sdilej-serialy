@@ -2477,12 +2477,34 @@
       "identity": "1602:1:2",
       "account": "a",
       "target_video_id": "31227641",
-      "status": "existing_czech_requires_review",
+      "status": "deferred",
       "processing_guard_revision": 1,
       "listing_page": 294,
       "detail_url": "https://prehraj.to/cerny-rytir-muz-ktery-me-hlida-s01e02-2-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/78888dece7870a8f",
-      "checked_at": "2026-12-16T06:37:20.350569+00:00",
-      "retry_after": "2026-12-16T06:52:20.350584+00:00"
+      "checked_at": "2026-12-16T09:32:21.707383+00:00",
+      "retry_after": "2026-12-16T09:47:21.707398+00:00",
+      "listing_search_offset": 4,
+      "error": {
+        "type": "TargetUnavailable",
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 250
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 242
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 98
+          }
+        ]
+      },
+      "reason": "owned_target_not_found_in_bounded_listing"
     },
     "31227774": {
       "identity": "4479:1:1",
@@ -4901,5 +4923,5 @@
       "retry_after": "2026-12-16T09:45:09.414086+00:00"
     }
   },
-  "updated_at": "2026-12-16T09:31:56.514297+00:00"
+  "updated_at": "2026-12-16T09:32:21.707408+00:00"
 }
