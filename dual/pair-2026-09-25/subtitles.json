@@ -941,11 +941,12 @@
       "processing_guard_revision": 1,
       "listing_page": 142,
       "detail_url": "https://prehraj.to/zlomove-okamziky-atomova-bomba-a-studena-valka-s01e06-rise-na-pokraji-rozpadu-1080p-cz-titulky-titulky-cekaji-mkv/eb248b3cb97439c5",
-      "checked_at": "2026-12-17T12:11:09.887406+00:00",
-      "retry_after": "2026-12-17T12:26:09.887419+00:00",
+      "checked_at": "2026-12-17T14:42:26.595057+00:00",
+      "retry_after": "2026-12-17T14:57:26.595071+00:00",
       "listing_search_offset": 180,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -960,7 +961,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5031,5 +5042,5 @@
       "retry_after": "2026-12-16T12:23:41.258487+00:00"
     }
   },
-  "updated_at": "2026-12-17T14:40:32.986216+00:00"
+  "updated_at": "2026-12-17T14:42:26.595081+00:00"
 }
