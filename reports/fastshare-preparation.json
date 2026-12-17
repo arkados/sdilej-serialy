@@ -2,13 +2,13 @@
   "generation": "pair-2026-09-25",
   "run_id": "forpsi-6b4ceac7124648fbaa1276702af45ef2-2",
   "source": "fastshare",
-  "attempted_this_run": 5,
+  "attempted_this_run": 8,
   "prepared_this_run": 0,
   "reserve_total": 43741,
   "queue_total": 52176,
-  "updated_at": "2026-12-17T07:30:27.201200+00:00",
+  "updated_at": "2026-12-17T07:31:45.203685+00:00",
   "workers": 4,
-  "elapsed_seconds": 74.08,
+  "elapsed_seconds": 152.08,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -31,22 +31,23 @@
       "a": 26076,
       "b": 26081
     },
-    "uploads_last_24h": 844,
-    "uploads_per_hour_24h": 35.17,
+    "uploads_last_24h": 843,
+    "uploads_per_hour_24h": 35.12,
     "stock_hours_24h": 0.0
   },
   "health": {
     "status": "starved",
     "starved_accounts": [
-      "a"
+      "a",
+      "b"
     ],
     "seconds_since_upload": {
-      "a": 1850,
-      "b": 1791
+      "a": 1928,
+      "b": 1869
     },
     "preparation_outcomes_last_hour": {
       "verified_non_czech": 2,
-      "no_matches": 16,
+      "no_matches": 19,
       "prepared": 15,
       "no_acceptable_original": 3,
       "inconclusive_audio": 3
@@ -54,18 +55,21 @@
   },
   "indexed_candidates_in_scan": 0,
   "discovery_progress": {
-    "last_series": 7642,
+    "last_series": 1795,
     "last_series_order": [
       false,
       -7.1,
-      -10427,
-      7642
+      -8814,
+      1795
     ]
   },
-  "cache": {},
+  "cache": {
+    "media_miss": 4,
+    "media_seconds": 7.79
+  },
   "audio_pipeline": {},
   "productive_seasons": 1889,
-  "series_paused_this_run": 376,
+  "series_paused_this_run": 377,
   "series_probe": {
     "czech": 514,
     "deferred": 425,
@@ -76,11 +80,11 @@
     "rules_revision": "be1bd2499def",
     "rules_active": 2,
     "rules_rejected": [],
-    "queued_series": 1128,
+    "queued_series": 1129,
     "miss_classes": {
       "true_zero": 493,
-      "identity_collision": 298,
-      "numbering_gap": 1151,
+      "identity_collision": 299,
+      "numbering_gap": 1153,
       "audio": 796,
       "other": 107,
       "pattern_found": 6
@@ -113,15 +117,15 @@
         "gone": 0
       }
     },
-    "search_requests": 32,
-    "shared_pages": 30
+    "search_requests": 65,
+    "shared_pages": 54
   },
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
   "repair_statuses": {},
   "statuses": {
-    "deferred": 3078,
+    "deferred": 3081,
     "prepared": 1350
   },
   "requested_series": [
@@ -2032,7 +2036,9 @@
           "season": 1,
           "episodes": 6,
           "status": "sampling",
-          "checked_samples": [],
+          "checked_samples": [
+            "10452:1:1"
+          ],
           "foreign_audio_samples": [],
           "hinted_samples": []
         }
