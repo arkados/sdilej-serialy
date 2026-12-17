@@ -721,11 +721,12 @@
       "processing_guard_revision": 1,
       "listing_page": 142,
       "detail_url": "https://prehraj.to/phineas-a-ferb-s02e63-dalkove-ovladani-1080p-cz-titulky-titulky-cekaji-mkv/72f39a02b453dd54",
-      "checked_at": "2026-12-17T12:08:55.322445+00:00",
-      "retry_after": "2026-12-17T12:23:55.322459+00:00",
+      "checked_at": "2026-12-17T14:32:22.585513+00:00",
+      "retry_after": "2026-12-17T14:47:22.585526+00:00",
       "listing_search_offset": 168,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -740,7 +741,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4976,5 +4987,5 @@
       "retry_after": "2026-12-16T12:23:41.258487+00:00"
     }
   },
-  "updated_at": "2026-12-17T14:30:24.726669+00:00"
+  "updated_at": "2026-12-17T14:32:22.585537+00:00"
 }
