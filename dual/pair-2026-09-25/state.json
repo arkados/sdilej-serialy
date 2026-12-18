@@ -1789598,7 +1789598,7 @@
     }
   },
   "initialized_at": "2026-09-25T14:05:15.686917+00:00",
-  "updated_at": "2026-12-18T08:15:17.120825+00:00",
+  "updated_at": "2026-12-18T08:17:35.735367+00:00",
   "pilot_verified_at": "2026-09-25T14:23:33.839342+00:00",
   "pilot_counts": {
     "a": 2,
@@ -1789754,19 +1789754,10 @@
     }
   ],
   "last_transient_error": {
-    "at": "2026-12-18T08:15:17.118283+00:00",
-    "type": "ConnectTimeout",
+    "at": "2026-12-18T08:17:35.734098+00:00",
+    "type": "HTTPError",
+    "http_status": 503,
     "frames": [
-      {
-        "file": "prehrajto.py",
-        "function": "login",
-        "line": 45
-      },
-      {
-        "file": "sessions.py",
-        "function": "get",
-        "line": 671
-      },
       {
         "file": "sessions.py",
         "function": "request",
@@ -1789775,12 +1789766,22 @@
       {
         "file": "sessions.py",
         "function": "send",
-        "line": 784
+        "line": 791
       },
       {
-        "file": "adapters.py",
-        "function": "send",
-        "line": 717
+        "file": "hooks.py",
+        "function": "dispatch_hook",
+        "line": 45
+      },
+      {
+        "file": "auth.py",
+        "function": "check_status",
+        "line": 29
+      },
+      {
+        "file": "models.py",
+        "function": "raise_for_status",
+        "line": 1167
       }
     ]
   }
