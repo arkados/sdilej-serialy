@@ -545,11 +545,12 @@
       "processing_guard_revision": 1,
       "listing_page": 433,
       "detail_url": "https://prehraj.to/lov-s01e05-bez-ukrytu-1080p-cz-titulky-titulky-cekaji-mp4/83229d084233f12d",
-      "checked_at": "2026-12-18T07:06:13.628830+00:00",
-      "retry_after": "2026-12-18T07:21:13.628845+00:00",
+      "checked_at": "2026-12-18T09:01:30.760433+00:00",
+      "retry_after": "2026-12-18T09:16:30.760447+00:00",
       "listing_search_offset": 20,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -564,7 +565,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5033,5 +5044,5 @@
       "retry_after": "2026-12-16T12:23:41.258487+00:00"
     }
   },
-  "updated_at": "2026-12-18T08:59:44.711781+00:00"
+  "updated_at": "2026-12-18T09:01:30.760458+00:00"
 }
