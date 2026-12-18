@@ -2,13 +2,13 @@
   "generation": "pair-2026-09-25",
   "run_id": "forpsi-6b4ceac7124648fbaa1276702af45ef2-13",
   "source": "fastshare",
-  "attempted_this_run": 5,
+  "attempted_this_run": 9,
   "prepared_this_run": 0,
   "reserve_total": 44553,
   "queue_total": 52988,
-  "updated_at": "2026-12-18T09:25:12.766971+00:00",
+  "updated_at": "2026-12-18T09:26:36.038522+00:00",
   "workers": 4,
-  "elapsed_seconds": 74.89,
+  "elapsed_seconds": 158.16,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -36,35 +36,39 @@
     "stock_hours_24h": 0.0
   },
   "health": {
-    "status": "waiting_for_sources",
-    "starved_accounts": [],
+    "status": "starved",
+    "starved_accounts": [
+      "a",
+      "b"
+    ],
     "seconds_since_upload": {
-      "a": 1748,
-      "b": 1722
+      "a": 1832,
+      "b": 1805
     },
     "preparation_outcomes_last_hour": {
       "verified_non_czech": 1,
-      "no_matches": 8,
-      "prepared": 2
+      "no_matches": 11,
+      "prepared": 2,
+      "no_acceptable_original": 1
     }
   },
   "indexed_candidates_in_scan": 0,
   "discovery_progress": {
-    "last_series": 5300,
+    "last_series": 9094,
     "last_series_order": [
       false,
       -5.7,
-      -482,
-      5300
+      -136,
+      9094
     ]
   },
   "cache": {
-    "media_miss": 3,
-    "media_seconds": 6.33
+    "media_miss": 4,
+    "media_seconds": 9.37
   },
   "audio_pipeline": {},
   "productive_seasons": 2100,
-  "series_paused_this_run": 374,
+  "series_paused_this_run": 375,
   "series_probe": {
     "czech": 507,
     "deferred": 425,
@@ -75,12 +79,12 @@
     "rules_revision": "be1bd2499def",
     "rules_active": 2,
     "rules_rejected": [],
-    "queued_series": 1637,
+    "queued_series": 1638,
     "miss_classes": {
       "true_zero": 726,
       "identity_collision": 431,
-      "numbering_gap": 1780,
-      "audio": 875,
+      "numbering_gap": 1783,
+      "audio": 876,
       "other": 113,
       "pattern_found": 11
     },
@@ -98,29 +102,29 @@
         "episodes": 95
       }
     },
-    "ambiguous_series": 158,
+    "ambiguous_series": 159,
     "source_registry": {
       "revision": 1,
-      "episodes": 3350,
+      "episodes": 3351,
       "with_best": 2162,
-      "files": 9263,
+      "files": 9267,
       "by_status": {
         "verified": 2162,
         "matched": 2577,
-        "rejected": 4509,
+        "rejected": 4513,
         "unreadable": 15,
         "gone": 0
       }
     },
-    "search_requests": 29,
-    "shared_pages": 30
+    "search_requests": 65,
+    "shared_pages": 36
   },
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
   "repair_statuses": {},
   "statuses": {
-    "deferred": 4111,
+    "deferred": 4115,
     "prepared": 2162
   },
   "requested_series": [
@@ -2137,7 +2141,9 @@
           "season": 3,
           "episodes": 50,
           "status": "sampling",
-          "checked_samples": [],
+          "checked_samples": [
+            "4:3:1"
+          ],
           "foreign_audio_samples": [],
           "hinted_samples": []
         },
