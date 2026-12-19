@@ -92844,7 +92844,7 @@
       "queue_rank": 51066
     },
     "8305:1:8": {
-      "at": "2026-12-15T17:34:11.152985+00:00",
+      "at": "2026-12-19T08:15:42.116054+00:00",
       "status": "deferred",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
@@ -92854,18 +92854,18 @@
       "matcher_revision": 2,
       "method": "discovery",
       "reason": "no_acceptable_original",
-      "elapsed_seconds": 22.3,
+      "elapsed_seconds": 3.06,
+      "registry_skipped": 2,
       "lookup_revision": 2,
       "miss_class": "audio",
-      "registry_files": 2,
       "lookup_summary": {
         "outcome": "found",
         "complete": true,
         "pages_read": 2,
         "requests": 2
       },
-      "consecutive_failures": 1,
-      "retry_after": "2026-12-16T17:34:33.455767+00:00"
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-20T08:15:45.173935+00:00"
     },
     "3533:1:1": {
       "at": "2026-12-15T17:34:11.154775+00:00",
@@ -423744,7 +423744,7 @@
       "retry_after": "2026-12-26T05:04:24.077243+00:00"
     },
     "1060:4:8": {
-      "at": "2026-12-19T05:04:25.574367+00:00",
+      "at": "2026-12-19T08:06:52.213851+00:00",
       "status": "deferred",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
@@ -423752,20 +423752,21 @@
       "audio_sampling_revision": 1,
       "audio_consensus_revision": 3,
       "matcher_revision": 2,
-      "method": "discovery",
+      "method": "registry_then_discovery",
       "reason": "inconclusive_audio",
-      "elapsed_seconds": 296.86,
+      "elapsed_seconds": 529.89,
+      "registry_skipped": 1,
       "lookup_revision": 2,
       "miss_class": "audio",
-      "registry_files": 6,
+      "registry_files": 5,
       "lookup_summary": {
         "outcome": "found",
         "complete": true,
         "pages_read": 3,
-        "requests": 1
+        "requests": 3
       },
-      "consecutive_failures": 1,
-      "retry_after": "2026-12-19T06:09:26.634107+00:00"
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-19T10:15:42.111284+00:00"
     },
     "10315:1:8": {
       "at": "2026-12-19T05:09:26.634469+00:00",
@@ -442801,6 +442802,168 @@
       },
       "consecutive_failures": 1,
       "retry_after": "2026-12-26T08:14:00.933088+00:00"
+    },
+    "2043:2:6": {
+      "at": "2026-12-19T08:15:45.292418+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "matcher_revision": 2,
+      "method": "discovery",
+      "reason": "no_matches",
+      "elapsed_seconds": 0.85,
+      "registry_skipped": 2,
+      "lookup_revision": 2,
+      "miss_class": "numbering_gap",
+      "search_evidence": [
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search",
+          "page": 1,
+          "parsed_candidates": 0,
+          "total_pages": 0
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search_shared",
+          "page": 1,
+          "parsed_candidates": 4,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search_shared",
+          "page": 1,
+          "parsed_candidates": 0,
+          "total_pages": 0
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search_shared",
+          "page": 1,
+          "parsed_candidates": 4,
+          "total_pages": 1
+        }
+      ],
+      "lookup_summary": {
+        "outcome": "numbering_gap",
+        "complete": true,
+        "pages_read": 2,
+        "requests": 1
+      },
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-20T08:15:46.145979+00:00"
+    },
+    "1551:1:4": {
+      "at": "2026-12-19T08:15:46.146279+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "matcher_revision": 2,
+      "method": "discovery",
+      "reason": "no_matches",
+      "elapsed_seconds": 4.5,
+      "registry_skipped": 2,
+      "lookup_revision": 2,
+      "miss_class": "numbering_gap",
+      "search_evidence": [
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search",
+          "page": 1,
+          "parsed_candidates": 3,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search",
+          "page": 1,
+          "parsed_candidates": 30,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search_shared",
+          "page": 1,
+          "parsed_candidates": 3,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search_shared",
+          "page": 1,
+          "parsed_candidates": 30,
+          "total_pages": 1
+        }
+      ],
+      "lookup_summary": {
+        "outcome": "numbering_gap",
+        "complete": true,
+        "pages_read": 2,
+        "requests": 2
+      },
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-20T08:15:50.647120+00:00"
+    },
+    "1551:1:5": {
+      "at": "2026-12-19T08:15:50.647450+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "matcher_revision": 2,
+      "method": "discovery",
+      "reason": "no_matches",
+      "elapsed_seconds": 1.53,
+      "registry_skipped": 2,
+      "lookup_revision": 2,
+      "miss_class": "numbering_gap",
+      "search_evidence": [
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search",
+          "page": 1,
+          "parsed_candidates": 2,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search_shared",
+          "page": 1,
+          "parsed_candidates": 30,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search_shared",
+          "page": 1,
+          "parsed_candidates": 2,
+          "total_pages": 1
+        },
+        {
+          "path": "/api/api_kodi.php",
+          "query_kind": "api_search_shared",
+          "page": 1,
+          "parsed_candidates": 30,
+          "total_pages": 1
+        }
+      ],
+      "lookup_summary": {
+        "outcome": "numbering_gap",
+        "complete": true,
+        "pages_read": 2,
+        "requests": 1
+      },
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-20T08:15:52.181614+00:00"
     }
   },
   "repairs": {},
@@ -445053,9 +445216,10 @@
     },
     "1060": {
       "misses": [
-        "1060:5:17"
+        "1060:5:17",
+        "1060:4:8"
       ],
-      "updated_at": "2026-12-19T05:21:52.222261+00:00"
+      "updated_at": "2026-12-19T08:15:42.111307+00:00"
     },
     "2772": {
       "misses": [
@@ -445183,8 +445347,11 @@
       "retry_after": "2026-12-19T12:05:08.357591+00:00"
     },
     "1551": {
-      "misses": [],
-      "updated_at": "2026-12-18T19:34:30.080635+00:00"
+      "misses": [
+        "1551:1:4",
+        "1551:1:5"
+      ],
+      "updated_at": "2026-12-19T08:15:52.181635+00:00"
     },
     "3858": {
       "misses": [
@@ -445195,9 +445362,11 @@
     "2043": {
       "misses": [
         "2043:2:4",
-        "2043:2:5"
+        "2043:2:5",
+        "2043:2:6"
       ],
-      "updated_at": "2026-12-19T08:11:15.985310+00:00"
+      "updated_at": "2026-12-19T08:15:46.145996+00:00",
+      "retry_after": "2026-12-19T12:15:46.145996+00:00"
     },
     "7481": {
       "misses": [],
@@ -448372,7 +448541,7 @@
       "misses": [
         "8305:1:8"
       ],
-      "updated_at": "2026-12-15T17:34:33.455784+00:00"
+      "updated_at": "2026-12-19T08:15:45.173956+00:00"
     },
     "3533": {
       "misses": [
@@ -462115,7 +462284,7 @@
     ]
   },
   "refilling": true,
-  "updated_at": "2026-12-19T08:15:13.626634+00:00",
+  "updated_at": "2026-12-19T08:16:04.833253+00:00",
   "fastshare_series": {
     "998": {
       "revision": 1,
