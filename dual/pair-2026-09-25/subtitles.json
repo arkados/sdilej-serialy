@@ -4029,8 +4029,39 @@
         "before_ids": [],
         "created_at": "2026-11-27T13:08:54.253613+00:00"
       },
-      "checked_at": "2026-12-19T09:08:28.271818+00:00",
-      "retry_after": "2026-12-19T09:23:28.271832+00:00"
+      "checked_at": "2026-12-19T11:32:32.907147+00:00",
+      "retry_after": "2026-12-19T11:47:32.907163+00:00",
+      "error": {
+        "type": "HTTPError",
+        "http_status": 504,
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 250
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 242
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
+          }
+        ]
+      }
     },
     "31463469": {
       "identity": "3687:1:13",
@@ -4923,5 +4954,5 @@
       "retry_after": "2026-12-16T12:23:41.258487+00:00"
     }
   },
-  "updated_at": "2026-12-19T11:30:51.704647+00:00"
+  "updated_at": "2026-12-19T11:32:32.907173+00:00"
 }
