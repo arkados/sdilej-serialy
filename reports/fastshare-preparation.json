@@ -2,69 +2,77 @@
   "generation": "pair-2026-09-25",
   "run_id": "forpsi-6b4ceac7124648fbaa1276702af45ef2-43",
   "source": "fastshare",
-  "attempted_this_run": 5,
-  "prepared_this_run": 0,
-  "reserve_total": 46762,
-  "queue_total": 55197,
-  "updated_at": "2026-12-20T17:38:49.462879+00:00",
+  "attempted_this_run": 9,
+  "prepared_this_run": 1,
+  "reserve_total": 46763,
+  "queue_total": 55198,
+  "updated_at": "2026-12-20T17:47:39.049486+00:00",
   "workers": 4,
-  "elapsed_seconds": 78.13,
-  "prepared_per_hour": 0.0,
-  "available_this_run": 0,
-  "available_per_hour": 0.0,
+  "elapsed_seconds": 607.72,
+  "prepared_per_hour": 5.92,
+  "available_this_run": 1,
+  "available_per_hour": 5.92,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
-    "queue_total": 55197,
-    "ready": 676,
+    "queue_total": 55198,
+    "ready": 669,
     "ready_by_account": {
-      "a": 340,
-      "b": 336
+      "a": 336,
+      "b": 333
     },
     "categories": {
-      "completed": 54499,
+      "completed": 54508,
       "failed": 13,
-      "allocated": 6,
+      "allocated": 5,
       "language_review": 3,
-      "ready": 676
+      "ready": 669
     },
     "completed_by_account": {
-      "a": 27245,
-      "b": 27254
+      "a": 27250,
+      "b": 27258
     },
-    "uploads_last_24h": 582,
-    "uploads_per_hour_24h": 24.25,
-    "stock_hours_24h": 27.88
+    "uploads_last_24h": 589,
+    "uploads_per_hour_24h": 24.54,
+    "stock_hours_24h": 27.26
   },
   "health": {
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 213,
-      "b": 138
+      "a": 119,
+      "b": 186
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 15,
-      "prepared": 2
+      "no_matches": 12,
+      "prepared": 3,
+      "no_acceptable_original": 1
     }
   },
   "indexed_candidates_in_scan": 0,
   "discovery_progress": {
-    "last_series": 760,
+    "last_series": 407,
     "last_series_order": [
       false,
       -6.2,
-      -1452,
-      760
+      -715,
+      407
     ]
   },
   "cache": {
-    "media_miss": 3,
-    "media_seconds": 4.49
+    "media_miss": 4,
+    "media_seconds": 5.89,
+    "audio_miss": 1,
+    "audio_seconds": 9.22
   },
-  "audio_pipeline": {},
-  "productive_seasons": 2146,
-  "series_paused_this_run": 439,
+  "audio_pipeline": {
+    "sample_count": 1,
+    "download_seconds": 3.55,
+    "inference_wait_seconds": 0.0,
+    "inference_seconds": 5.67
+  },
+  "productive_seasons": 2147,
+  "series_paused_this_run": 435,
   "series_probe": {
     "czech": 489,
     "deferred": 425,
@@ -80,7 +88,7 @@
       "true_zero": 1343,
       "identity_collision": 837,
       "numbering_gap": 3429,
-      "audio": 1047,
+      "audio": 1048,
       "other": 115,
       "search_error": 1,
       "pattern_found": 3
@@ -102,18 +110,18 @@
     "ambiguous_series": 194,
     "source_registry": {
       "revision": 1,
-      "episodes": 5786,
-      "with_best": 4371,
-      "files": 16297,
+      "episodes": 5788,
+      "with_best": 4372,
+      "files": 16301,
       "by_status": {
-        "verified": 4371,
+        "verified": 4372,
         "matched": 4211,
-        "rejected": 7693,
+        "rejected": 7696,
         "unreadable": 22,
         "gone": 0
       }
     },
-    "search_requests": 30,
+    "search_requests": 66,
     "shared_pages": 45
   },
   "saved_reviewed_this_run": 0,
@@ -121,8 +129,8 @@
   "repaired_this_run": 0,
   "repair_statuses": {},
   "statuses": {
-    "deferred": 6883,
-    "prepared": 4371
+    "deferred": 6884,
+    "prepared": 4372
   },
   "requested_series": [
     {
@@ -2249,10 +2257,11 @@
         {
           "season": 5,
           "episodes": 49,
-          "status": "sampling",
+          "status": "samples_checked_no_verified_dub",
           "checked_samples": [
             "4:5:1",
-            "4:5:2"
+            "4:5:2",
+            "4:5:3"
           ],
           "foreign_audio_samples": [],
           "hinted_samples": []
