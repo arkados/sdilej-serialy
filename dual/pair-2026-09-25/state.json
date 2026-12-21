@@ -1881881,6 +1881881,29 @@
       "reason": "Halt came from the queue loader rejecting ownerless empty episode records (sdilej-serialy PR 47 and 48), not from a failed transfer; no claims in flight",
       "all_episode_records_unchanged": true,
       "new_uploads_created": 0
+    },
+    {
+      "reviewed_at": "2026-12-21T12:29:20.946868+00:00",
+      "previous_halted_at": "2026-12-21T12:17:22.559167+00:00",
+      "previous_halt_reason": "KeyError",
+      "previous_halt_evidence": {
+        "type": "KeyError",
+        "frames": [
+          {
+            "file": "dual.py",
+            "function": "_run",
+            "line": 477
+          },
+          {
+            "file": "dual.py",
+            "function": "<genexpr>",
+            "line": 478
+          }
+        ]
+      },
+      "reason": "Halt came from the queue loader rejecting ownerless empty episode records (sdilej-serialy PR 47, 48, 49), not from a failed transfer; no claims in flight",
+      "all_episode_records_unchanged": true,
+      "new_uploads_created": 0
     }
   ],
   "last_transient_error": {
@@ -1881912,23 +1881935,6 @@
         "file": "models.py",
         "function": "raise_for_status",
         "line": 1167
-      }
-    ]
-  },
-  "halted_at": "2026-12-21T12:17:22.559167+00:00",
-  "halt_reason": "KeyError",
-  "halt_evidence": {
-    "type": "KeyError",
-    "frames": [
-      {
-        "file": "dual.py",
-        "function": "_run",
-        "line": 477
-      },
-      {
-        "file": "dual.py",
-        "function": "<genexpr>",
-        "line": 478
       }
     ]
   }
