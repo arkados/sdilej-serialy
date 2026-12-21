@@ -429,3 +429,10 @@ def test_migration_audit_ignores_ownerless_records_but_not_targets_without_owner
     assert counters == {('a', 'upload'): 1}
     with pytest.raises(ValueError, match='has no account'):
         migration.targets({'episodes': {'z': {'upload': {'target_video_id': 8}}}})
+
+
+def test_confirmed_upload_count_tolerates_ownerless_records():
+    data = {'episodes': {'x': {}, 'y': {'target_account': 'a', 'upload': {'target_video_id': 1}},
+                         'z': {'target_account': 'b', 'upload': {'target_video_id': 2}}}}
+    assert dual.confirmed_uploads(data, 'a') == 1
+    assert dual.confirmed_uploads(data, 'b') == 1
