@@ -12,7 +12,12 @@ def targets(state):
     result = {}
     counters = Counter()
     for identity, row in state['episodes'].items():
-        owner = row['target_account']
+        owner = row.get('target_account')
+        if owner is None:
+            # state.row() leaves an empty record on a plain read; it holds no target.
+            if row.get('upload') or row.get('prepared_target'):
+                raise ValueError('Episode with a target has no account')
+            continue
         for field in ('upload', 'prepared_target'):
             value = row.get(field) or {}
             if value:

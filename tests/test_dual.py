@@ -419,3 +419,13 @@ def test_untouched_empty_episode_record_does_not_look_like_an_account_change(tmp
     path.write_text(json.dumps(state))
     with pytest.raises(ValueError, match='Persisted episode account changed'):
         dual.load(tmp_path, 'test')
+
+
+def test_migration_audit_ignores_ownerless_records_but_not_targets_without_owner():
+    from sdilej_serialy import migration
+    result, counters = migration.targets({'episodes': {
+        'x': {}, 'y': {'target_account': 'a', 'upload': {'target_video_id': 7}}}})
+    assert result == {'7': dict(identity='y', account='a')}
+    assert counters == {('a', 'upload'): 1}
+    with pytest.raises(ValueError, match='has no account'):
+        migration.targets({'episodes': {'z': {'upload': {'target_video_id': 8}}}})
