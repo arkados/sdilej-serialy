@@ -1,7 +1,41 @@
 {
-  "checked_at": "2026-12-21T09:30:52.028886+00:00",
-  "run_id": "forpsi-6b4ceac7124648fbaa1276702af45ef2-59",
+  "checked_at": "2026-12-21T10:04:30.248552+00:00",
+  "run_id": "forpsi-6b4ceac7124648fbaa1276702af45ef2-60",
   "source": "fastshare",
-  "status": "active",
-  "available": true
+  "status": "check_failed",
+  "error": {
+    "type": "HTTPError",
+    "http_status": 403,
+    "frames": [
+      {
+        "file": "source_access.py",
+        "function": "verified_fastshare",
+        "line": 105
+      },
+      {
+        "file": "source_access.py",
+        "function": "<lambda>",
+        "line": 133
+      },
+      {
+        "file": "fastshare_source.py",
+        "function": "login_with_retry",
+        "line": 128
+      },
+      {
+        "file": "fastshare.py",
+        "function": "login",
+        "line": 97
+      },
+      {
+        "file": "models.py",
+        "function": "raise_for_status",
+        "line": 1167
+      }
+    ],
+    "request_method": "GET",
+    "cloudflare_ray_present": true,
+    "cloudflare_challenge": false
+  },
+  "available": false
 }
