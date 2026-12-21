@@ -2,71 +2,78 @@
   "generation": "pair-2026-09-25",
   "run_id": "forpsi-6b4ceac7124648fbaa1276702af45ef2-48",
   "source": "fastshare",
-  "attempted_this_run": 5,
-  "prepared_this_run": 0,
-  "reserve_total": 46872,
-  "queue_total": 55307,
-  "updated_at": "2026-12-21T02:32:51.986532+00:00",
+  "attempted_this_run": 10,
+  "prepared_this_run": 1,
+  "reserve_total": 46873,
+  "queue_total": 55308,
+  "updated_at": "2026-12-21T02:36:55.638784+00:00",
   "workers": 4,
-  "elapsed_seconds": 64.68,
-  "prepared_per_hour": 0.0,
-  "available_this_run": 0,
-  "available_per_hour": 0.0,
+  "elapsed_seconds": 308.33,
+  "prepared_per_hour": 11.68,
+  "available_this_run": 1,
+  "available_per_hour": 11.68,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
-    "queue_total": 55307,
-    "ready": 419,
+    "queue_total": 55308,
+    "ready": 416,
     "ready_by_account": {
-      "a": 209,
-      "b": 210
+      "a": 207,
+      "b": 209
     },
     "categories": {
-      "completed": 54859,
-      "failed": 19,
-      "allocated": 5,
+      "completed": 54862,
+      "failed": 20,
+      "allocated": 6,
       "language_review": 3,
-      "in_flight": 2,
-      "ready": 419
+      "ready": 416,
+      "in_flight": 1
     },
     "completed_by_account": {
-      "a": 27427,
-      "b": 27432
+      "a": 27429,
+      "b": 27433
     },
-    "uploads_last_24h": 804,
-    "uploads_per_hour_24h": 33.5,
-    "stock_hours_24h": 12.51
+    "uploads_last_24h": 807,
+    "uploads_per_hour_24h": 33.62,
+    "stock_hours_24h": 12.37
   },
   "health": {
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 156,
-      "b": 166
+      "a": 101,
+      "b": 168
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 62,
-      "transient_original": 1,
-      "prepared": 5,
+      "no_matches": 64,
+      "transient_original": 2,
+      "prepared": 6,
       "no_acceptable_original": 2
     }
   },
   "indexed_candidates_in_scan": 0,
   "discovery_progress": {
-    "last_series": 273,
+    "last_series": 996,
     "last_series_order": [
       true,
       0,
       0,
-      273
+      996
     ]
   },
   "cache": {
-    "media_miss": 2,
-    "media_seconds": 3.68
+    "media_miss": 5,
+    "media_seconds": 8.74,
+    "audio_miss": 3,
+    "audio_seconds": 7.52
   },
-  "audio_pipeline": {},
-  "productive_seasons": 2194,
+  "audio_pipeline": {
+    "sample_count": 5,
+    "download_seconds": 29.8,
+    "inference_wait_seconds": 0.02,
+    "inference_seconds": 13.51
+  },
+  "productive_seasons": 2195,
   "series_paused_this_run": 444,
   "series_probe": {
     "czech": 489,
@@ -80,11 +87,11 @@
     "rules_rejected": [],
     "queued_series": 2129,
     "miss_classes": {
-      "true_zero": 1456,
-      "identity_collision": 891,
+      "true_zero": 1457,
+      "identity_collision": 892,
       "numbering_gap": 3751,
       "audio": 1077,
-      "other": 130,
+      "other": 131,
       "search_error": 5,
       "pattern_found": 2
     },
@@ -105,27 +112,27 @@
     "ambiguous_series": 197,
     "source_registry": {
       "revision": 1,
-      "episodes": 5931,
-      "with_best": 4481,
-      "files": 16577,
+      "episodes": 5933,
+      "with_best": 4482,
+      "files": 16580,
       "by_status": {
-        "verified": 4481,
+        "verified": 4482,
         "matched": 4289,
-        "rejected": 7785,
+        "rejected": 7787,
         "unreadable": 22,
         "gone": 0
       }
     },
-    "search_requests": 25,
-    "shared_pages": 17
+    "search_requests": 51,
+    "shared_pages": 41
   },
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
   "repair_statuses": {},
   "statuses": {
-    "deferred": 7420,
-    "prepared": 4481
+    "deferred": 7423,
+    "prepared": 4482
   },
   "requested_series": [
     {
@@ -2301,7 +2308,8 @@
           "episodes": 47,
           "status": "sampling",
           "checked_samples": [
-            "4:7:1"
+            "4:7:1",
+            "4:7:2"
           ],
           "foreign_audio_samples": [],
           "hinted_samples": []
