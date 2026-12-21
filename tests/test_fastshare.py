@@ -150,6 +150,55 @@ def test_rejected_login_is_an_error_and_closes_the_session(monkeypatch):
     assert closed == [True]
 
 
+def test_rejected_login_pauses_every_further_attempt_for_an_hour(tmp_path, monkeypatch):
+    calls = []
+
+    def rejected(email, password):
+        calls.append(email)
+        raise fastshare.FastShareLoginRejected('FastShare login is locked for too many attempts')
+
+    monkeypatch.setattr(fastshare, 'login', rejected)
+    lock = tmp_path / 'lock.json'
+    clock = [1000.0]
+    kwargs = dict(now=lambda: clock[0], lock_path=lock, pause=lambda _: None)
+    with pytest.raises(fastshare.FastShareLoginRejected):
+        fastshare_source.login_with_retry('a@test.cz', 'x', **kwargs)
+    assert calls == ['a@test.cz']
+    # Restarts within the hour do not contact FastShare, which would renew the lock-out.
+    clock[0] += 3599
+    with pytest.raises(fastshare.FastShareLoginRejected, match='paused'):
+        fastshare_source.login_with_retry('a@test.cz', 'x', **kwargs)
+    assert calls == ['a@test.cz']
+    # Another account is not held back, and the first one may try again after the hour.
+    with pytest.raises(fastshare.FastShareLoginRejected):
+        fastshare_source.login_with_retry('b@test.cz', 'x', **kwargs)
+    clock[0] += 2
+    with pytest.raises(fastshare.FastShareLoginRejected):
+        fastshare_source.login_with_retry('a@test.cz', 'x', **kwargs)
+    assert calls == ['a@test.cz', 'b@test.cz', 'a@test.cz']
+    assert 'x' not in lock.read_text() and 'a@test.cz' not in lock.read_text()
+
+
+def test_lockout_page_is_reported_as_a_rejected_login(monkeypatch):
+    lockout = 'Byl překročen maximální počet pokusů o přihlášení. Zkus to znovu za 60 minut.'
+
+    class Locked(FakeLoginSession):
+        def post(self, url, data=None, **kwargs):
+            return self._response('https://fastshare.cz/login?error=2', lockout)
+
+    monkeypatch.setattr(fastshare.requests, 'Session', lambda: Locked(accepted=False))
+    with pytest.raises(fastshare.FastShareLoginRejected, match='locked'):
+        fastshare.login('user@test.cz', 'secret')
+
+
+def test_success_does_not_set_a_pause(tmp_path, monkeypatch):
+    session = object()
+    monkeypatch.setattr(fastshare, 'login', lambda email, password: session)
+    lock = tmp_path / 'lock.json'
+    assert fastshare_source.login_with_retry('a@test.cz', 'x', lock_path=lock) is session
+    assert not lock.exists()
+
+
 def test_source_kind_routes_rows_by_selected_source():
     assert source_kind({'selected': candidate().to_dict()}) == FASTSHARE
     assert source_kind({'selected': {'source_id': '123', 'url': 'https://sdilej.cz/123/x'}}) == SDILEJ
