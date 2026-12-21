@@ -1,53 +1,52 @@
 {
   "generation": "pair-2026-09-25",
-  "run_id": "forpsi-6b4ceac7124648fbaa1276702af45ef2-46",
+  "run_id": "forpsi-6b4ceac7124648fbaa1276702af45ef2-47",
   "source": "fastshare",
-  "attempted_this_run": 152,
-  "prepared_this_run": 13,
+  "attempted_this_run": 5,
+  "prepared_this_run": 0,
   "reserve_total": 46863,
   "queue_total": 55298,
-  "updated_at": "2026-12-21T00:19:46.369368+00:00",
+  "updated_at": "2026-12-21T00:30:12.011092+00:00",
   "workers": 4,
-  "elapsed_seconds": 6697.74,
-  "prepared_per_hour": 6.99,
-  "available_this_run": 13,
-  "available_per_hour": 6.99,
+  "elapsed_seconds": 55.42,
+  "prepared_per_hour": 0.0,
+  "available_this_run": 0,
+  "available_per_hour": 0.0,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
     "queue_total": 55298,
-    "ready": 508,
+    "ready": 502,
     "ready_by_account": {
-      "a": 255,
-      "b": 253
+      "a": 252,
+      "b": 250
     },
     "categories": {
-      "completed": 54764,
+      "completed": 54770,
       "failed": 16,
-      "allocated": 6,
+      "allocated": 7,
       "language_review": 3,
-      "ready": 508,
-      "in_flight": 1
+      "ready": 502
     },
     "completed_by_account": {
-      "a": 27378,
-      "b": 27386
+      "a": 27381,
+      "b": 27389
     },
-    "uploads_last_24h": 721,
-    "uploads_per_hour_24h": 30.04,
-    "stock_hours_24h": 16.91
+    "uploads_last_24h": 725,
+    "uploads_per_hour_24h": 30.21,
+    "stock_hours_24h": 16.62
   },
   "health": {
     "status": "buffered",
     "starved_accounts": [],
     "seconds_since_upload": {
-      "a": 135,
-      "b": 77
+      "a": 308,
+      "b": 282
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 93,
-      "prepared": 7,
-      "no_acceptable_original": 1,
+      "no_matches": 84,
+      "no_acceptable_original": 2,
+      "prepared": 6,
       "transient_original": 3
     }
   },
@@ -61,22 +60,10 @@
       5144
     ]
   },
-  "cache": {
-    "media_miss": 27,
-    "media_seconds": 50.66,
-    "audio_miss": 14,
-    "audio_seconds": 136.08,
-    "media_hit": 2,
-    "audio_hit": 2
-  },
-  "audio_pipeline": {
-    "sample_count": 14,
-    "download_seconds": 46.62,
-    "inference_wait_seconds": 2.19,
-    "inference_seconds": 87.23
-  },
-  "productive_seasons": 2196,
-  "series_paused_this_run": 443,
+  "cache": {},
+  "audio_pipeline": {},
+  "productive_seasons": 2191,
+  "series_paused_this_run": 439,
   "series_probe": {
     "czech": 489,
     "deferred": 425,
@@ -89,7 +76,7 @@
     "rules_rejected": [],
     "queued_series": 2125,
     "miss_classes": {
-      "true_zero": 1434,
+      "true_zero": 1436,
       "identity_collision": 877,
       "numbering_gap": 3674,
       "audio": 1072,
@@ -125,15 +112,15 @@
         "gone": 0
       }
     },
-    "search_requests": 843,
-    "shared_pages": 1095
+    "search_requests": 22,
+    "shared_pages": 22
   },
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
   "repair_statuses": {},
   "statuses": {
-    "deferred": 7290,
+    "deferred": 7292,
     "prepared": 4472
   },
   "requested_series": [
@@ -1380,10 +1367,11 @@
         {
           "season": 8,
           "episodes": 18,
-          "status": "sampling",
+          "status": "samples_checked_no_verified_dub",
           "checked_samples": [
             "10497:8:1",
-            "10497:8:2"
+            "10497:8:2",
+            "10497:8:3"
           ],
           "foreign_audio_samples": [],
           "hinted_samples": []
@@ -1648,7 +1636,9 @@
           "season": 6,
           "episodes": 21,
           "status": "sampling",
-          "checked_samples": [],
+          "checked_samples": [
+            "10480:6:1"
+          ],
           "foreign_audio_samples": [],
           "hinted_samples": []
         },
