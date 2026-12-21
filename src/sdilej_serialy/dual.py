@@ -204,7 +204,9 @@ def load(root, generation, *, additions_payload=None):
             or not set(state['episodes']).issubset(mapping)):
         raise ValueError('Invalid dual queue')
     for identity, record in state['episodes'].items():
-        if record.get('target_account') != mapping[identity]['target_account']:
+        # A record without an owner was only touched (state.row() creates an empty
+        # one on a read) and never claimed, so it cannot contradict the queue.
+        if record.get('target_account', mapping[identity]['target_account']) != mapping[identity]['target_account']:
             raise ValueError('Persisted episode account changed')
     return directory, plan, rows
 
