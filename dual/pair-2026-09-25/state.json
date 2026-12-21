@@ -1881843,6 +1881843,44 @@
         "b": 17425
       },
       "new_uploads_created": 0
+    },
+    {
+      "reviewed_at": "2026-12-21T12:16:43.314978+00:00",
+      "previous_halted_at": "2026-12-21T10:07:59.539757+00:00",
+      "previous_halt_reason": "ValueError",
+      "previous_halt_evidence": {
+        "type": "ValueError",
+        "frames": [
+          {
+            "file": "continuous.py",
+            "function": "worker",
+            "line": 236
+          },
+          {
+            "file": "continuous.py",
+            "function": "take_next_row",
+            "line": 172
+          },
+          {
+            "file": "dual.py",
+            "function": "<lambda>",
+            "line": 522
+          },
+          {
+            "file": "dual.py",
+            "function": "take",
+            "line": 233
+          },
+          {
+            "file": "dual.py",
+            "function": "load",
+            "line": 208
+          }
+        ]
+      },
+      "reason": "Halt came from the queue loader rejecting ownerless empty episode records (sdilej-serialy PR 47 and 48), not from a failed transfer; no claims in flight",
+      "all_episode_records_unchanged": true,
+      "new_uploads_created": 0
     }
   ],
   "last_transient_error": {
@@ -1881874,38 +1881912,6 @@
         "file": "models.py",
         "function": "raise_for_status",
         "line": 1167
-      }
-    ]
-  },
-  "halted_at": "2026-12-21T10:07:59.539757+00:00",
-  "halt_reason": "ValueError",
-  "halt_evidence": {
-    "type": "ValueError",
-    "frames": [
-      {
-        "file": "continuous.py",
-        "function": "worker",
-        "line": 236
-      },
-      {
-        "file": "continuous.py",
-        "function": "take_next_row",
-        "line": 172
-      },
-      {
-        "file": "dual.py",
-        "function": "<lambda>",
-        "line": 522
-      },
-      {
-        "file": "dual.py",
-        "function": "take",
-        "line": 233
-      },
-      {
-        "file": "dual.py",
-        "function": "load",
-        "line": 208
       }
     ]
   }
