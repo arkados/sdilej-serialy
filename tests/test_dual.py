@@ -404,3 +404,18 @@ def test_account_workers_use_configured_concurrency(tmp_path, monkeypatch):
     import inspect
     monkeypatch.delenv('DUAL_WORKERS_PER_ACCOUNT', raising=False)
     assert 'workers=upload_workers_per_account()' in inspect.getsource(dual._run)
+
+
+def test_untouched_empty_episode_record_does_not_look_like_an_account_change(tmp_path, monkeypatch):
+    # state.row() creates an empty record on a plain read; the next load must not
+    # treat it as an episode that moved to the other account (crash loop 2026-12-21).
+    directory, plan, rows = setup_plan(tmp_path, monkeypatch)
+    path = directory / 'state.json'
+    state = json.loads(path.read_text())
+    state['episodes'][rows[0]['identity']] = {}
+    path.write_text(json.dumps(state))
+    assert dual.load(tmp_path, 'test')[2] == rows
+    state['episodes'][rows[0]['identity']] = {'target_account': 'b' if rows[0]['target_account'] == 'a' else 'a'}
+    path.write_text(json.dumps(state))
+    with pytest.raises(ValueError, match='Persisted episode account changed'):
+        dual.load(tmp_path, 'test')
