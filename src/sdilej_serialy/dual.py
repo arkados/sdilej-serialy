@@ -302,6 +302,11 @@ class SharedState(EpisodeState):
             return super().claim(episode, worker_id, **kwargs)
 
 
+def confirmed_uploads(data, alias):
+    # Ownerless records are empty read artifacts of state.row() and hold no upload.
+    return sum(bool(r.get('upload')) for r in data['episodes'].values() if r.get('target_account') == alias)
+
+
 def credentials(plan, accounts=ACCOUNTS):
     result = {}
     for alias in accounts:
@@ -474,8 +479,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
             state.save()
         else:
             for alias, count in counts.items():
-                confirmed = sum(bool(r.get('upload')) for r in state.data['episodes'].values()
-                                if r['target_account'] == alias)
+                confirmed = confirmed_uploads(state.data, alias)
                 if count < confirmed:
                     raise RuntimeError('Target lost confirmed videos; refusing automatic replay')
         if mode == 'full':
