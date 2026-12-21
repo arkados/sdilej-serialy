@@ -10,9 +10,12 @@ such as GitHub runners, while the data host serves the session anywhere.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import threading
 import time
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import requests
@@ -122,10 +125,65 @@ def credentials(environ=None) -> tuple[str, str]:
     return environ.get('FASTSHARE_EMAIL', ''), environ.get('FASTSHARE_PASSWORD', '')
 
 
-def login_with_retry(email: str, password: str, *, attempts: int = 3, pause=time.sleep):
+LOGIN_REJECTION_PAUSE_SECONDS = 3600
+
+
+def _lock_path(environ=None):
+    environ = os.environ if environ is None else environ
+    root = environ.get('SERIALY_STATE_DIR') or os.path.expanduser('~/.cache/sdilej-serialy')
+    return Path(root) / 'fastshare-login-lock.json'
+
+
+def _lock_key(email: str) -> str:
+    return hashlib.sha256(email.casefold().encode()).hexdigest()[:16]
+
+
+def login_lock_remaining(email: str, *, now=time.time, path=None) -> float:
+    """Seconds left of the pause after a rejected login of this account."""
+    try:
+        data = json.loads((path or _lock_path()).read_text())
+    except (OSError, ValueError):
+        return 0.0
+    until = data.get(_lock_key(email)) if isinstance(data, dict) else None
+    return max(0.0, float(until) - now()) if isinstance(until, (int, float)) else 0.0
+
+
+def _lock_login(email: str, *, now=time.time, path=None) -> None:
+    path = path or _lock_path()
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        data = {}
+    data = {k: v for k, v in (data if isinstance(data, dict) else {}).items()
+            if isinstance(v, (int, float)) and v > now()}
+    data[_lock_key(email)] = now() + LOGIN_REJECTION_PAUSE_SECONDS
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix('.tmp')
+        temporary.write_text(json.dumps(data))
+        os.replace(temporary, path)
+    except OSError:
+        pass
+
+
+def login_with_retry(email: str, password: str, *, attempts: int = 3, pause=time.sleep,
+                     now=time.time, lock_path=None):
+    """Log in; after a rejection or lock-out stay away for an hour.
+
+    FastShare locks the address out for 60 minutes after repeated failed
+    attempts, and every retry by the restarting services renews that lock.
+    The pause is shared by all lanes through a file in the state directory.
+    """
+    remaining = login_lock_remaining(email, now=now, path=lock_path)
+    if remaining:
+        raise fastshare.FastShareLoginRejected(
+            f'FastShare login paused after a rejection, {int(remaining)} s left')
     for attempt in range(attempts):
         try:
             return fastshare.login(email, password)
+        except fastshare.FastShareLoginRejected:
+            _lock_login(email, now=now, path=lock_path)
+            raise
         except requests.RequestException as error:
             status = getattr(getattr(error, 'response', None), 'status_code', None)
             if attempt == attempts - 1 or status in (401, 403, 429):

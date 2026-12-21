@@ -43,6 +43,16 @@ class FastShareError(SdilejError):
     """A FastShare failure; a SdilejError so existing source recovery applies."""
 
 
+class FastShareLoginRejected(FastShareError):
+    """The login form refused the account or locked this address out.
+
+    Retrying at once only extends FastShare's lock-out, so callers pause.
+    """
+
+
+LOCKOUT_MARKER = 'maximální počet pokusů o přihlášení'
+
+
 def is_fastshare(source) -> bool:
     """True for a FastShare candidate, candidate dict or source id."""
     source_id = source if isinstance(source, str) else (
@@ -102,7 +112,9 @@ def login(email: str, password: str, *, timeout: float = 30) -> requests.Session
             account = session.get(ACCOUNT_URL, timeout=timeout)
             account.raise_for_status()
             if LOGGED_IN_MARKER not in account.text:
-                raise FastShareError('FastShare login was not accepted')
+                if LOCKOUT_MARKER in response.text or LOCKOUT_MARKER in account.text:
+                    raise FastShareLoginRejected('FastShare login is locked for too many attempts')
+                raise FastShareLoginRejected('FastShare login was not accepted')
             response = account
         session_hash(session)
         if urlsplit(response.url).path.rstrip('/') == '/user':
