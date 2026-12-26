@@ -1,39 +1,101 @@
 {
   "generation": "pair-2026-09-25",
-  "run_id": "forpsi-f89e1b513ae0472094d89e2449b00bd2-10",
-  "total": 56931,
+  "run_id": "forpsi-f89e1b513ae0472094d89e2449b00bd2-11",
+  "total": 56970,
   "completed": 56823,
   "completed_by_account": {
     "a": 28407,
     "b": 28416
   },
-  "remaining": 108,
+  "remaining": 147,
   "accounts": {
     "a": {
       "released_orphaned_claims": 0,
-      "queued": 2,
+      "queued": 22,
       "uploaded_or_reconciled": 0,
       "target_video_count_before": null,
       "target_video_count_after": null,
-      "claim_deadline_reached": false
+      "claim_deadline_reached": false,
+      "source_unavailable": true,
+      "source_error": {
+        "type": "FastShareLoginRejected",
+        "frames": [
+          {
+            "file": "dual.py",
+            "function": "fastshare_provider",
+            "line": 454
+          },
+          {
+            "file": "fastshare_source.py",
+            "function": "authenticated",
+            "line": 205
+          },
+          {
+            "file": "fastshare_source.py",
+            "function": "<lambda>",
+            "line": 204
+          },
+          {
+            "file": "fastshare_source.py",
+            "function": "login_with_retry",
+            "line": 183
+          },
+          {
+            "file": "fastshare.py",
+            "function": "login",
+            "line": 116
+          }
+        ]
+      }
     },
     "b": {
       "released_orphaned_claims": 0,
-      "queued": 3,
-      "uploaded_or_reconciled": 1,
+      "queued": 22,
+      "uploaded_or_reconciled": 0,
       "target_video_count_before": null,
       "target_video_count_after": null,
-      "claim_deadline_reached": false
+      "claim_deadline_reached": false,
+      "source_unavailable": true,
+      "source_error": {
+        "type": "FastShareLoginRejected",
+        "frames": [
+          {
+            "file": "dual.py",
+            "function": "fastshare_provider",
+            "line": 454
+          },
+          {
+            "file": "fastshare_source.py",
+            "function": "authenticated",
+            "line": 205
+          },
+          {
+            "file": "fastshare_source.py",
+            "function": "<lambda>",
+            "line": 204
+          },
+          {
+            "file": "fastshare_source.py",
+            "function": "login_with_retry",
+            "line": 183
+          },
+          {
+            "file": "fastshare.py",
+            "function": "login",
+            "line": 116
+          }
+        ]
+      }
     }
   },
   "halted": false,
-  "updated_at": "2026-12-26T10:45:59.188247+00:00",
+  "updated_at": "2026-12-26T11:23:28.982949+00:00",
   "source_login_started": [
     "a",
     "b",
     "fastshare"
   ],
-  "fastshare_login_verified": true,
+  "fastshare_login_verified": false,
   "source_login_verified": [
     "a",
     "b"
@@ -42,11 +104,11 @@
     "a",
     "b"
   ],
-  "retry_deferred": 4,
+  "retry_deferred": 8,
   "transient_pause": false,
   "target_login_unavailable": false,
-  "retry_delay_seconds": 60,
-  "stop_claiming_at": 1798294007.0,
+  "retry_delay_seconds": 300,
+  "stop_claiming_at": 1798294647.0,
   "claim_deadline_reached": false,
   "pending_confirmation": 5
 }
