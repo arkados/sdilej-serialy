@@ -1,7 +1,27 @@
 {
-  "checked_at": "2026-12-27T04:06:52.295697+00:00",
-  "run_id": "forpsi-ddf09921fe7845ca89561cd9276240df-5",
+  "checked_at": "2026-12-27T06:06:32.939879+00:00",
+  "run_id": "forpsi-ddf09921fe7845ca89561cd9276240df-6",
   "source": "fastshare",
-  "status": "active",
-  "available": true
+  "status": "check_failed",
+  "error": {
+    "type": "FastShareLoginRejected",
+    "frames": [
+      {
+        "file": "source_access.py",
+        "function": "verified_fastshare",
+        "line": 105
+      },
+      {
+        "file": "source_access.py",
+        "function": "<lambda>",
+        "line": 133
+      },
+      {
+        "file": "fastshare_source.py",
+        "function": "login_with_retry",
+        "line": 179
+      }
+    ]
+  },
+  "available": false
 }
