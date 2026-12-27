@@ -865091,7 +865091,7 @@
       "retry_after": "2026-12-27T10:01:41.818588+00:00"
     },
     "2154:1:6": {
-      "at": "2026-12-25T13:09:57.167448+00:00",
+      "at": "2026-12-27T09:32:29.277626+00:00",
       "status": "deferred",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
@@ -865100,19 +865100,13 @@
       "audio_consensus_revision": 3,
       "matcher_revision": 2,
       "method": "discovery",
-      "reason": "no_acceptable_original",
-      "elapsed_seconds": 21.13,
+      "reason": "transient_search",
+      "elapsed_seconds": 12.03,
       "lookup_revision": 2,
-      "miss_class": "audio",
-      "registry_files": 1,
-      "lookup_summary": {
-        "outcome": "found",
-        "complete": true,
-        "pages_read": 5,
-        "requests": 2
-      },
-      "consecutive_failures": 1,
-      "retry_after": "2026-12-26T13:10:18.296191+00:00"
+      "miss_class": "search_error",
+      "search_evidence": [],
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-27T10:03:08.118812+00:00"
     },
     "599:2:3": {
       "at": "2026-12-25T13:09:57.167576+00:00",
@@ -898118,7 +898112,7 @@
       "retry_after": "2026-12-27T22:39:13.637255+00:00"
     },
     "2154:1:7": {
-      "at": "2026-12-25T19:31:02.786361+00:00",
+      "at": "2026-12-27T09:32:29.277983+00:00",
       "status": "deferred",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
@@ -898127,19 +898121,13 @@
       "audio_consensus_revision": 3,
       "matcher_revision": 2,
       "method": "discovery",
-      "reason": "no_acceptable_original",
-      "elapsed_seconds": 44.94,
+      "reason": "transient_search",
+      "elapsed_seconds": 14.05,
       "lookup_revision": 2,
-      "miss_class": "audio",
-      "registry_files": 1,
-      "lookup_summary": {
-        "outcome": "found",
-        "complete": true,
-        "pages_read": 5,
-        "requests": 5
-      },
-      "consecutive_failures": 1,
-      "retry_after": "2026-12-26T19:31:47.727966+00:00"
+      "miss_class": "search_error",
+      "search_evidence": [],
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-27T10:03:08.118915+00:00"
     },
     "2154:1:8": {
       "at": "2026-12-25T19:31:06.849719+00:00",
@@ -1080477,6 +1080465,60 @@
       "search_evidence": [],
       "consecutive_failures": 1,
       "retry_after": "2026-12-27T09:47:39.277253+00:00"
+    },
+    "3279:1:6": {
+      "at": "2026-12-27T09:32:37.430051+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "matcher_revision": 2,
+      "method": "discovery",
+      "reason": "transient_search",
+      "elapsed_seconds": 12.76,
+      "lookup_revision": 2,
+      "miss_class": "search_error",
+      "search_evidence": [],
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-27T09:48:08.118978+00:00"
+    },
+    "3279:1:7": {
+      "at": "2026-12-27T09:33:08.119384+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "matcher_revision": 2,
+      "method": "discovery",
+      "reason": "transient_search",
+      "elapsed_seconds": 8.01,
+      "lookup_revision": 2,
+      "miss_class": "search_error",
+      "search_evidence": [],
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-27T09:48:16.129440+00:00"
+    },
+    "3279:1:8": {
+      "at": "2026-12-27T09:33:08.120883+00:00",
+      "status": "deferred",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "search_recovery_revision": 2,
+      "audio_sampling_revision": 1,
+      "audio_consensus_revision": 3,
+      "matcher_revision": 2,
+      "method": "discovery",
+      "reason": "transient_search",
+      "elapsed_seconds": 10.01,
+      "lookup_revision": 2,
+      "miss_class": "search_error",
+      "search_evidence": [],
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-27T09:48:18.131071+00:00"
     }
   },
   "repairs": {},
@@ -1084770,10 +1084812,12 @@
     },
     "2154": {
       "misses": [
-        "2154:1:4",
-        "2154:1:5"
+        "2154:1:5",
+        "2154:1:6",
+        "2154:1:7"
       ],
-      "updated_at": "2026-12-27T09:31:41.818605+00:00"
+      "updated_at": "2026-12-27T09:33:08.118924+00:00",
+      "retry_after": "2026-12-27T10:03:08.118924+00:00"
     },
     "2042": {
       "misses": [],
@@ -1085501,10 +1085545,12 @@
     },
     "3279": {
       "misses": [
-        "3279:1:4",
-        "3279:1:5"
+        "3279:1:6",
+        "3279:1:7",
+        "3279:1:8"
       ],
-      "updated_at": "2026-12-26T17:36:20.161029+00:00"
+      "updated_at": "2026-12-27T09:33:18.131098+00:00",
+      "retry_after": "2026-12-27T10:03:18.131098+00:00"
     },
     "5404": {
       "misses": [
@@ -1103132,16 +1103178,16 @@
     }
   },
   "discovery_progress": {
-    "last_series": 2631,
+    "last_series": 5901,
     "last_series_order": [
       false,
       -7.7,
-      -6902,
-      2631
+      -6648,
+      5901
     ]
   },
   "refilling": true,
-  "updated_at": "2026-12-27T09:32:55.046078+00:00",
+  "updated_at": "2026-12-27T09:33:35.975807+00:00",
   "fastshare_series": {
     "998": {
       "revision": 1,
