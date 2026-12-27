@@ -23,7 +23,7 @@ from .auth import TargetLoginUnavailable, source_login_deadline, source_retry_af
 from .catalog import load_jsonl
 from .continuous import SourceUnavailable, upload_continuously, uploaded_identities
 from .episodes import EpisodeSourceProvider
-from .fastshare_source import FASTSHARE, SDILEJ, FastShareEpisodeProvider
+from .fastshare_source import FASTSHARE, SDILEJ, FastShareEpisodeProvider, separate_accounts
 from .fastshare_source import credentials as fastshare_credentials
 from .git_state import GitCheckpointPersister, CheckpointError
 from .manifest import SourceManifest
@@ -418,9 +418,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
     source_deadlines = {slot: source_login_deadline(root, generation, now, slot)
                         for slot in (None, *ACCOUNTS)}
 
-    def source_provider(slot, kind=SDILEJ):
-        if kind == FASTSHARE:
-            return fastshare_provider()
+    def source_provider(slot):
         # Workers for the same source account share one authentication attempt.
         with source_lock:
             if slot in source_errors:
@@ -442,22 +440,22 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
             source_sessions.callback(worker.session.close)
             return worker
 
-    def fastshare_provider():
-        # One paid FastShare account serves both targets. It has no Sdilej
-        # login cooldown; a failed login defers only FastShare rows.
+    def fastshare_provider(alias):
+        auth = fastshare_credentials(account=alias)
+        key = f'{FASTSHARE}-{alias}' if separate_accounts(os.environ) else FASTSHARE
         with source_lock:
-            if FASTSHARE in source_errors:
-                raise SourceUnavailable('FastShare login unavailable') from source_errors[FASTSHARE]
-            if FASTSHARE not in source_masters:
-                source_login_slots.add(FASTSHARE)
+            if key in source_errors:
+                raise SourceUnavailable('FastShare login unavailable') from source_errors[key]
+            if key not in source_masters:
+                source_login_slots.add(key)
                 try:
-                    master = FastShareEpisodeProvider.authenticated(*fastshare_credentials())
+                    master = FastShareEpisodeProvider.authenticated(*auth)
                 except (SdilejError, requests.RequestException) as error:
-                    source_errors[FASTSHARE] = error
+                    source_errors[key] = error
                     raise SourceUnavailable('FastShare login unavailable') from error
-                source_masters[FASTSHARE] = master
+                source_masters[key] = master
                 source_sessions.callback(master.session.close)
-            worker = source_masters[FASTSHARE].fork_worker()
+            worker = source_masters[key].fork_worker()
             source_sessions.callback(worker.session.close)
             return worker
 
@@ -521,7 +519,8 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                     source_email=source_email, source_password=source_password,
                     target_email=email, target_password=password, require_original_size=True,
                     target_login=worker_login, stop_event=stop,
-                    source_provider=lambda kind=SDILEJ: source_provider(slot, kind),
+                    source_provider=lambda kind=SDILEJ: (fastshare_provider(alias)
+                                                         if kind == FASTSHARE else source_provider(slot)),
                     select_source=select_source, recover_source_errors=True,
                     recover_target_errors=True, transient_pause=transient_pause,
                     claim_deadline=claim_deadline,
@@ -588,7 +587,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
         if dedicated_deadlines:
             report['dedicated_source_resume_at'] = dedicated_deadlines
         report['source_login_started'] = sorted(slot or 'shared' for slot in source_login_slots)
-        report['fastshare_login_verified'] = FASTSHARE in source_masters
+        report['fastshare_login_verified'] = any((s or '').startswith(FASTSHARE) for s in source_masters)
         report['source_login_verified'] = [alias for alias in active_accounts
                                            if source_for[alias] in source_masters]
         report['source_session_restored'] = [alias for alias in report['source_login_verified']

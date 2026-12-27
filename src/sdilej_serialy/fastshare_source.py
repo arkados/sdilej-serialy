@@ -10,6 +10,7 @@ such as GitHub runners, while the data host serves the session anywhere.
 """
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
@@ -120,8 +121,21 @@ def source_kind(source) -> str:
     return FASTSHARE if fastshare.is_fastshare(selected) else SDILEJ
 
 
-def credentials(environ=None) -> tuple[str, str]:
+def separate_accounts(environ):
+    return any(f'FASTSHARE_{slot}_EMAIL' in environ for slot in ('A', 'B'))
+
+
+def credentials(environ=None, *, account=None) -> tuple[str, str]:
     environ = os.environ if environ is None else environ
+    if separate_accounts(environ):
+        if account is None:
+            # Discovery builds a common reserve before target assignment.
+            run = environ.get('GITHUB_RUN_ID', '').rsplit('-', 1)[-1]
+            account = 'b' if run.isdecimal() and int(run) % 2 == 0 else 'a'
+        if account not in ('a', 'b'):
+            raise fastshare.FastShareError('Invalid FastShare account')
+        prefix = f'FASTSHARE_{account.upper()}_'
+        return environ.get(prefix + 'EMAIL', ''), environ.get(prefix + 'PASSWORD', '')
     return environ.get('FASTSHARE_EMAIL', ''), environ.get('FASTSHARE_PASSWORD', '')
 
 
@@ -168,6 +182,61 @@ def _lock_login(email: str, *, now=time.time, path=None) -> None:
 
 def login_with_retry(email: str, password: str, *, attempts: int = 3, pause=time.sleep,
                      now=time.time, lock_path=None):
+    root = os.environ.get('FASTSHARE_SESSION_DIR')
+    if not root or not email or not password:
+        return _login(email, password, attempts, pause, now, lock_path)
+    directory = Path(root)
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = directory / (_lock_key(email) + '.json')
+    with path.with_suffix('.lock').open('a') as guard:
+        fcntl.flock(guard, fcntl.LOCK_EX)
+        if login_lock_remaining(email, now=now, path=path.with_suffix('.pause')):
+            raise fastshare.FastShareLoginRejected('FastShare authentication paused')
+        try:
+            saved = json.loads(path.read_text())
+            cookie = saved['cookie']
+            checked = float(saved['checked'])
+            if not isinstance(cookie, str) or not fastshare._SESSION_RE.fullmatch(cookie):
+                raise ValueError
+        except (FileNotFoundError, ValueError, TypeError, KeyError):
+            cookie = None
+        session = None
+        if cookie:
+            session = requests.Session()
+            session.headers['User-Agent'] = fastshare.USER_AGENT
+            session.cookies.set(fastshare.SESSION_COOKIE, cookie, domain='.fastshare.cz', secure=True)
+            session.source_session_restored = True
+            if 0 <= now() - checked < 600:
+                return session
+            try:
+                response = session.get(fastshare.ACCOUNT_URL, timeout=30)
+                response.raise_for_status()
+                if fastshare.LOGGED_IN_MARKER in response.text:
+                    session.source_settings_html = response.text
+                elif (urlsplit(response.url).path.rstrip('/') == '/login'
+                      or 'name="heslo"' in response.text):
+                    session.close()
+                    session = None
+                    path.unlink()
+                else:
+                    raise fastshare.FastShareError('Cannot verify FastShare session')
+            except Exception as error:
+                if session is not None:
+                    session.close()
+                if getattr(getattr(error, 'response', None), 'status_code', None) in (401, 403, 429):
+                    _lock_login(email, now=now, path=path.with_suffix('.pause'))
+                raise
+        if session is None:
+            session = _login(email, password, 1, pause, now, path.with_suffix('.pause'))
+        data = dict(cookie=fastshare.session_hash(session), checked=now())
+        tmp = path.with_suffix('.tmp')
+        with os.fdopen(os.open(tmp, os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o600), 'w') as stream:
+            json.dump(data, stream)
+        os.replace(tmp, path)
+        return session
+
+
+def _login(email, password, attempts, pause, now, lock_path):
     """Log in; after a rejection or lock-out stay away for an hour.
 
     FastShare locks the address out for 60 minutes after repeated failed
@@ -186,7 +255,10 @@ def login_with_retry(email: str, password: str, *, attempts: int = 3, pause=time
             raise
         except requests.RequestException as error:
             status = getattr(getattr(error, 'response', None), 'status_code', None)
-            if attempt == attempts - 1 or status in (401, 403, 429):
+            if status in (401, 403, 429):
+                _lock_login(email, now=now, path=lock_path)
+                raise
+            if attempt == attempts - 1:
                 raise
             pause(5 * 2 ** attempt)
 

@@ -384,7 +384,8 @@ def test_sdilej_login_cooldown_defers_only_sdilej_rows_and_fastshare_rows_still_
         assert 'claim' not in state.data['episodes'].get(row['identity'], {})
 
 
-def test_dual_routes_fastshare_rows_to_one_shared_fastshare_login(tmp_path, monkeypatch):
+@pytest.mark.parametrize('separate', [False, True])
+def test_dual_routes_fastshare_rows_by_target(tmp_path, monkeypatch, separate):
     from sdilej_serialy.fastshare_source import FASTSHARE, FastShareEpisodeProvider
     directory, _, _ = setup_plan(tmp_path, monkeypatch)
     stub_live(monkeypatch)
@@ -395,6 +396,10 @@ def test_dual_routes_fastshare_rows_to_one_shared_fastshare_login(tmp_path, monk
     (directory / 'report.json').write_text(json.dumps({'source_login_resume_at': deadline.isoformat()}))
     monkeypatch.setenv('FASTSHARE_EMAIL', 'fast')
     monkeypatch.setenv('FASTSHARE_PASSWORD', 'fast-password')
+    if separate:
+        for key in 'AB':
+            monkeypatch.setenv(f'FASTSHARE_{key}_EMAIL', key)
+            monkeypatch.setenv(f'FASTSHARE_{key}_PASSWORD', key + '-pw')
     logins = []
     master = SimpleNamespace(session=SimpleNamespace(close=lambda: None))
     master.fork_worker = lambda: SimpleNamespace(session=SimpleNamespace(close=lambda: None))
@@ -411,7 +416,63 @@ def test_dual_routes_fastshare_rows_to_one_shared_fastshare_login(tmp_path, monk
 
     monkeypatch.setattr(dual, 'upload_continuously', upload)
     report = dual.run(tmp_path, 'test', 'full')
-    assert logins == [('fast', 'fast-password')]
+    assert sorted(logins) == ([('A', 'A-pw'), ('B', 'B-pw')] if separate else [('fast', 'fast-password')])
     assert report['accounts'] == {'a': {'ran': True}, 'b': {'ran': True}}
     assert report['fastshare_login_verified'] is True
     assert report['source_login_resume_at'] == deadline.isoformat()
+
+
+def test_fastshare_discovery_alternates_without_falling_back():
+    from sdilej_serialy.fastshare_source import credentials
+    env = dict(FASTSHARE_A_EMAIL='first', FASTSHARE_B_EMAIL='second', FASTSHARE_EMAIL='old')
+    assert credentials(dict(env, GITHUB_RUN_ID='forpsi-id-1'))[0] == 'first'
+    assert credentials(dict(env, GITHUB_RUN_ID='forpsi-id-2'))[0] == 'second'
+    del env['FASTSHARE_B_EMAIL']
+    assert credentials(env, account='b') == ('', '')
+
+
+def test_fastshare_rejected_request_pauses_other_processes(tmp_path, monkeypatch):
+    from sdilej_serialy import fastshare_source as fs
+    monkeypatch.setenv('FASTSHARE_SESSION_DIR', str(tmp_path))
+    calls = []
+
+    def blocked(*args):
+        calls.append(True)
+        raise requests.HTTPError(response=SimpleNamespace(status_code=403))
+
+    monkeypatch.setattr(fs.fastshare, 'login', blocked)
+    with pytest.raises(requests.HTTPError):
+        fs.login_with_retry('a', 'test')
+    with pytest.raises(fs.fastshare.FastShareLoginRejected):
+        fs.login_with_retry('a', 'test')
+    assert len(calls) == 1
+
+
+def test_fastshare_sessions_isolated_and_reused(tmp_path, monkeypatch):
+    from sdilej_serialy import fastshare_source as fs
+    monkeypatch.setenv('FASTSHARE_SESSION_DIR', str(tmp_path))
+    calls = []
+
+    def login(email, password):
+        calls.append(email)
+        session = requests.Session()
+        session.cookies.set('FASTSHARE', email * 32, domain='.fastshare.cz')
+        return session
+
+    monkeypatch.setattr(fs.fastshare, 'login', login)
+    def get(email):
+        with fs.login_with_retry(email, 'test', now=lambda: 10) as session:
+            return fs.fastshare.session_hash(session)
+
+    with ThreadPoolExecutor(4) as pool:
+        assert list(pool.map(get, 'abab')) == [k * 32 for k in 'abab']
+    assert sorted(calls) == ['a', 'b']
+    assert all(p.stat().st_mode & 0o077 == 0 for p in tmp_path.glob('*.json'))
+    monkeypatch.setattr(requests.Session, 'get', lambda *a, **k: SimpleNamespace(
+        text='Odhlásit', raise_for_status=lambda: None))
+    fs.login_with_retry('a', 'test', now=lambda: 700).close()
+    assert len(calls) == 2
+    monkeypatch.setattr(requests.Session, 'get', lambda *a, **k: SimpleNamespace(
+        text='', url=fs.fastshare.LOGIN_URL, raise_for_status=lambda: None))
+    fs.login_with_retry('a', 'test', now=lambda: 1400).close()
+    assert calls[-1] == 'a' and len(calls) == 3
