@@ -2,13 +2,13 @@
   "generation": "pair-2026-09-25",
   "run_id": "forpsi-ddf09921fe7845ca89561cd9276240df-28",
   "source": "fastshare",
-  "attempted_this_run": 5,
+  "attempted_this_run": 10,
   "prepared_this_run": 0,
   "reserve_total": 48995,
   "queue_total": 57430,
-  "updated_at": "2026-12-27T08:32:31.052914+00:00",
+  "updated_at": "2026-12-27T08:33:50.699619+00:00",
   "workers": 4,
-  "elapsed_seconds": 61.96,
+  "elapsed_seconds": 141.6,
   "prepared_per_hour": 0.0,
   "available_this_run": 0,
   "available_per_hour": 0.0,
@@ -42,27 +42,37 @@
       "b"
     ],
     "seconds_since_upload": {
-      "a": 3130,
-      "b": 4155
+      "a": 3210,
+      "b": 4235
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 5
+      "no_matches": 10
     }
   },
   "indexed_candidates_in_scan": 0,
   "discovery_progress": {
-    "last_series": 7566,
+    "last_series": 4154,
     "last_series_order": [
       false,
       -7.8,
-      -3491,
-      7566
+      -2134,
+      4154
     ]
   },
-  "cache": {},
-  "audio_pipeline": {},
+  "cache": {
+    "media_miss": 5,
+    "media_seconds": 11.17,
+    "audio_miss": 3,
+    "audio_seconds": 11.37
+  },
+  "audio_pipeline": {
+    "sample_count": 3,
+    "download_seconds": 10.22,
+    "inference_wait_seconds": 0.0,
+    "inference_seconds": 7.89
+  },
   "productive_seasons": 1853,
-  "series_paused_this_run": 138,
+  "series_paused_this_run": 139,
   "series_probe": {
     "czech": 477,
     "deferred": 99,
@@ -77,7 +87,7 @@
     "miss_classes": {
       "true_zero": 2307,
       "identity_collision": 1244,
-      "numbering_gap": 6353,
+      "numbering_gap": 6357,
       "audio": 1282,
       "other": 147,
       "search_error": 18,
@@ -111,15 +121,15 @@
         "gone": 66
       }
     },
-    "search_requests": 23,
-    "shared_pages": 29
+    "search_requests": 46,
+    "shared_pages": 37
   },
   "saved_reviewed_this_run": 0,
   "saved_prepared_this_run": 0,
   "repaired_this_run": 0,
   "repair_statuses": {},
   "statuses": {
-    "deferred": 11429,
+    "deferred": 11433,
     "prepared": 6604
   },
   "requested_series": [
@@ -660,7 +670,8 @@
           "episodes": 9,
           "status": "sampling",
           "checked_samples": [
-            "2661:14:1"
+            "2661:14:1",
+            "2661:14:2"
           ],
           "foreign_audio_samples": [],
           "hinted_samples": []
