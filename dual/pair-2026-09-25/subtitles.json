@@ -3408,8 +3408,8 @@
       "processing_guard_revision": 1,
       "listing_page": 322,
       "detail_url": "https://prehraj.to/vinland-saga-s01e01-nekde-jinde-nez-tady-sd-cz-titulky-titulky-cekaji-mp4/f543cbee2733052f",
-      "checked_at": "2026-12-28T15:23:08.765171+00:00",
-      "retry_after": "2026-12-28T15:38:08.765189+00:00",
+      "checked_at": "2026-12-28T22:22:26.271404+00:00",
+      "retry_after": "2026-12-28T22:37:26.271421+00:00",
       "intent": {
         "filename": "episode-31451929-cs-aeddb33918507c04.srt",
         "sha256": "aeddb33918507c04991acd7c4d48713cdafe123265fed047cadc92127c96a73b",
@@ -3418,7 +3418,8 @@
       },
       "listing_search_offset": 16,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -3433,7 +3434,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5084,5 +5095,5 @@
       "retry_after": "2026-12-16T12:23:41.258487+00:00"
     }
   },
-  "updated_at": "2026-12-28T22:20:43.945906+00:00"
+  "updated_at": "2026-12-28T22:22:26.271433+00:00"
 }
