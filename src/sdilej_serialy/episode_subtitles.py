@@ -208,8 +208,8 @@ def run(root, generation, *, persist=False, dry_run=False, runtime_minutes=25):
         if publisher:
             publisher(path)
 
-    provider = EpisodeSourceProvider.authenticated(os.environ['SDILEJ_EMAIL'], os.environ['SDILEJ_PASSWORD'],
-                                                   request_gate=RequestGate())
+    provider = None
+    gate = RequestGate()
     accounts = credentials(plan)
     deadline = time.monotonic() + runtime_minutes * 60
     checked = 0
@@ -218,6 +218,12 @@ def run(root, generation, *, persist=False, dry_run=False, runtime_minutes=25):
             owned = [(row, record) for row, record in pending if row['target_account'] == alias]
             if not owned:
                 continue
+            if provider is None or os.environ.get('SDILEJ_ONLY') == '1':
+                if provider is not None:
+                    provider.session.close()
+                prefix = f'SDILEJ_{alias.upper()}_' if os.environ.get('SDILEJ_ONLY') == '1' else 'SDILEJ_'
+                provider = EpisodeSourceProvider.authenticated(os.environ[prefix + 'EMAIL'],
+                    os.environ[prefix + 'PASSWORD'], request_gate=gate)
             email, password = accounts[alias]
             with target_session(email, password, expected_email=email) as session:
                 # Subtitle language changes use GET, but are still mutations.
@@ -265,7 +271,8 @@ def run(root, generation, *, persist=False, dry_run=False, runtime_minutes=25):
                     checked += 1
                     print(f"episode_subtitles identity={row['identity']} status={entry['status']}", flush=True)
     finally:
-        provider.session.close()
+        if provider is not None:
+            provider.session.close()
     return dict(checked=checked, statuses=dict(Counter(r['status'] for r in state['videos'].values())))
 
 

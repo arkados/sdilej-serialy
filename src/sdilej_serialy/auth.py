@@ -1,4 +1,5 @@
 """Bounded retries for transient authentication transport failures."""
+import fcntl
 import json
 import os
 import re
@@ -52,6 +53,14 @@ def source_login_with_retry(login, email, password):
     from .source_session import SourceSessionCache
 
     cache = SourceSessionCache(directory, key, email, password)
+    cache.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    # Discovery and transfer can start simultaneously on the same host.
+    with cache.path.with_suffix('.lock').open('a') as guard:
+        fcntl.flock(guard, fcntl.LOCK_EX)
+        return _cached_login(cache, login, email, password)
+
+
+def _cached_login(cache, login, email, password):
     session = cache.restore()
     restored = session is not None
     if not restored:

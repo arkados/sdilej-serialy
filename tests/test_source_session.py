@@ -31,6 +31,24 @@ def signed_in(value='synthetic-private-cookie'):
     return session
 
 
+def test_concurrent_lanes_login_only_once(encrypted_cache, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    calls = []
+
+    def login(*args):
+        calls.append(True)
+        time.sleep(.03)
+        return signed_in()
+
+    monkeypatch.setattr(requests.Session, 'get', lambda *a, **k: profile(200, SETTINGS))
+    def connect(_):
+        with auth.source_login_with_retry(login, 'source', 'password') as session:
+            assert session.cookies.get('SDILEJ')
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(connect, range(2)))
+    assert len(calls) == 1
+
+
 def profile(status, html='', location=None):
     response = requests.Response()
     response.url = 'https://sdilej.cz/nastaveni'

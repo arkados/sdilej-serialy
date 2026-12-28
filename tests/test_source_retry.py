@@ -14,6 +14,31 @@ from sdilej_serialy.models import Episode
 from test_dual import setup_plan, source, stub_live
 
 
+def test_pair_serializes_and_waits_after_failure(tmp_path, monkeypatch):
+    monkeypatch.setenv('SERIAL_TRANSFER_DIR', str(tmp_path))
+    now = [100]
+    monkeypatch.setattr(continuous.time, 'time', lambda: now[0])
+    monkeypatch.setattr(continuous.time, 'sleep', lambda delay: now.__setitem__(0, now[0] + delay))
+    with pytest.raises(RuntimeError):
+        with continuous.serial_transfer():
+            now[0] += 15
+            raise RuntimeError
+    now[0] += 2
+    with continuous.serial_transfer():
+        assert now[0] == 125
+    with continuous.serial_transfer():
+        assert now[0] == 135
+
+
+def test_old_fastshare_row_waits_for_repair(tmp_path, monkeypatch):
+    monkeypatch.setenv('SDILEJ_ONLY', '1')
+    row = dict(source(number=1), target_account='a')
+    row['selected']['source_id'] = 'fs-123'
+    state = SimpleNamespace(data={'episodes': {}})
+    assert not dual.account_batch([row], state, set(), 'a', 1)
+    assert dual.account_batch([row], state, set(), 'a', 1, {row['identity']}) == [row]
+
+
 def stub_transfer(monkeypatch, refresh):
     monkeypatch.setattr(continuous.EpisodeSourceProvider, 'authenticated', lambda *a: SimpleNamespace(
         session=object(), refresh=refresh))

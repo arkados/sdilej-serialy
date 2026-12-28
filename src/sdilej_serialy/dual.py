@@ -23,7 +23,7 @@ from .auth import TargetLoginUnavailable, source_login_deadline, source_retry_af
 from .catalog import load_jsonl
 from .continuous import SourceUnavailable, upload_continuously, uploaded_identities
 from .episodes import EpisodeSourceProvider
-from .fastshare_source import FASTSHARE, SDILEJ, FastShareEpisodeProvider, separate_accounts
+from .fastshare_source import FASTSHARE, SDILEJ, FastShareEpisodeProvider, separate_accounts, source_kind
 from .fastshare_source import credentials as fastshare_credentials
 from .git_state import GitCheckpointPersister, CheckpointError
 from .manifest import SourceManifest
@@ -59,7 +59,10 @@ def batch_retry_delay(accounts, minimum=60):
 
 
 def account_batch(rows, state, blocked, alias, limit, fresh_sources=frozenset()):
+    sdilej_only = os.environ.get('SDILEJ_ONLY') == '1'
     eligible = [r for r in rows if r['target_account'] == alias and r['identity'] not in blocked
+                and (not sdilej_only or source_kind(r) == SDILEJ or r['identity'] in fresh_sources
+                     or state.data['episodes'].get(r['identity'], {}).get('prepared_target'))
                 and (r.get('source_policy') != SLOVAK_POLICY or r['identity'] in fresh_sources
                      or state.data['episodes'].get(r['identity'], {}).get('prepared_target'))]
     def unavailable_retry(row):
@@ -404,7 +407,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
         if all(dedicated):
             source_credentials[alias] = dedicated
         else:
-            if account is not None:
+            if account is not None or os.environ.get('SDILEJ_ONLY') == '1':
                 raise RuntimeError(f'Dedicated source credentials are required for target {alias}')
             if not all(shared_credentials):
                 raise RuntimeError('Source credentials are required')
