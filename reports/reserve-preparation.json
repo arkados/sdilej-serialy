@@ -2,29 +2,30 @@
   "generation": "pair-2026-09-25",
   "run_id": "forpsi-157b75f2cb034653b942ec204616ef23-5",
   "source": "sdilej",
-  "attempted_this_run": 1,
-  "prepared_this_run": 0,
-  "reserve_total": 49068,
-  "queue_total": 57503,
-  "updated_at": "2026-12-28T22:26:28.170538+00:00",
+  "attempted_this_run": 2,
+  "prepared_this_run": 1,
+  "reserve_total": 49069,
+  "queue_total": 57504,
+  "updated_at": "2026-12-28T22:31:23.413684+00:00",
   "workers": 1,
-  "elapsed_seconds": 169.26,
-  "prepared_per_hour": 0.0,
-  "available_this_run": 0,
-  "available_per_hour": 0.0,
+  "elapsed_seconds": 464.51,
+  "prepared_per_hour": 7.75,
+  "available_this_run": 1,
+  "available_per_hour": 7.75,
   "low_water": 1000,
   "target_stock": 3000,
   "stock": {
-    "queue_total": 57503,
-    "ready": 0,
+    "queue_total": 57504,
+    "ready": 1,
     "ready_by_account": {
       "a": 0,
-      "b": 0
+      "b": 1
     },
     "categories": {
       "completed": 57410,
       "awaiting_search": 88,
-      "allocated": 5
+      "allocated": 5,
+      "ready": 1
     },
     "completed_by_account": {
       "a": 28703,
@@ -32,20 +33,20 @@
     },
     "uploads_last_24h": 78,
     "uploads_per_hour_24h": 3.25,
-    "stock_hours_24h": 0.0
+    "stock_hours_24h": 0.31
   },
   "health": {
     "status": "starved",
     "starved_accounts": [
-      "b"
+      "a"
     ],
     "seconds_since_upload": {
-      "a": 1611,
-      "b": 2549
+      "a": 1906,
+      "b": 2844
     },
     "preparation_outcomes_last_hour": {
-      "no_matches": 7,
-      "prepared": 7,
+      "no_matches": 6,
+      "prepared": 8,
       "no_acceptable_original": 2,
       "inconclusive_subtitles": 2
     }
@@ -61,12 +62,21 @@
     ]
   },
   "cache": {
-    "search_miss": 8,
-    "search_seconds": 55.59,
+    "search_miss": 12,
+    "search_seconds": 79.92,
     "media_hit": 4,
-    "audio_hit": 3
+    "audio_hit": 3,
+    "media_miss": 15,
+    "media_seconds": 20.73,
+    "audio_miss": 1,
+    "audio_seconds": 9.18
   },
-  "audio_pipeline": {},
+  "audio_pipeline": {
+    "sample_count": 1,
+    "download_seconds": 3.13,
+    "inference_wait_seconds": 0.0,
+    "inference_seconds": 6.04
+  },
   "productive_seasons": 26,
   "series_paused_this_run": 0,
   "series_probe": {
@@ -83,7 +93,7 @@
     "deferred": 56
   },
   "statuses": {
-    "prepared": 42451,
+    "prepared": 42452,
     "deferred": 38410
   },
   "requested_series": [
