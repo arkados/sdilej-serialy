@@ -94,6 +94,27 @@ def test_source_failure_defers_only_failed_episode_and_retries_after_restart(tmp
     assert not stop.is_set()
 
 
+def test_missing_detail_waits_for_current_search_not_another_retry(monkeypatch):
+    monkeypatch.setenv('SDILEJ_ONLY', '1')
+    row = dict(source(number=1), target_account='b')
+    calls = []
+
+    def missing(candidate, **kwargs):
+        calls.append(candidate.source_id)
+        raise continuous.MissingSourceDetail(candidate.source_id)
+
+    provider = SimpleNamespace(session=object(), refresh=missing)
+    with pytest.raises(continuous.SourceUnavailable):
+        continuous.prepare_source(provider, Candidate.from_dict(row['selected']), True)
+    assert len(calls) == 1
+    record = dict(attempts=[dict(error='SourceUnavailable')])
+    state = SimpleNamespace(data={'episodes': {row['identity']: record}})
+    assert dual.account_batch([row], state, set(), 'b', 25) == []
+    assert dual.account_batch([row], state, set(), 'b', 1, {row['identity']}) == [row]
+    record['prepared_target'] = {'creation_intent': True}
+    assert dual.account_batch([row], state, set(), 'b', 25) == [row]
+
+
 def test_source_recovers_during_bounded_retry(monkeypatch):
     candidate = Candidate.from_dict(source()['selected'])
     calls = []

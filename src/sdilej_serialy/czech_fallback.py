@@ -42,6 +42,7 @@ def inspect_episode(provider, task):
             absence = None
         if candidate:
             replacement = dict(identity=episode.identity, episode=episode.to_dict(),
+                sdilej_searched_at=record['at'],
                 selected=candidate.to_dict(), display_name=display_name(episode, candidate),
                 quality_policy=QUALITY_POLICY, imdb_rating=metadata.get('imdb_rating'),
                 imdb_votes=int(metadata.get('imdb_votes') or 0))

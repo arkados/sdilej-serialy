@@ -59,9 +59,10 @@ def batch_retry_delay(accounts, minimum=60):
 
 
 def account_batch(rows, state, blocked, alias, limit, fresh_sources=frozenset()):
+    from .source_repair import needs_search
     sdilej_only = os.environ.get('SDILEJ_ONLY') == '1'
     eligible = [r for r in rows if r['target_account'] == alias and r['identity'] not in blocked
-                and (not sdilej_only or source_kind(r) == SDILEJ or r['identity'] in fresh_sources
+                and (not sdilej_only or (source_kind(r) == SDILEJ and not needs_search(r)) or r['identity'] in fresh_sources
                      or state.data['episodes'].get(r['identity'], {}).get('prepared_target'))
                 and (r.get('source_policy') != SLOVAK_POLICY or r['identity'] in fresh_sources
                      or state.data['episodes'].get(r['identity'], {}).get('prepared_target'))]
@@ -70,6 +71,10 @@ def account_batch(rows, state, blocked, alias, limit, fresh_sources=frozenset())
         attempts = record.get('attempts', [])
         return (row['identity'] not in fresh_sources and not record.get('prepared_target') and bool(attempts)
                 and attempts[-1]['error'] == 'SourceUnavailable')
+    # In Sdilej-only mode the discovery lane must confirm a live listing
+    # before a failed source is eligible again. Keep pending receipts eligible.
+    if sdilej_only:
+        eligible = [r for r in eligible if not unavailable_retry(r)]
     retries = [r for r in eligible if unavailable_retry(r)]
     ready = [r for r in eligible if not unavailable_retry(r)]
     if limit <= 2:
@@ -501,9 +506,15 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
         reserve = LiveReserve(root, generation, rows, state, batches, limit_per_account, persister)
 
         def select_source(row):
-            repaired = repair_feed.select(row)
-            selected = repaired if repaired.get('source_repair') else upgrade_feed.select(row)
             from .episodes import native_czech_name
+            repaired = repair_feed.select(row)
+            if os.environ.get('SDILEJ_ONLY') == '1':
+                from .source_repair import needs_search
+                selected = row if needs_search(repaired) else repaired
+                if needs_search(selected):
+                    raise SourceUnavailable('Current Sdilej search required')
+            else:
+                selected = repaired if repaired.get('source_repair') else upgrade_feed.select(row)
             return native_czech_name(selected, series_metadata)
 
         def account_worker(alias):

@@ -62,6 +62,30 @@ def failed(directory, row, **extra):
     pipeline.atomic_json(path, state)
 
 
+def test_current_search_replaces_legacy_queue_without_resetting_history(tmp_path, monkeypatch):
+    from sdilej_serialy.source_repair import repairable
+    directory, plan, rows = setup(tmp_path, monkeypatch)
+    monkeypatch.setenv('SDILEJ_ONLY', '1')
+    row = rows[0]
+    state = SimpleNamespace(data={'episodes': {}})
+    assert repairable({}, row)
+    assert not repairable({'prepared_target': {'creation_intent': True}}, row)
+    assert dual.account_batch(rows, state, set(), 'a', 10) == []
+    assert reserve.stock(rows, state.data)['ready'] == 0
+    old = repair_entry(row, replacement(row), plan)
+    feed = SourceRepairFeed(plan, rows, lambda: json.dumps(old))
+    feed.refresh()
+    assert not feed.ready(state.data)
+    old['sdilej_searched_at'] = pipeline.now_iso()
+    feed.refresh(force=True)
+    assert dual.account_batch(rows, state, set(), 'a', 10, feed.ready(state.data)) == [row]
+    assert feed.select(row)['selected']['source_id'] == '999'
+    assert reserve.stock(rows, state.data, fresh_sources=feed.ready(state.data))['ready'] == 1
+    assert dual.account_batch([dict(row, sdilej_searched_at=pipeline.now_iso())], state, set(), 'a', 1)
+    state.data['episodes'][row['identity']] = {'upload': {'target_video_id': 'done'}}
+    assert not feed.ready(state.data)
+
+
 def test_repeated_missing_original_repair_yields_without_changing_upload_history(tmp_path, monkeypatch):
     from datetime import UTC, datetime, timedelta
     from test_replenish import discover

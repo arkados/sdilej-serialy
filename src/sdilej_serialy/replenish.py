@@ -849,7 +849,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                 continue
             if selected_ids and identity not in selected_ids:
                 continue
-            if identity in already_ready or not repairable(target.get('episodes', {}).get(identity, {})):
+            if identity in already_ready or not repairable(target.get('episodes', {}).get(identity, {}), row):
                 continue
             old = state['repairs'].get(identity, {})
             recover_empty_search = (old.get('reason') == 'no_matches'
@@ -922,7 +922,7 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
             # worker's earlier snapshot is never authority to reserve an episode.
             if replacement is not None:
                 if repairing_source:
-                    if not repairable(current_target_state(remote=True).get('episodes', {}).get(episode.identity, {})):
+                    if not repairable(current_target_state(remote=True).get('episodes', {}).get(episode.identity, {}), base):
                         replacement = None
                         record['reason'] = 'episode_active_or_completed'
                     elif source_owners.get(replacement['selected']['source_id'], episode.identity) != episode.identity:

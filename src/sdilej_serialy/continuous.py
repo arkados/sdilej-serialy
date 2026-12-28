@@ -28,6 +28,7 @@ from .target import existing_episode
 from .quality import upload_eligible, current_upload_eligible
 from .git_state import CheckpointError
 from .source_transfer import FreshSourceSession, SourceUnavailable
+from .source_detail import MissingSourceDetail
 from .resilience import (TargetPending, error_evidence, receipt_matches,
                          receipt_requester, transient_http)
 
@@ -45,7 +46,7 @@ def prepare_source(provider, candidate, require_original_size):
                     raise RuntimeError('Recovery original size changed; source requires review')
             return refreshed
         except (SdilejError, requests.RequestException) as error:
-            if attempt == 2:
+            if attempt == 2 or isinstance(error, MissingSourceDetail):
                 raise SourceUnavailable('Source preparation failed before target allocation') from error
             print(f'source_retry={attempt + 1} error={type(error).__name__}', flush=True)
             time.sleep(2 ** (attempt + 1))

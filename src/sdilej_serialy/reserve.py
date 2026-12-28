@@ -13,6 +13,7 @@ TARGET_STOCK = 3000
 
 
 def stock(rows, target_state, *, now=None, fresh_sources=frozenset()):
+    from .source_repair import needs_search
     now = now or datetime.now(UTC)
     records = target_state.get('episodes', {})
     categories = Counter()
@@ -31,6 +32,8 @@ def stock(rows, target_state, *, now=None, fresh_sources=frozenset()):
             category = 'allocated'
         elif record.get('claim'):
             category = 'in_flight'
+        elif row['identity'] not in fresh_sources and needs_search(row):
+            category = 'awaiting_search'
         elif row.get('source_policy') == SLOVAK_POLICY and row['identity'] not in fresh_sources:
             category = 'language_review'
         elif record.get('attempts') and row['identity'] not in fresh_sources:

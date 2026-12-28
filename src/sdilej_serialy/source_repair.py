@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import threading
 import time
@@ -23,10 +24,16 @@ REPAIR_POLICY = 'unavailable-original-discovery-v1'
 REPAIR_SEARCH_REVISION = 3
 
 
-def repairable(record):
+def needs_search(row):
+    return os.environ.get('SDILEJ_ONLY') == '1' and not row.get('sdilej_searched_at')
+
+
+def repairable(record, row=None):
+    if any(record.get(k) for k in ('upload', 'prepared_target', 'claim')):
+        return False
     attempts = record.get('attempts', [])
-    return ((record.get('language_policy_review') or bool(attempts) and attempts[-1]['error'] == 'SourceUnavailable')
-            and not any(record.get(k) for k in ('upload', 'prepared_target', 'claim')))
+    return ((row is not None and needs_search(row)) or record.get('language_policy_review')
+            or bool(attempts) and attempts[-1]['error'] == 'SourceUnavailable')
 
 
 def repair_entry(base, replacement, plan):
@@ -74,6 +81,10 @@ def repaired_row(base, entry, plan):
     result = dict(base, selected=entry['selected'], quality_policy=QUALITY_POLICY,
                   display_name=entry['display_name'] if entry.get('source_policy') in SUBTITLE_POLICIES
                   else display_name(other, candidate), source_repair=review)
+    if entry.get('sdilej_searched_at'):
+        result['sdilej_searched_at'] = entry['sdilej_searched_at']
+    else:
+        result.pop('sdilej_searched_at', None)
     if other.original_language:
         result['episode'] = dict(base['episode'], original_language=other.original_language)
     for field in ('source_policy', 'subtitles', 'language_selection'):
@@ -117,10 +128,17 @@ class SourceRepairFeed:
 
     def ready_tokens(self, target_state):
         with self.lock:
-            return {identity: row['source_repair']['checksum'] for identity, row in self.entries.items()
-                    if repairable(target_state.get('episodes', {}).get(identity, {}))
-                    and target_state['episodes'][identity].get('source_repair_checksum')
-                    != row['source_repair']['checksum']}
+            ready = {}
+            for identity, row in self.entries.items():
+                record = target_state.get('episodes', {}).get(identity, {})
+                token = row['source_repair']['checksum']
+                if needs_search(row) or record.get('source_repair_checksum') == token:
+                    continue
+                if any(record.get(k) for k in ('upload', 'prepared_target', 'claim')):
+                    continue
+                if os.environ.get('SDILEJ_ONLY') == '1' or repairable(record):
+                    ready[identity] = token
+            return ready
 
     def ready(self, target_state):
         return set(self.ready_tokens(target_state))
