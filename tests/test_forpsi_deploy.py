@@ -95,6 +95,13 @@ def test_every_transfer_pass_publishes_leftover_state_before_resetting_the_clone
     assert "next_pass_in=600" in result.stdout
 
 
+def test_sdilej_worker_passes_resume_within_ten_seconds(server):
+    for lane, status in [('prepare', '0 60 0'), ('transfer', '0 60 0'), ('transfer', '1 300 0')]:
+        result, _ = server(lane, sdilej_only='1', fake_status=status)
+        assert result.returncode == 0, result.stderr
+        assert 'next_pass_in=10\n' in result.stdout
+
+
 def test_a_fixed_address_backs_off_after_three_target_login_failures(server):
     result, _ = server("transfer", passes=4, fake_status="7 120 1")
 

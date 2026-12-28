@@ -14,20 +14,21 @@ from sdilej_serialy.models import Episode
 from test_dual import setup_plan, source, stub_live
 
 
-def test_pair_serializes_and_waits_after_failure(tmp_path, monkeypatch):
+@pytest.mark.parametrize('previous', ['busy', '9999999999'])
+def test_pair_serializes_without_delay_after_success_or_failure(tmp_path, monkeypatch, previous):
     monkeypatch.setenv('SERIAL_TRANSFER_DIR', str(tmp_path))
-    now = [100]
-    monkeypatch.setattr(continuous.time, 'time', lambda: now[0])
-    monkeypatch.setattr(continuous.time, 'sleep', lambda delay: now.__setitem__(0, now[0] + delay))
+    path = tmp_path / 'video.lock'
+    path.write_text(previous)
+    monkeypatch.setattr(continuous.time, 'sleep', lambda delay: pytest.fail('Unexpected relay delay'))
     with pytest.raises(RuntimeError):
         with continuous.serial_transfer():
-            now[0] += 15
+            with path.open() as other, pytest.raises(BlockingIOError):
+                continuous.fcntl.flock(other, continuous.fcntl.LOCK_EX | continuous.fcntl.LOCK_NB)
             raise RuntimeError
-    now[0] += 2
     with continuous.serial_transfer():
-        assert now[0] == 125
+        pass
     with continuous.serial_transfer():
-        assert now[0] == 135
+        pass
 
 
 def test_old_fastshare_row_waits_for_repair(tmp_path, monkeypatch):

@@ -181,5 +181,8 @@ while true; do
     if (( passes > 0 && pass >= passes )); then
         exit 0
     fi
+    if [[ "${SDILEJ_ONLY:-}" == 1 && "$lane" != inventory ]] && (( next_pass > 10 )); then
+        next_pass=10
+    fi
     pause "$next_pass"
 done

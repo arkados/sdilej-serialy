@@ -133,7 +133,9 @@ def test_exhausted_push_never_returns_success_even_with_clean_index(monkeypatch,
     assert persister.last_pushed_at is None
 
 
-def test_source_checkpoint_retries_same_snapshot_before_returning(monkeypatch, tmp_path):
+@pytest.mark.parametrize('sdilej, delays', [('0', [15, 30]), ('1', [10, 10])])
+def test_source_checkpoint_retries_same_snapshot_before_returning(monkeypatch, tmp_path, sdilej, delays):
+    monkeypatch.setenv('SDILEJ_ONLY', sdilej)
     path = tmp_path / 'state.json'
     path.write_text('{"prepared": 1}')
     calls, sleeps = [], []
@@ -144,7 +146,7 @@ def test_source_checkpoint_retries_same_snapshot_before_returning(monkeypatch, t
     monkeypatch.setattr(git_state.time, 'sleep', sleeps.append)
     git_state.persist_source_checkpoint(persist, path)
     assert len(calls) == 3 and calls[0] == calls[1] == calls[2]
-    assert sleeps == [15, 30]
+    assert sleeps == delays
 
 
 def test_source_checkpoint_permanent_failure_remains_fatal(monkeypatch, tmp_path):

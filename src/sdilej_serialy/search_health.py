@@ -1,4 +1,5 @@
 """Distinguish an empty query from a degraded authenticated search session."""
+import os
 import time
 import math
 import threading
@@ -67,14 +68,15 @@ class SearchCircuit:
         self.retry_at = 0
         self.verified = False
         self.controls = {}
-        self.last_request_limit = None
+        self.last_request_limit = (restored or {}).get('last_request_limit')
+        self.short_wait = os.environ.get('SDILEJ_ONLY') == '1'
         self.max_failed_cycles = max_failed_cycles
         self.failed_cycles_this_run = 0
         resume = (restored or {}).get('resume_after')
         if resume:
             remaining = datetime.fromisoformat(resume).timestamp() - self.wall_clock()
             if remaining > 0:
-                self.retry_at = self.clock() + min(remaining, 900)
+                self.retry_at = self.clock() + min(remaining, 10 if self.short_wait and not self.last_request_limit else 900)
 
     def wait(self):
         waited = False
@@ -96,7 +98,8 @@ class SearchCircuit:
             if now >= self.retry_at:
                 self.failures += 1
                 self.failed_cycles_this_run += 1
-                self.retry_at = now + min(300 * 2 ** min(self.failures - 1, 2), 900)
+                delay = min(300 * 2 ** min(self.failures - 1, 2), 900)
+                self.retry_at = now + (10 if self.short_wait and not self.last_request_limit else delay)
                 self.request_gap_seconds = min(8, self.request_gap_seconds * 2)
             self.verified = False
             self.healthy_until = 0
@@ -110,6 +113,7 @@ class SearchCircuit:
             if self.clock() < self.retry_at:
                 return
             self.failures = self.retry_at = 0
+            self.last_request_limit = None
             self.failed_cycles_this_run = 0
             self.verified = True
             self.healthy_until = self.clock() + 60
@@ -223,6 +227,7 @@ class SearchHealth:
                 if count:
                     return True
                 if diagnostics['request_limit_notice_present']:
+                    self.circuit.record_request_limit(url, response.status_code)
                     # Some backends return their limit page with HTTP 200.
                     # Respect it without another control or authentication.
                     raise SdilejError('Source control reported a request limit')
