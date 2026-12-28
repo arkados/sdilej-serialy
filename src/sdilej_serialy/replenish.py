@@ -154,7 +154,7 @@ def needs_saved_review(row, record):
 def preparation_retry_minutes(reason, failures, *, repairing_source=False):
     """Keep early retries quick without polling a persistent failure hourly."""
     exponent = min(max(failures - 1, 0), 7)
-    if reason in ('source_search_unavailable', 'uploader_upgrade_pending'):
+    if reason in ('source_search_unavailable', 'uploader_upgrade_pending', 'incomplete_listing'):
         return 1
     if reason == 'episode_active_or_completed':
         return 15
@@ -1010,6 +1010,11 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
                     paused_series.add(episode.series_id)
             state['repairs' if repairing_source else 'episodes'][episode.identity] = record
             record_series_result(state['series_discovery'], episode, record, datetime.now(UTC))
+            if (os.environ.get('SDILEJ_ONLY') == '1' and not selected_ids
+                    and record.get('reason') in ('no_matches', 'incomplete_listing')):
+                paused_series.add(episode.series_id)
+                state['series_discovery'][str(episode.series_id)].setdefault(
+                    'retry_after', (datetime.now(UTC) + timedelta(minutes=1)).isoformat())
             attempted += 1
             pending_checkpoint += 1
             urgent_publication = (maintain_reserve and replacement is not None
