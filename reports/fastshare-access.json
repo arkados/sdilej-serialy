@@ -1,16 +1,12 @@
 {
-  "checked_at": "2026-12-28T06:32:15.540619+00:00",
-  "run_id": "forpsi-e0e1d6d67ee845bca637a59479e1d144-94",
+  "checked_at": "2026-12-28T06:37:37.363563+00:00",
+  "run_id": "forpsi-e0e1d6d67ee845bca637a59479e1d144-95",
   "source": "fastshare",
   "status": "check_failed",
   "error": {
-    "type": "FastShareLoginRejected",
+    "type": "HTTPError",
+    "http_status": 403,
     "frames": [
-      {
-        "file": "source_access.py",
-        "function": "verified_fastshare",
-        "line": 105
-      },
       {
         "file": "source_access.py",
         "function": "<lambda>",
@@ -19,9 +15,27 @@
       {
         "file": "fastshare_source.py",
         "function": "login_with_retry",
-        "line": 194
+        "line": 230
+      },
+      {
+        "file": "fastshare_source.py",
+        "function": "_login",
+        "line": 252
+      },
+      {
+        "file": "fastshare.py",
+        "function": "login",
+        "line": 107
+      },
+      {
+        "file": "models.py",
+        "function": "raise_for_status",
+        "line": 1167
       }
-    ]
+    ],
+    "request_method": "GET",
+    "cloudflare_ray_present": true,
+    "cloudflare_challenge": false
   },
   "available": false
 }
