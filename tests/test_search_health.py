@@ -60,6 +60,18 @@ def test_control_diagnostics_show_real_results_and_explicit_request_limit_notice
     assert second['cache_age_seconds'] is None and 'private-header' not in str(second)
 
 
+def test_short_wait_for_internal_search_failures_only(monkeypatch):
+    monkeypatch.setenv('SDILEJ_ONLY', '1')
+    now = [0]
+    circuit = SearchCircuit(clock=lambda: now[0])
+    for _ in range(3):
+        assert circuit.failure() == 10
+        now[0] += 10
+    circuit.record_request_limit(QUERY_URL, 429)
+    assert circuit.failure() == 900
+    assert SearchCircuit(restored=circuit.snapshot()).snapshot()['retry_seconds'] > 10
+
+
 def test_large_monotonic_timestamp_does_not_add_a_phantom_retry_second():
     circuit = SearchCircuit(clock=lambda: 2 ** 22 - 1e-9)
     assert circuit.failure() == 300

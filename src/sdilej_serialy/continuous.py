@@ -75,23 +75,9 @@ def serial_transfer():
     if not directory:
         yield
         return
-    with (Path(directory) / 'video.lock').open('a+') as guard:
+    with (Path(directory) / 'video.lock').open('a') as guard:
         fcntl.flock(guard, fcntl.LOCK_EX)
-        guard.seek(0)
-        previous = guard.read().strip()
-        # A killed worker leaves "busy"; allow a full quiet window on recovery.
-        delay = 10 if previous == 'busy' else float(previous or 0) - time.time()
-        if delay > 0:
-            time.sleep(delay)
-        guard.truncate(0)
-        guard.write('busy')
-        guard.flush()
-        try:
-            yield
-        finally:
-            guard.truncate(0)
-            guard.write(str(time.time() + 10))
-            guard.flush()
+        yield
 
 
 def upload_continuously(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import threading
 import time
@@ -22,7 +23,7 @@ def persist_source_checkpoint(persister, path):
             if attempt == 2:
                 raise
             print(f'source_checkpoint_retry={attempt + 1}', flush=True)
-            time.sleep(15 * (attempt + 1))
+            time.sleep(10 if os.environ.get('SDILEJ_ONLY') == '1' else 15 * (attempt + 1))
 
 
 class GitCheckpointPersister:
@@ -31,7 +32,8 @@ class GitCheckpointPersister:
         self.root = root
         self.extra_paths = extra_paths
         self.lock = threading.RLock()
-        self.min_interval_seconds = min_interval_seconds
+        self.min_interval_seconds = (min(10, min_interval_seconds)
+                                     if os.environ.get('SDILEJ_ONLY') == '1' else min_interval_seconds)
         self.last_pushed_at = None
         self.command_timeout_seconds = command_timeout_seconds
         self.checkpoint_timeout_seconds = checkpoint_timeout_seconds

@@ -235,7 +235,7 @@ class LiveReserve:
         with self.lock:
             if self.dispatched[alias] >= self.limit:
                 return None
-            if time.monotonic() - self.last_read >= 15:
+            if time.monotonic() - self.last_read >= (10 if os.environ.get('SDILEJ_ONLY') == '1' else 15):
                 path = directory_for(self.root, self.generation) / 'additions.jsonl'
                 relative = str(path.relative_to(self.root))
                 payload = (self.persister.read_remote_file(relative, missing_ok=True) if self.persister
@@ -539,6 +539,7 @@ def _run(root, generation, mode, limit_per_account=25, persist=False, idle_refil
                     recover_target_errors=True, transient_pause=transient_pause,
                     claim_deadline=claim_deadline,
                     **({'refill_rows': lambda: reserve.take(alias), 'idle_refill_seconds': idle_refill_seconds,
+                         'refill_interval_seconds': 10 if os.environ.get('SDILEJ_ONLY') == '1' else 15,
                         'keep_waiting': lambda: state.other_account_active(alias)}
                        if mode == 'full' else {}))
             except SourceUnavailable as error:
