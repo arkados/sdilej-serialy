@@ -31,6 +31,15 @@ def discover(episode):
     return replace(candidate, title=f'{episode.series_title} {episode.code}')
 
 
+def test_dedicated_discovery_follows_queue_owner(tmp_path, monkeypatch):
+    setup(tmp_path, monkeypatch)
+    calls = []
+    providers = {a: SimpleNamespace(discover=lambda ep, owner=a: calls.append((owner, ep.number))
+                                     or discover(ep)) for a in ('a', 'b')}
+    replenish.prepare(tmp_path, 'test', providers['a'], account_providers=providers, runtime_minutes=0)
+    assert calls == [('a', 5), ('b', 6)]
+
+
 def test_preparation_appends_unique_owned_rows_preserving_frozen_queue_and_history(tmp_path, monkeypatch):
     directory, plan, rows = setup(tmp_path, monkeypatch)
     snapshot = {name: (directory / name).read_bytes() for name in ('manifest.jsonl', 'plan.json', 'state.json')}

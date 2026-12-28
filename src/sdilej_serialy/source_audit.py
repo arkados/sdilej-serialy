@@ -135,7 +135,7 @@ def due(row, record, now):
 
 
 def audit(root, provider, *, identities=None, limit=20, runtime_minutes=0, persist=False,
-          generation=None, force=False):
+          generation=None, force=False, secondary=None):
     if limit < 1 or not 0 <= runtime_minutes <= 300:
         raise ValueError('Invalid audit limit or runtime')
     directory = root / 'audit/low-resolution'
@@ -149,9 +149,17 @@ def audit(root, provider, *, identities=None, limit=20, runtime_minutes=0, persi
     if selected_ids - manifest.identities():
         raise ValueError('Requested audit identity is not in saved sources')
     queue_order = {}
+    owners = {}
     if generation:
         from .dual import directory_for
-        queue_order = {r['identity']: r['queue_rank'] for r in load_jsonl(directory_for(root, generation) / 'manifest.jsonl')}
+        directory_for_generation = directory_for(root, generation)
+        for name in ('manifest.jsonl', 'additions.jsonl'):
+            path = directory_for_generation / name
+            if name == 'additions.jsonl' and (secondary is None or not path.exists()):
+                continue
+            for item in load_jsonl(path):
+                queue_order[item['identity']] = item['queue_rank']
+                owners[item['identity']] = item.get('target_account')
     now = datetime.now(UTC)
     rows = [r for r in manifest.rows.values() if low_resolution(r)
             and (not selected_ids or r['identity'] in selected_ids)
@@ -171,7 +179,8 @@ def audit(root, provider, *, identities=None, limit=20, runtime_minutes=0, persi
         record = dict(policy=AUDIT_POLICY, fingerprint=fingerprint(row), before=row['selected'], at=now_iso())
         improvement = None
         try:
-            candidate = provider.discover(Episode.from_dict(row['episode']))
+            worker = secondary if secondary is not None and owners.get(identity) == 'b' else provider
+            candidate = worker.discover(Episode.from_dict(row['episode']))
             if candidate is None:
                 # None also means an unresolved candidate or a timeout, not
                 # evidence that a lower-resolution source is the best available.
@@ -245,13 +254,20 @@ def main():
         provider = AuditProvider.authenticated(os.environ['SDILEJ_EMAIL'], os.environ['SDILEJ_PASSWORD'],
             discovery_timeout_seconds=900, cache=SourceCache(root / 'state/source-evidence-cache.json'),
             request_gate=RequestGate())
+        secondary = None
         try:
+            if os.environ.get('SDILEJ_ONLY') == '1':
+                secondary = AuditProvider.authenticated(os.environ['SDILEJ_B_EMAIL'], os.environ['SDILEJ_B_PASSWORD'],
+                    detector=provider.detector, discovery_timeout_seconds=900, cache=provider.cache,
+                    request_gate=provider.request_gate)
             result = audit(root, provider, identities=args.identity, limit=args.limit,
                            runtime_minutes=args.runtime_minutes, persist=args.persist_git_state,
-                           generation=args.generation, force=args.force)
+                           generation=args.generation, force=args.force, secondary=secondary)
             print(json.dumps(result))
         finally:
             provider.session.close()
+            if secondary is not None:
+                secondary.session.close()
 
 
 if __name__ == '__main__':

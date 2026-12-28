@@ -28,7 +28,7 @@ from .quality import (NON_CZECH_POLICIES, SUBTITLE_POLICIES, QUALITY_POLICY, qua
                       subtitle_request, subtitled_eligible, upload_eligible,
                       SLOVAK_POLICY, slovak_eligible, audio_policy_fields, any_language_eligible, ANY_LANGUAGE_POLICY)
 from .subtitle_policy import discover_subtitled
-from .source_access import verified_fastshare, verified_source
+from .source_access import check, verified_fastshare, verified_source
 from .fastshare_source import (FASTSHARE, SDILEJ, FastShareEpisodeProvider, configured_source,
                                login_with_retry as fastshare_login, preparation_path)
 from .fastshare_source import credentials as fastshare_credentials
@@ -526,7 +526,9 @@ def inspect_preparation(provider, task):
 
 def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persist=False, identities=None,
             workers=1, checkpoint_batch=1, checkpoint_seconds=60, maintain_reserve=False,
-            low_water=LOW_WATER, target_stock=TARGET_STOCK, source=SDILEJ):
+            low_water=LOW_WATER, target_stock=TARGET_STOCK, source=SDILEJ, account_providers=None):
+    if account_providers and (workers != 1 or source != SDILEJ):
+        raise ValueError('Dedicated discovery requires one Sdilej worker')
     if (limit < 1 or not 0 <= runtime_minutes <= 110 or not 1 <= workers <= 4
             or not 1 <= checkpoint_batch <= 20 or not 1 <= checkpoint_seconds <= 60
             or not 0 < low_water <= target_stock):
@@ -880,7 +882,16 @@ def prepare(root, generation, provider, *, limit=500, runtime_minutes=110, persi
         health = getattr(provider, 'search_health', None)
         return bool(health and health.circuit.restart_required())
 
-    results = inspected_results(tasks(), provider, inspect_preparation, workers=workers,
+    owners = {r['identity']: r['target_account'] for r in queue} if account_providers else {}
+
+    def inspect(worker, task):
+        if account_providers:
+            # With one worker, queue length changes only after successful publication.
+            identity = Episode.from_dict(task[0]).identity
+            worker = account_providers[owners.get(identity, ACCOUNTS[len(queue) % 2])]
+        return inspect_preparation(worker, task)
+
+    results = inspected_results(tasks(), provider, inspect, workers=workers,
                                 limit=limit, deadline=deadline, tick=tick, stop=source_restart_required)
     try:
         for task, (record, replacement, fatal_error) in results:
@@ -1081,6 +1092,23 @@ def main():
                 discovery_timeout_seconds=900, cache=SourceCache(root / 'state/source-evidence-cache.json'),
                 request_gate=RequestGate(pace=circuit.request_gap), search_circuit=circuit,
                 czech_subtitle_fallback=True)
+            if os.environ.get('SDILEJ_ONLY') == '1':
+                if os.environ['SDILEJ_A_EMAIL'] != os.environ['SDILEJ_EMAIL']:
+                    raise ValueError('The primary discovery session must belong to A')
+
+                def connect_b():
+                    return source_login_with_retry(login, os.environ['SDILEJ_B_EMAIL'],
+                                                   os.environ['SDILEJ_B_PASSWORD'])
+
+                with connect_b() as second:
+                    if check(second) != 'active':
+                        raise RuntimeError('Second Sdilej account has no confirmed subscription')
+                    other = AuditProvider(second, session_factory=connect_b, detector=provider.detector,
+                        discovery_timeout_seconds=900, cache=provider.cache, request_gate=provider.request_gate,
+                        search_circuit=circuit, czech_subtitle_fallback=True)
+                    print(json.dumps(prepare(root, args.generation, provider,
+                        account_providers={'a': provider, 'b': other}, **options)))
+                return
             print(json.dumps(prepare(root, args.generation, provider, limit=args.limit,
                                     runtime_minutes=args.runtime_minutes, persist=args.persist_git_state,
                                     identities=args.identity, workers=args.workers,

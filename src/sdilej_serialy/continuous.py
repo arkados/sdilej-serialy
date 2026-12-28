@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import concurrent.futures
 import collections
+import fcntl
 import math
+import os
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
 import threading
 import time
 import uuid
@@ -61,6 +65,32 @@ def target_confirmed(session, video_id: str, display_name: str) -> bool:
     # Callers use this after a completed relay without a gateway receipt.
     return (prehrajto.uploaded_video_count(session) is not None
             and existing_episode(session, display_name, video_id) == str(video_id))
+
+
+@contextmanager
+def serial_transfer():
+    """Keep both accounts behind a single gate until the relay has finished."""
+    directory = os.environ.get('SERIAL_TRANSFER_DIR')
+    if not directory:
+        yield
+        return
+    with (Path(directory) / 'video.lock').open('a+') as guard:
+        fcntl.flock(guard, fcntl.LOCK_EX)
+        guard.seek(0)
+        previous = guard.read().strip()
+        # A killed worker leaves "busy"; allow a full quiet window on recovery.
+        delay = 10 if previous == 'busy' else float(previous or 0) - time.time()
+        if delay > 0:
+            time.sleep(delay)
+        guard.truncate(0)
+        guard.write('busy')
+        guard.flush()
+        try:
+            yield
+        finally:
+            guard.truncate(0)
+            guard.write(str(time.time() + 10))
+            guard.flush()
 
 
 def upload_continuously(
@@ -238,6 +268,7 @@ def upload_continuously(
                     return completed
                 upload_request = None
                 source_request = None
+                transfer = ExitStack()
                 try:
                     if not upload_eligible(row):
                         print(f"upload_deferred=quality_review identity={row['identity']}", flush=True)
@@ -294,6 +325,12 @@ def upload_continuously(
                             state.save()
                         continue
                     kind = source_kind(candidate)
+                    if kind == FASTSHARE and os.environ.get('SDILEJ_ONLY') == '1':
+                        # Keep the frozen queue intact until a validated replacement arrives.
+                        with state._lock:
+                            state.row(episode).pop('claim', None)
+                            state.save()
+                        continue
                     if kind not in providers:
                         # Checking an existing target receipt or waiting for refill
                         # does not require opening a source session.
@@ -308,6 +345,13 @@ def upload_continuously(
                                   f"error={source_login_errors[(index, kind)]}", flush=True)
                             continue
                     provider = providers[kind]
+                    transfer.enter_context(serial_transfer())
+                    if admission_closed() or (stop_event and stop_event.is_set()) or (
+                            transient_pause and transient_pause.is_set()):
+                        with state._lock:
+                            state.row(episode).pop('claim', None)
+                            state.save()
+                        continue
                     if select_source:
                         with state._lock:
                             if row.get('source_repair'):
@@ -404,6 +448,7 @@ def upload_continuously(
                                else 'target_deferred' if target_deferred else 'upload_failed')
                     print(f"{outcome} identity={row.get('identity')} error={error_evidence(error)}", flush=True)
                 finally:
+                    transfer.close()
                     with queue_condition:
                         in_flight -= 1
                         queue_condition.notify_all()
