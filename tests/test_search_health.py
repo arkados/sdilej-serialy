@@ -204,6 +204,24 @@ class Session:
         self.closed = True
 
 
+@pytest.mark.parametrize('notice', ['', 'Nic nenašli'])
+def test_empty_series_does_not_pause_other_series(monkeypatch, notice):
+    from sdilej_serialy.episodes import IncompleteListing
+    monkeypatch.setenv('SDILEJ_ONLY', '1')
+    session = Session(lambda url: '<h1>Series</h1>' + notice if url == QUERY_URL else POSITIVE)
+    circuit = SearchCircuit()
+    provider = EpisodeSourceProvider(session, detector=object(), request_gap_seconds=0,
+        session_factory=lambda: pytest.fail('Unexpected login'), search_circuit=circuit)
+    if notice:
+        assert not provider._search_page(QUERY_URL, 'Series')['candidates']
+    else:
+        with pytest.raises(IncompleteListing):
+            provider._search_page(QUERY_URL, 'Series')
+    assert provider._search_page(FALLBACK_URL, 'Doktor Martin')['candidates']
+    assert session.calls == [QUERY_URL, FALLBACK_URL]
+    assert circuit.snapshot()['retry_seconds'] == 0
+
+
 def test_empty_old_session_is_renewed_and_original_query_replayed_without_cached_control():
     old, fresh = Session(lambda _: EMPTY), Session(lambda _: POSITIVE)
     p = AuditProvider(old, detector=object(), request_gap_seconds=0, session_factory=lambda: fresh)

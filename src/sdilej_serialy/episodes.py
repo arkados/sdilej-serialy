@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import json
 import hashlib
@@ -39,6 +40,10 @@ from .auth import source_login_with_retry
 from .source_cache import media_key, stable_url, search_url
 from .audio_pipeline import PipelinedLanguageDetector
 from .search_health import SearchHealth, SearchUnavailable, request_limit_notice
+
+
+class IncompleteListing(SdilejError):
+    """The search sent its heading but neither files nor an empty-result notice."""
 
 
 # Underscores are filename separators, not letters adjoining an episode code.
@@ -504,6 +509,14 @@ class EpisodeSourceProvider:
                     parsed_candidates=len(rows), heading_matches_query=bool(soup.h1
                         and normalize(soup.h1.get_text(' ', strip=True)) == normalize(query))))
                 self.last_search_evidence = trace[-12:]
+                if (not rows and os.environ.get('SDILEJ_ONLY') == '1'
+                        and trace[-1]['status'] == 200 and trace[-1]['heading_matches_query']
+                        and urlsplit(getattr(response, 'url', url)).netloc == urlsplit(BASE_URL).netloc
+                        and not soup.select_one('input[type="password"]')):
+                    # A partial page is inconclusive, never proof of missing audio.
+                    if 'nic nenašli' not in soup.get_text(' ', strip=True).casefold() or trace[-1]['boxes']:
+                        raise IncompleteListing('Incomplete search results for this series')
+                    return dict(candidates=[], next=next_url)
                 if not rows and self.search_health is not None and self.search_health.verify_empty(self) and not renewed:
                     renewed = True
                     continue
@@ -659,6 +672,9 @@ class EpisodeSourceProvider:
                     self._fresh_search = previous
                 if candidates:
                     break
+            except IncompleteListing:
+                self.last_outcome = 'incomplete_listing'
+                return None
             except SearchUnavailable:
                 self.last_outcome = 'source_search_unavailable'
                 candidates = None
