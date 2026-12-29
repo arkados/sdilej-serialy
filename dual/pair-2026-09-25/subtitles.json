@@ -2707,12 +2707,34 @@
       "identity": "2635:1:2",
       "account": "a",
       "target_video_id": "31266906",
-      "status": "existing_czech_requires_review",
+      "status": "deferred",
       "processing_guard_revision": 1,
       "listing_page": 556,
       "detail_url": "https://prehraj.to/posuci-s01e02-polamat-a-opravit-1080p-cz-titulky-titulky-cekaji-mkv/9c1e4caf9e847044",
-      "checked_at": "2026-12-29T09:41:50.219475+00:00",
-      "retry_after": "2026-12-29T09:56:50.219492+00:00"
+      "checked_at": "2026-12-29T14:20:40.002605+00:00",
+      "retry_after": "2026-12-29T14:35:40.002621+00:00",
+      "listing_search_offset": 4,
+      "error": {
+        "type": "TargetUnavailable",
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 256
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 248
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 98
+          }
+        ]
+      },
+      "reason": "owned_target_not_found_in_bounded_listing"
     },
     "31277030": {
       "identity": "8198:1:2",
@@ -4967,5 +4989,5 @@
       "retry_after": "2026-12-29T10:07:42.344351+00:00"
     }
   },
-  "updated_at": "2026-12-29T14:20:20.931165+00:00"
+  "updated_at": "2026-12-29T14:20:40.002630+00:00"
 }
