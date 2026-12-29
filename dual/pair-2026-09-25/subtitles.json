@@ -2998,11 +2998,12 @@
       "processing_guard_revision": 1,
       "listing_page": 52,
       "detail_url": "https://prehraj.to/pokuseni-s01e04-nebezpecne-znamosti-1080p-cz-titulky-titulky-cekaji-mkv/ee4d3e660b10db48",
-      "checked_at": "2026-12-29T14:21:23.151881+00:00",
-      "retry_after": "2026-12-29T14:36:23.151895+00:00",
+      "checked_at": "2026-12-29T23:26:00.666374+00:00",
+      "retry_after": "2026-12-29T23:41:00.666389+00:00",
       "listing_search_offset": 208,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -3017,7 +3018,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4978,5 +4989,5 @@
       "retry_after": "2026-12-29T10:07:42.344351+00:00"
     }
   },
-  "updated_at": "2026-12-29T23:24:32.903843+00:00"
+  "updated_at": "2026-12-29T23:26:00.666398+00:00"
 }
