@@ -1018,11 +1018,12 @@
       "processing_guard_revision": 1,
       "listing_page": 141,
       "detail_url": "https://prehraj.to/zlomove-okamziky-atomova-bomba-a-studena-valka-s01e04-zed-1080p-cz-titulky-titulky-cekaji-mkv/e12efa0dcd930acc",
-      "checked_at": "2026-12-29T14:13:13.385099+00:00",
-      "retry_after": "2026-12-29T14:28:13.385115+00:00",
+      "checked_at": "2026-12-29T16:37:40.877253+00:00",
+      "retry_after": "2026-12-29T16:52:40.877267+00:00",
       "listing_search_offset": 276,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -1037,7 +1038,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5033,5 +5044,5 @@
       "retry_after": "2026-12-29T10:07:42.344351+00:00"
     }
   },
-  "updated_at": "2026-12-29T16:35:59.406783+00:00"
+  "updated_at": "2026-12-29T16:37:40.877276+00:00"
 }
