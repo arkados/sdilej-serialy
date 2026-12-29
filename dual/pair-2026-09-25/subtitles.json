@@ -1106,11 +1106,12 @@
       "processing_guard_revision": 1,
       "listing_page": 482,
       "detail_url": "https://prehraj.to/constantine-s01e13-13-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/5e01331b6f29698a",
-      "checked_at": "2026-12-29T14:14:07.852721+00:00",
-      "retry_after": "2026-12-29T14:29:07.852735+00:00",
+      "checked_at": "2026-12-29T16:41:14.782699+00:00",
+      "retry_after": "2026-12-29T16:56:14.782715+00:00",
       "listing_search_offset": 60,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -1125,7 +1126,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5055,5 +5066,5 @@
       "retry_after": "2026-12-29T10:07:42.344351+00:00"
     }
   },
-  "updated_at": "2026-12-29T16:39:29.785428+00:00"
+  "updated_at": "2026-12-29T16:41:14.782726+00:00"
 }
