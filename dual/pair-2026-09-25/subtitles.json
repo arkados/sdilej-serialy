@@ -8,12 +8,13 @@
       "target_video_id": "30460648",
       "status": "deferred",
       "detail_url": "https://prehraj.to/kral-tulsy-s04e01-1-epizoda-4k-cz-titulky-titulky-cekaji-mkv/fddbc8b73e44e72f",
-      "checked_at": "2026-12-29T09:30:08.918231+00:00",
-      "retry_after": "2026-12-29T09:45:08.918250+00:00",
+      "checked_at": "2026-12-29T11:47:50.250051+00:00",
+      "retry_after": "2026-12-29T12:02:50.250082+00:00",
       "processing_guard_revision": 1,
       "listing_page": 739,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -28,7 +29,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4890,5 +4901,5 @@
       "retry_after": "2026-12-29T10:07:42.344351+00:00"
     }
   },
-  "updated_at": "2026-12-29T09:53:24.634313+00:00"
+  "updated_at": "2026-12-29T11:47:50.250097+00:00"
 }
