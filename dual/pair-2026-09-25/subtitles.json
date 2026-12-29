@@ -3246,13 +3246,14 @@
       "target_video_id": "31361116",
       "status": "deferred",
       "processing_guard_revision": 1,
-      "checked_at": "2026-12-29T14:21:44.355615+00:00",
-      "retry_after": "2026-12-29T14:36:44.355630+00:00",
+      "checked_at": "2026-12-29T23:27:40.153454+00:00",
+      "retry_after": "2026-12-29T23:42:40.153469+00:00",
       "listing_page": 348,
       "detail_url": "https://prehraj.to/diky-dalsi-s01e04-minulost-vs-budoucnost-1080p-cz-titulky-titulky-cekaji-mkv/5b950c4fb4e8f496",
       "listing_search_offset": 40,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -3267,7 +3268,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4989,5 +5000,5 @@
       "retry_after": "2026-12-29T10:07:42.344351+00:00"
     }
   },
-  "updated_at": "2026-12-29T23:26:00.666398+00:00"
+  "updated_at": "2026-12-29T23:27:40.153479+00:00"
 }
