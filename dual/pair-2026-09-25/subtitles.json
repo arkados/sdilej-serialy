@@ -3318,11 +3318,12 @@
       "processing_guard_revision": 1,
       "listing_page": 343,
       "detail_url": "https://prehraj.to/diky-dalsi-s01e08-svatba-1080p-cz-titulky-titulky-cekaji-mkv/6018f3b9a853c9e3",
-      "checked_at": "2026-12-29T14:22:05.933109+00:00",
-      "retry_after": "2026-12-29T14:37:05.933125+00:00",
+      "checked_at": "2026-12-29T23:29:19.409922+00:00",
+      "retry_after": "2026-12-29T23:44:19.409937+00:00",
       "listing_search_offset": 36,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -3337,7 +3338,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5000,5 +5011,5 @@
       "retry_after": "2026-12-29T10:07:42.344351+00:00"
     }
   },
-  "updated_at": "2026-12-29T23:27:40.153479+00:00"
+  "updated_at": "2026-12-29T23:29:19.409950+00:00"
 }
