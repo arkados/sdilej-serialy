@@ -2395,8 +2395,8 @@
       "processing_guard_revision": 1,
       "listing_page": 416,
       "detail_url": "https://prehraj.to/nejzazsi-hranice-s01e08-l-air-perdu-1080p-cz-titulky-titulky-cekaji-mp4/d6deda3f9204451f",
-      "checked_at": "2026-12-30T06:27:26.901266+00:00",
-      "retry_after": "2026-12-30T06:42:26.901282+00:00",
+      "checked_at": "2026-12-30T08:50:14.016136+00:00",
+      "retry_after": "2026-12-30T09:05:14.016152+00:00",
       "intent": {
         "filename": "episode-31219537-cs-22a2dbb6626dba6c.srt",
         "sha256": "22a2dbb6626dba6c3ab04cf43c830c66ec735f9a4f6054a1fa4b69028364cd73",
@@ -2405,7 +2405,8 @@
       },
       "listing_search_offset": 60,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -2420,7 +2421,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5044,5 +5055,5 @@
       "retry_after": "2026-12-30T04:37:10.395627+00:00"
     }
   },
-  "updated_at": "2026-12-30T08:48:34.237494+00:00"
+  "updated_at": "2026-12-30T08:50:14.016161+00:00"
 }
