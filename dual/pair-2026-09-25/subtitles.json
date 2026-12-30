@@ -2458,11 +2458,12 @@
       "processing_guard_revision": 1,
       "listing_page": 416,
       "detail_url": "https://prehraj.to/nejzazsi-hranice-s01e02-wind-of-change-4k-cz-titulky-titulky-cekaji-mkv/a71ff7fff3ed3d8b",
-      "checked_at": "2026-12-30T06:27:48.244372+00:00",
-      "retry_after": "2026-12-30T06:42:48.244386+00:00",
+      "checked_at": "2026-12-30T08:51:53.559220+00:00",
+      "retry_after": "2026-12-30T09:06:53.559237+00:00",
       "listing_search_offset": 60,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -2477,7 +2478,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5055,5 +5066,5 @@
       "retry_after": "2026-12-30T04:37:10.395627+00:00"
     }
   },
-  "updated_at": "2026-12-30T08:50:14.016161+00:00"
+  "updated_at": "2026-12-30T08:51:53.559247+00:00"
 }
