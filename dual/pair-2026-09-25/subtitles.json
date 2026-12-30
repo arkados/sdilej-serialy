@@ -633,10 +633,11 @@
       "processing_guard_revision": 1,
       "listing_page": 680,
       "detail_url": "https://prehraj.to/constantine-s01e06-6-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/e5afd995b2c128fe",
-      "checked_at": "2026-12-30T13:10:25.725686+00:00",
-      "retry_after": "2026-12-30T13:25:25.725703+00:00",
+      "checked_at": "2026-12-30T15:31:05.141400+00:00",
+      "retry_after": "2026-12-30T15:46:05.141422+00:00",
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -651,7 +652,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5110,5 +5121,5 @@
       "retry_after": "2026-12-30T04:37:10.395627+00:00"
     }
   },
-  "updated_at": "2026-12-30T15:29:23.074877+00:00"
+  "updated_at": "2026-12-30T15:31:05.141434+00:00"
 }
