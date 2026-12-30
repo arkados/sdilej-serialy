@@ -4952,13 +4952,14 @@
       "target_video_id": "31198202",
       "status": "deferred",
       "processing_guard_revision": 1,
-      "checked_at": "2026-12-30T06:26:23.056397+00:00",
-      "retry_after": "2026-12-30T06:41:23.056412+00:00",
+      "checked_at": "2026-12-30T08:44:50.555394+00:00",
+      "retry_after": "2026-12-30T08:59:50.555408+00:00",
       "listing_page": 607,
       "detail_url": "https://prehraj.to/anonym-s01e01-1-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/3c0b47797886142a",
       "listing_search_offset": 20,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -4973,7 +4974,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5011,5 +5022,5 @@
       "retry_after": "2026-12-30T04:37:10.395627+00:00"
     }
   },
-  "updated_at": "2026-12-30T08:43:09.831780+00:00"
+  "updated_at": "2026-12-30T08:44:50.555418+00:00"
 }
