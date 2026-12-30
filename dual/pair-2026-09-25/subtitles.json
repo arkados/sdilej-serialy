@@ -1777,11 +1777,12 @@
       "processing_guard_revision": 1,
       "listing_page": 74,
       "detail_url": "https://prehraj.to/dark-winds-s03e07-7-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/20f31e404e09b7d7",
-      "checked_at": "2026-12-30T06:25:40.871994+00:00",
-      "retry_after": "2026-12-30T06:40:40.872021+00:00",
+      "checked_at": "2026-12-30T08:41:24.532748+00:00",
+      "retry_after": "2026-12-30T08:56:24.532769+00:00",
       "listing_search_offset": 284,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -1796,7 +1797,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4989,5 +5000,5 @@
       "retry_after": "2026-12-30T04:37:10.395627+00:00"
     }
   },
-  "updated_at": "2026-12-30T08:39:44.660194+00:00"
+  "updated_at": "2026-12-30T08:41:24.532785+00:00"
 }
