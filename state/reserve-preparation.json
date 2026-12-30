@@ -1155894,52 +1155894,17 @@
       "retry_after": "2026-11-10T04:53:47.368887+00:00"
     },
     "2019:1:5": {
-      "at": "2026-11-08T01:33:27.164759+00:00",
+      "at": "2026-12-30T21:41:17.354528+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
       "reason": "no_matches",
-      "elapsed_seconds": 18.1,
-      "search_evidence": [
-        {
-          "path": "/x-company-s01e05/s/-6",
-          "status": 200,
-          "response_bytes": 201924,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/x-company/s/-6",
-          "status": 200,
-          "response_bytes": 249108,
-          "boxes": 45,
-          "parsed_candidates": 44,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/x-company-s01e05/s/-6",
-          "status": 200,
-          "response_bytes": 201976,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/x-company/s/-6",
-          "status": 200,
-          "response_bytes": 249119,
-          "boxes": 45,
-          "parsed_candidates": 44,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 2,
-      "retry_after": "2026-11-09T01:33:45.260951+00:00"
+      "elapsed_seconds": 32.01,
+      "consecutive_failures": 3,
+      "retry_after": "2026-12-31T21:41:49.363959+00:00"
     },
     "37:1:10": {
       "at": "2026-11-07T00:01:39.068797+00:00",
@@ -1422846,17 +1422811,19 @@
       "queue_rank": 57846
     },
     "1720:5:18": {
-      "at": "2026-12-29T17:55:57.084452+00:00",
-      "status": "deferred",
+      "at": "2026-12-30T21:41:49.364289+00:00",
+      "status": "prepared",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
       "matcher_revision": 2,
-      "reason": "incomplete_listing",
-      "elapsed_seconds": 8.01,
-      "consecutive_failures": 1,
-      "retry_after": "2026-12-29T17:57:05.099072+00:00"
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9638756513595581,
+      "observed_source_id": "35016222",
+      "elapsed_seconds": 75.36,
+      "source_id": "35016222",
+      "queue_rank": 57910
     },
     "236:1:5": {
       "at": "2026-12-29T17:56:05.099336+00:00",
@@ -1426054,9 +1426021,22 @@
       "elapsed_seconds": 97.49,
       "source_id": "35335089",
       "queue_rank": 57909
+    },
+    "2095:2:1": {
+      "at": "2026-12-30T21:40:53.154298+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
+      "reason": "no_matches",
+      "elapsed_seconds": 24.2,
+      "consecutive_failures": 1,
+      "retry_after": "2026-12-31T21:41:17.354271+00:00"
     }
   },
-  "updated_at": "2026-12-30T21:40:17.605079+00:00",
+  "updated_at": "2026-12-30T21:43:09.239275+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1434911,7 +1434891,7 @@
     },
     "1720": {
       "misses": [],
-      "updated_at": "2026-12-30T21:26:48.075839+00:00"
+      "updated_at": "2026-12-30T21:43:04.727958+00:00"
     },
     "563": {
       "misses": [],
@@ -1443145,9 +1443125,11 @@
     "2019": {
       "misses": [
         "2019:3:1",
-        "2019:3:2"
+        "2019:3:2",
+        "2019:1:5"
       ],
-      "updated_at": "2026-11-29T03:16:05.955533+00:00"
+      "updated_at": "2026-12-30T21:41:49.363985+00:00",
+      "retry_after": "2026-12-31T01:41:49.363985+00:00"
     },
     "2781": {
       "misses": [
@@ -1450840,10 +1450822,10 @@
     },
     "2095": {
       "misses": [
-        "2095:1:25"
+        "2095:2:1"
       ],
-      "updated_at": "2026-12-30T07:49:29.130487+00:00",
-      "retry_after": "2026-12-30T07:50:29.130506+00:00"
+      "updated_at": "2026-12-30T21:41:17.354297+00:00",
+      "retry_after": "2026-12-30T21:42:17.354315+00:00"
     },
     "3859": {
       "misses": [
@@ -1451782,12 +1451764,12 @@
     }
   },
   "discovery_progress": {
-    "last_series": 9737,
+    "last_series": 2019,
     "last_series_order": [
       false,
       -7.7,
-      -4492,
-      9737
+      -3581,
+      2019
     ]
   },
   "czech_fallback_revision": 1
