@@ -3985,10 +3985,11 @@
         "before_ids": [],
         "created_at": "2026-11-27T13:08:54.253613+00:00"
       },
-      "checked_at": "2026-12-31T05:28:38.196055+00:00",
-      "retry_after": "2026-12-31T05:43:38.196070+00:00",
+      "checked_at": "2026-12-31T10:05:47.032919+00:00",
+      "retry_after": "2026-12-31T10:20:47.032936+00:00",
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -4003,7 +4004,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4989,5 +5000,5 @@
       "retry_after": "2026-12-31T05:46:51.547055+00:00"
     }
   },
-  "updated_at": "2026-12-31T10:04:05.829941+00:00"
+  "updated_at": "2026-12-31T10:05:47.032946+00:00"
 }
