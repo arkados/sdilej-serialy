@@ -1755,11 +1755,12 @@
       "processing_guard_revision": 1,
       "listing_page": 74,
       "detail_url": "https://prehraj.to/dark-winds-s03e03-3-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/175e25649aeb7f24",
-      "checked_at": "2026-12-30T13:18:08.114644+00:00",
-      "retry_after": "2026-12-30T13:33:08.114660+00:00",
+      "checked_at": "2026-12-31T00:42:42.812298+00:00",
+      "retry_after": "2026-12-31T00:57:42.812316+00:00",
       "listing_search_offset": 288,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -1774,7 +1775,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5033,5 +5044,5 @@
       "retry_after": "2026-12-30T04:37:10.395627+00:00"
     }
   },
-  "updated_at": "2026-12-31T00:41:03.783655+00:00"
+  "updated_at": "2026-12-31T00:42:42.812327+00:00"
 }
