@@ -2293,8 +2293,8 @@
       "processing_guard_revision": 1,
       "listing_page": 616,
       "detail_url": "https://prehraj.to/huste-mraky-vzestup-a-pad-firmy-juul-s01e01-jiskra-1080p-cz-titulky-titulky-cekaji-mp4/9a163cc4182aae70",
-      "checked_at": "2026-12-31T12:17:23.506597+00:00",
-      "retry_after": "2026-12-31T12:32:23.506612+00:00",
+      "checked_at": "2026-12-31T19:19:48.544476+00:00",
+      "retry_after": "2026-12-31T19:34:48.544493+00:00",
       "intent": {
         "filename": "episode-31213271-cs-688f5c3af5f89a3e.srt",
         "sha256": "688f5c3af5f89a3e00cf010c8b6a1554eed013dead166ee25b851ff6990eb4b1",
@@ -2303,7 +2303,8 @@
       },
       "listing_search_offset": 12,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -2318,7 +2319,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5011,5 +5022,5 @@
       "retry_after": "2026-12-31T05:46:51.547055+00:00"
     }
   },
-  "updated_at": "2026-12-31T19:18:05.981825+00:00"
+  "updated_at": "2026-12-31T19:19:48.544505+00:00"
 }
