@@ -392258,17 +392258,19 @@
       "retry_after": "2026-10-22T01:16:07.328218+00:00"
     },
     "6628:1:10": {
-      "at": "2026-12-29T17:38:00.408888+00:00",
-      "status": "deferred",
+      "at": "2026-12-31T06:44:05.510426+00:00",
+      "status": "prepared",
       "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
       "czech_fallback_revision": 1,
       "matcher_revision": 2,
-      "reason": "incomplete_listing",
-      "elapsed_seconds": 8.0,
-      "consecutive_failures": 2,
-      "retry_after": "2026-12-29T17:39:08.404748+00:00"
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9653909206390381,
+      "observed_source_id": "31883915",
+      "elapsed_seconds": 57.39,
+      "source_id": "31883915",
+      "queue_rank": 58009
     },
     "6708:1:9": {
       "at": "2026-10-21T01:16:37.786440+00:00",
@@ -1157613,52 +1157615,17 @@
       "queue_rank": 35431
     },
     "4938:1:1": {
-      "at": "2026-11-07T01:11:05.298222+00:00",
+      "at": "2026-12-31T06:43:41.344958+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
       "reason": "no_matches",
-      "elapsed_seconds": 27.04,
-      "search_evidence": [
-        {
-          "path": "/thicker-than-water-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 202026,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/thicker-than-water/s/-6",
-          "status": 200,
-          "response_bytes": 213970,
-          "boxes": 10,
-          "parsed_candidates": 10,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/thicker-than-water-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 202136,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/thicker-than-water/s/-6",
-          "status": 200,
-          "response_bytes": 213928,
-          "boxes": 10,
-          "parsed_candidates": 10,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 1,
-      "retry_after": "2026-11-08T01:11:32.334111+00:00"
+      "elapsed_seconds": 24.17,
+      "consecutive_failures": 2,
+      "retry_after": "2027-01-01T06:44:05.510158+00:00"
     },
     "9423:1:2": {
       "at": "2026-11-07T01:11:06.177266+00:00",
@@ -1425892,7 +1425859,7 @@
       "queue_rank": 58008
     }
   },
-  "updated_at": "2026-12-31T06:43:31.962453+00:00",
+  "updated_at": "2026-12-31T06:45:07.442274+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1450534,7 +1450501,7 @@
     },
     "6628": {
       "misses": [],
-      "updated_at": "2026-12-31T06:29:29.178608+00:00"
+      "updated_at": "2026-12-31T06:45:02.902644+00:00"
     },
     "3829": {
       "misses": [
@@ -1451770,15 +1451737,22 @@
       ],
       "updated_at": "2026-12-31T06:43:27.656765+00:00",
       "retry_after": "2026-12-31T06:44:27.656780+00:00"
+    },
+    "4938": {
+      "misses": [
+        "4938:1:1"
+      ],
+      "updated_at": "2026-12-31T06:44:05.510184+00:00",
+      "retry_after": "2026-12-31T06:45:05.510199+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 6957,
+    "last_series": 4938,
     "last_series_order": [
       false,
       -7.7,
-      -108,
-      6957
+      -34,
+      4938
     ]
   },
   "czech_fallback_revision": 1
