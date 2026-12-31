@@ -1156141,84 +1156141,17 @@
       "queue_rank": 35336
     },
     "7402:1:1": {
-      "at": "2026-11-07T00:07:51.667487+00:00",
+      "at": "2026-12-31T00:01:28.270749+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
-      "reason": "no_matches",
-      "elapsed_seconds": 26.82,
-      "search_evidence": [
-        {
-          "path": "/ztraceny-ollie-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 202020,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/ztraceny-ollie/s/-6",
-          "status": 200,
-          "response_bytes": 201841,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/lost-ollie-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 201926,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/lost-ollie/s/-6",
-          "status": 200,
-          "response_bytes": 202434,
-          "boxes": 1,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/ztraceny-ollie-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 202073,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/ztraceny-ollie/s/-6",
-          "status": 200,
-          "response_bytes": 201939,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/lost-ollie-s01e01/s/-6",
-          "status": 200,
-          "response_bytes": 202041,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/lost-ollie/s/-6",
-          "status": 200,
-          "response_bytes": 202434,
-          "boxes": 1,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 1,
-      "retry_after": "2026-11-08T00:08:52.668281+00:00"
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
+      "reason": "incomplete_listing",
+      "elapsed_seconds": 24.21,
+      "consecutive_failures": 2,
+      "retry_after": "2026-12-31T00:02:52.479598+00:00"
     },
     "2849:2:10": {
       "at": "2026-11-07T00:08:54.620216+00:00",
@@ -1426018,9 +1425951,22 @@
       "elapsed_seconds": 112.55,
       "source_id": "33994226",
       "queue_rank": 57932
+    },
+    "2123:1:6": {
+      "at": "2026-12-31T00:01:52.479994+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
+      "reason": "no_matches",
+      "elapsed_seconds": 63.95,
+      "consecutive_failures": 1,
+      "retry_after": "2027-01-01T00:02:56.428957+00:00"
     }
   },
-  "updated_at": "2026-12-31T00:00:54.819010+00:00",
+  "updated_at": "2026-12-31T00:03:00.851841+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1451773,15 +1451719,29 @@
       ],
       "updated_at": "2026-12-30T23:32:45.101642+00:00",
       "retry_after": "2026-12-30T23:33:45.101659+00:00"
+    },
+    "7402": {
+      "misses": [
+        "7402:1:1"
+      ],
+      "updated_at": "2026-12-31T00:01:52.479639+00:00",
+      "retry_after": "2026-12-31T00:02:52.479654+00:00"
+    },
+    "2123": {
+      "misses": [
+        "2123:1:6"
+      ],
+      "updated_at": "2026-12-31T00:02:56.428981+00:00",
+      "retry_after": "2026-12-31T00:03:56.428995+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 4759,
+    "last_series": 2123,
     "last_series_order": [
       false,
       -7.7,
-      -2315,
-      4759
+      -2193,
+      2123
     ]
   },
   "czech_fallback_revision": 1
