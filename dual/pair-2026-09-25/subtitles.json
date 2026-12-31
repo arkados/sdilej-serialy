@@ -589,11 +589,12 @@
       "processing_guard_revision": 1,
       "listing_page": 668,
       "detail_url": "https://prehraj.to/damsky-gambit-s01e06-odroceni-1080p-cz-titulky-titulky-cekaji-mkv/e843fa0a67b8ad1a",
-      "checked_at": "2026-12-31T14:25:31.150237+00:00",
-      "retry_after": "2026-12-31T14:40:31.150251+00:00",
+      "checked_at": "2026-12-31T16:54:24.363582+00:00",
+      "retry_after": "2026-12-31T17:09:24.363598+00:00",
       "listing_search_offset": 68,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -608,7 +609,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -5165,5 +5176,5 @@
       "retry_after": "2026-12-31T05:46:51.547055+00:00"
     }
   },
-  "updated_at": "2026-12-31T16:52:39.081624+00:00"
+  "updated_at": "2026-12-31T16:54:24.363609+00:00"
 }
