@@ -201509,14 +201509,17 @@
       "queue_rank": 20087
     },
     "3256:1:1": {
-      "at": "2026-10-13T10:52:36.012482+00:00",
+      "at": "2027-01-01T20:07:23.427825+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
-      "reason": "no_matches",
-      "elapsed_seconds": 44.12,
-      "consecutive_failures": 1,
-      "retry_after": "2026-10-14T10:53:32.957631+00:00"
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
+      "reason": "incomplete_listing",
+      "elapsed_seconds": 24.21,
+      "consecutive_failures": 2,
+      "retry_after": "2027-01-01T20:08:47.634635+00:00"
     },
     "3574:1:1": {
       "at": "2026-10-13T10:53:33.370176+00:00",
@@ -436384,82 +436387,19 @@
       "queue_rank": 29043
     },
     "2316:2:4": {
-      "at": "2026-10-23T23:03:06.251168+00:00",
-      "status": "deferred",
+      "at": "2027-01-01T20:06:34.710189+00:00",
+      "status": "prepared",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 1,
-      "method": "discovery",
-      "reason": "no_matches",
-      "elapsed_seconds": 47.52,
-      "search_evidence": [
-        {
-          "path": "/mesto-divu-s02e04/s/-6",
-          "status": 200,
-          "response_bytes": 189535,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mesto-divu/s/-6",
-          "status": 200,
-          "response_bytes": 189388,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/magic-city-s02e04/s/-6",
-          "status": 200,
-          "response_bytes": 189535,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/magic-city/s/-6",
-          "status": 200,
-          "response_bytes": 189388,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mesto-divu-s02e04/s/-6",
-          "status": 200,
-          "response_bytes": 189535,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mesto-divu/s/-6",
-          "status": 200,
-          "response_bytes": 189388,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/magic-city-s02e04/s/-6",
-          "status": 200,
-          "response_bytes": 189535,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/magic-city/s/-6",
-          "status": 200,
-          "response_bytes": 189388,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 3,
-      "retry_after": "2026-10-24T23:03:53.772883+00:00"
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.8872933387756348,
+      "observed_source_id": "32713589",
+      "elapsed_seconds": 47.24,
+      "source_id": "32713589",
+      "queue_rank": 58294
     },
     "2316:2:6": {
       "at": "2026-10-22T23:02:48.563137+00:00",
@@ -1426947,7 +1426887,7 @@
       "queue_rank": 58293
     }
   },
-  "updated_at": "2027-01-01T20:05:47.338635+00:00",
+  "updated_at": "2027-01-01T20:07:52.277178+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1453232,15 +1453172,26 @@
       ],
       "updated_at": "2027-01-01T19:48:57.275198+00:00",
       "retry_after": "2027-01-01T19:49:57.275217+00:00"
+    },
+    "2316": {
+      "misses": [],
+      "updated_at": "2027-01-01T20:07:21.950530+00:00"
+    },
+    "3256": {
+      "misses": [
+        "3256:1:1"
+      ],
+      "updated_at": "2027-01-01T20:07:47.634676+00:00",
+      "retry_after": "2027-01-01T20:08:47.634691+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 5187,
+    "last_series": 3256,
     "last_series_order": [
       false,
       -7.6,
-      -14343,
-      5187
+      -13968,
+      3256
     ]
   },
   "czech_fallback_revision": 1
