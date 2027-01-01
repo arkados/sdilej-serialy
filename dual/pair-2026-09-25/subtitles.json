@@ -4326,11 +4326,12 @@
       "processing_guard_revision": 1,
       "listing_page": 202,
       "detail_url": "https://prehraj.to/alchymie-duse-s01e06-6-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/b7c3b01fedbc3236",
-      "checked_at": "2026-12-31T05:31:28.085090+00:00",
-      "retry_after": "2026-12-31T05:46:28.085104+00:00",
+      "checked_at": "2027-01-01T00:00:41.356899+00:00",
+      "retry_after": "2027-01-01T00:15:41.356922+00:00",
       "listing_search_offset": 56,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -4345,7 +4346,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4978,5 +4989,5 @@
       "retry_after": "2026-12-31T05:46:51.547055+00:00"
     }
   },
-  "updated_at": "2026-12-31T23:59:17.972711+00:00"
+  "updated_at": "2027-01-01T00:00:41.356936+00:00"
 }
