@@ -508,12 +508,34 @@
       "identity": "4333:1:5",
       "account": "a",
       "target_video_id": "31108524",
-      "status": "target_processing",
+      "status": "deferred",
       "processing_guard_revision": 1,
       "listing_page": 691,
       "detail_url": "https://prehraj.to/lov-s01e05-bez-ukrytu-1080p-cz-titulky-titulky-cekaji-mp4/83229d084233f12d",
-      "checked_at": "2026-12-31T23:38:13.079276+00:00",
-      "retry_after": "2026-12-31T23:53:13.079289+00:00"
+      "checked_at": "2027-01-01T01:56:40.223973+00:00",
+      "retry_after": "2027-01-01T02:11:40.223988+00:00",
+      "listing_search_offset": 4,
+      "error": {
+        "type": "TargetUnavailable",
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 256
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 248
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 98
+          }
+        ]
+      },
+      "reason": "owned_target_not_found_in_bounded_listing"
     },
     "31108757": {
       "identity": "1629:1:6",
@@ -4989,5 +5011,5 @@
       "retry_after": "2026-12-31T05:46:51.547055+00:00"
     }
   },
-  "updated_at": "2027-01-01T01:56:14.531120+00:00"
+  "updated_at": "2027-01-01T01:56:40.223998+00:00"
 }
