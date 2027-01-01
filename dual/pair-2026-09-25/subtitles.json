@@ -968,12 +968,43 @@
       "identity": "5535:1:9",
       "account": "a",
       "target_video_id": "31110119",
-      "status": "target_processing",
+      "status": "deferred",
       "processing_guard_revision": 1,
       "listing_page": 692,
       "detail_url": "https://prehraj.to/zlomove-okamziky-atomova-bomba-a-studena-valka-s01e09-jeste-nejsme-mrtvi-1080p-cz-titulky-titulky-cekaji-mkv/0ab245b2df5eafa0",
-      "checked_at": "2027-01-01T13:23:04.562864+00:00",
-      "retry_after": "2027-01-01T13:38:04.562878+00:00"
+      "checked_at": "2027-01-01T18:14:33.355652+00:00",
+      "retry_after": "2027-01-01T18:29:33.355671+00:00",
+      "error": {
+        "type": "HTTPError",
+        "http_status": 504,
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 256
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 248
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
+          }
+        ]
+      }
     },
     "31110277": {
       "identity": "5535:1:8",
@@ -4965,5 +4996,5 @@
       "retry_after": "2027-01-01T07:05:02.817585+00:00"
     }
   },
-  "updated_at": "2027-01-01T18:12:42.508969+00:00"
+  "updated_at": "2027-01-01T18:14:33.355683+00:00"
 }
