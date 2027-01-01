@@ -202011,14 +202011,17 @@
       "queue_rank": 20125
     },
     "7347:2:1": {
-      "at": "2026-10-13T11:27:44.791175+00:00",
+      "at": "2027-01-01T23:42:05.847606+00:00",
       "status": "deferred",
-      "preparation_revision": 4,
       "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
       "reason": "no_matches",
-      "elapsed_seconds": 32.28,
-      "consecutive_failures": 1,
-      "retry_after": "2026-10-14T11:28:17.071982+00:00"
+      "elapsed_seconds": 56.44,
+      "consecutive_failures": 2,
+      "retry_after": "2027-01-02T23:43:02.286867+00:00"
     },
     "6161:1:1": {
       "at": "2026-10-13T11:28:17.470824+00:00",
@@ -1050422,116 +1050425,17 @@
       "queue_rank": 34440
     },
     "4693:3:4": {
-      "at": "2026-11-04T15:24:45.817331+00:00",
+      "at": "2027-01-01T23:43:02.287131+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
       "reason": "no_matches",
-      "elapsed_seconds": 94.93,
-      "search_evidence": [
-        {
-          "path": "/mcdonaldova-a-dodds-s03e04/s/-6",
-          "status": 200,
-          "response_bytes": 216087,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonaldova-a-dodds/s/-6",
-          "status": 200,
-          "response_bytes": 249075,
-          "boxes": 26,
-          "parsed_candidates": 26,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonald-dodds-s03e04/s/-6",
-          "status": 200,
-          "response_bytes": 216044,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonald-dodds/s/-6",
-          "status": 200,
-          "response_bytes": 224358,
-          "boxes": 7,
-          "parsed_candidates": 7,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonald-and-dodds-s03e04/s/-6",
-          "status": 200,
-          "response_bytes": 216200,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonald-and-dodds/s/-6",
-          "status": 200,
-          "response_bytes": 224388,
-          "boxes": 7,
-          "parsed_candidates": 7,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonaldova-a-dodds-s03e04/s/-6",
-          "status": 200,
-          "response_bytes": 216127,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonaldova-a-dodds/s/-6",
-          "status": 200,
-          "response_bytes": 249127,
-          "boxes": 26,
-          "parsed_candidates": 26,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonald-dodds-s03e04/s/-6",
-          "status": 200,
-          "response_bytes": 216081,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonald-dodds/s/-6",
-          "status": 200,
-          "response_bytes": 224211,
-          "boxes": 7,
-          "parsed_candidates": 7,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonald-and-dodds-s03e04/s/-6",
-          "status": 200,
-          "response_bytes": 216167,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/mcdonald-and-dodds/s/-6",
-          "status": 200,
-          "response_bytes": 224385,
-          "boxes": 7,
-          "parsed_candidates": 7,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 1,
-      "retry_after": "2026-11-05T15:26:20.750882+00:00"
+      "elapsed_seconds": 95.74,
+      "consecutive_failures": 2,
+      "retry_after": "2027-01-02T23:44:38.028532+00:00"
     },
     "2329:4:8": {
       "at": "2026-11-04T15:26:21.528566+00:00",
@@ -1426513,7 +1426417,7 @@
       "queue_rank": 58336
     }
   },
-  "updated_at": "2027-01-01T23:40:48.037246+00:00",
+  "updated_at": "2027-01-01T23:44:42.566022+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1452883,15 +1452787,29 @@
     "628": {
       "misses": [],
       "updated_at": "2027-01-01T22:28:17.216692+00:00"
+    },
+    "7347": {
+      "misses": [
+        "7347:2:1"
+      ],
+      "updated_at": "2027-01-01T23:43:02.286897+00:00",
+      "retry_after": "2027-01-01T23:44:02.286913+00:00"
+    },
+    "4693": {
+      "misses": [
+        "4693:3:4"
+      ],
+      "updated_at": "2027-01-01T23:44:38.028562+00:00",
+      "retry_after": "2027-01-01T23:45:38.028580+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 2177,
+    "last_series": 4693,
     "last_series_order": [
       false,
       -7.6,
-      -11461,
-      2177
+      -10600,
+      4693
     ]
   },
   "czech_fallback_revision": 1
