@@ -939,11 +939,12 @@
       "processing_guard_revision": 1,
       "listing_page": 674,
       "detail_url": "https://prehraj.to/zlomove-okamziky-atomova-bomba-a-studena-valka-s01e02-otrava-pudy-1080p-cz-titulky-titulky-cekaji-mkv/c43c637a24c4a302",
-      "checked_at": "2027-01-01T13:22:16.789740+00:00",
-      "retry_after": "2027-01-01T13:37:16.789755+00:00",
+      "checked_at": "2027-01-01T15:59:36.252541+00:00",
+      "retry_after": "2027-01-01T16:14:36.252556+00:00",
       "listing_search_offset": 76,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -958,7 +959,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4998,5 +5009,5 @@
       "retry_after": "2027-01-01T07:05:02.817585+00:00"
     }
   },
-  "updated_at": "2027-01-01T15:57:50.705548+00:00"
+  "updated_at": "2027-01-01T15:59:36.252565+00:00"
 }
