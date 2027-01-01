@@ -895,11 +895,12 @@
       "processing_guard_revision": 1,
       "listing_page": 676,
       "detail_url": "https://prehraj.to/phineas-a-ferb-s02e43-slavnostni-pruvod-1080p-cz-titulky-titulky-cekaji-mkv/eeb8c7abff14c00f",
-      "checked_at": "2027-01-01T13:21:55.692175+00:00",
-      "retry_after": "2027-01-01T13:36:55.692192+00:00",
+      "checked_at": "2027-01-01T15:57:50.705514+00:00",
+      "retry_after": "2027-01-01T16:12:50.705533+00:00",
       "listing_search_offset": 72,
       "error": {
-        "type": "TargetUnavailable",
+        "type": "HTTPError",
+        "http_status": 504,
         "frames": [
           {
             "file": "episode_subtitles.py",
@@ -914,7 +915,17 @@
           {
             "file": "episode_subtitles.py",
             "function": "owned_listing",
-            "line": 98
+            "line": 89
+          },
+          {
+            "file": "subtitle_target.py",
+            "function": "listing",
+            "line": 200
+          },
+          {
+            "file": "models.py",
+            "function": "raise_for_status",
+            "line": 1167
           }
         ]
       },
@@ -4987,5 +4998,5 @@
       "retry_after": "2027-01-01T07:05:02.817585+00:00"
     }
   },
-  "updated_at": "2027-01-01T15:56:01.780656+00:00"
+  "updated_at": "2027-01-01T15:57:50.705548+00:00"
 }
