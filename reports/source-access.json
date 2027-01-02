@@ -1,7 +1,40 @@
 {
-  "checked_at": "2027-01-02T14:27:45.863382+00:00",
-  "run_id": "forpsi-157b75f2cb034653b942ec204616ef23-53",
-  "status": "active",
-  "source_session_restored": true,
-  "available": true
+  "checked_at": "2027-01-02T14:53:00.809729+00:00",
+  "run_id": "forpsi-157b75f2cb034653b942ec204616ef23-54",
+  "status": "check_failed",
+  "error": {
+    "type": "HTTPError",
+    "http_status": 403,
+    "frames": [
+      {
+        "file": "source_access.py",
+        "function": "<lambda>",
+        "line": 143
+      },
+      {
+        "file": "auth.py",
+        "function": "source_login_with_retry",
+        "line": 60
+      },
+      {
+        "file": "auth.py",
+        "function": "_cached_login",
+        "line": 64
+      },
+      {
+        "file": "source_session.py",
+        "function": "restore",
+        "line": 76
+      },
+      {
+        "file": "models.py",
+        "function": "raise_for_status",
+        "line": 1167
+      }
+    ],
+    "request_method": "GET",
+    "cloudflare_ray_present": true,
+    "cloudflare_challenge": false
+  },
+  "available": false
 }
