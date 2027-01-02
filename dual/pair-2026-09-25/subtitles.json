@@ -4829,12 +4829,34 @@
       "identity": "2955:1:1",
       "account": "a",
       "target_video_id": "31198202",
-      "status": "target_processing",
+      "status": "deferred",
       "processing_guard_revision": 1,
-      "checked_at": "2027-01-01T13:27:52.031109+00:00",
-      "retry_after": "2027-01-01T13:42:52.031124+00:00",
+      "checked_at": "2027-01-02T03:12:19.022911+00:00",
+      "retry_after": "2027-01-02T03:27:19.022925+00:00",
       "listing_page": 633,
-      "detail_url": "https://prehraj.to/anonym-s01e01-1-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/3c0b47797886142a"
+      "detail_url": "https://prehraj.to/anonym-s01e01-1-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/3c0b47797886142a",
+      "listing_search_offset": 4,
+      "error": {
+        "type": "TargetUnavailable",
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 256
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 248
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 98
+          }
+        ]
+      },
+      "reason": "owned_target_not_found_in_bounded_listing"
     },
     "31467492": {
       "identity": "3396:1:10",
@@ -4868,5 +4890,5 @@
       "retry_after": "2027-01-01T07:05:02.817585+00:00"
     }
   },
-  "updated_at": "2027-01-02T03:12:00.045447+00:00"
+  "updated_at": "2027-01-02T03:12:19.022934+00:00"
 }
