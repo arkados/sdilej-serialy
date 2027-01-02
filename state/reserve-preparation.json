@@ -1427352,7 +1427352,7 @@
       "queue_rank": 58473
     }
   },
-  "updated_at": "2027-01-02T13:28:13.332376+00:00",
+  "updated_at": "2027-01-02T13:31:22.220231+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1432399,7 +1432399,7 @@
       "retry_after": "2027-01-02T16:18:38.072352+00:00"
     },
     "5964:1:4": {
-      "at": "2027-01-01T12:23:56.050877+00:00",
+      "at": "2027-01-02T13:29:26.407416+00:00",
       "status": "deferred",
       "method": "source_repair",
       "preparation_revision": 5,
@@ -1432409,12 +1432409,37 @@
       "observed_audio_language": "en",
       "observed_language_probability": 0.9763510227203369,
       "observed_source_id": "35795217",
-      "reason": "inconclusive_subtitles",
-      "elapsed_seconds": 133.01,
+      "reason": "SubtitleUnavailable",
+      "error": {
+        "type": "SubtitleUnavailable",
+        "frames": [
+          {
+            "file": "czech_fallback.py",
+            "function": "inspect_episode",
+            "line": 40
+          },
+          {
+            "file": "subtitle_policy.py",
+            "function": "discover_subtitled",
+            "line": 107
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "inspect_burned_in",
+            "line": 117
+          },
+          {
+            "file": "subtitle_visual.py",
+            "function": "run_private",
+            "line": 29
+          }
+        ]
+      },
+      "elapsed_seconds": 111.06,
       "source_repair_revision": 3,
       "repair_fingerprint": "413ce57af242e6b6c50c0b10334d2914c6c50672dd4e2273880c60249a685f8a",
-      "consecutive_failures": 8,
-      "retry_after": "2027-01-02T12:26:09.101699+00:00"
+      "consecutive_failures": 9,
+      "retry_after": "2027-01-03T13:31:17.507445+00:00"
     },
     "447:2:1": {
       "at": "2026-12-28T16:35:53.711058+00:00",
@@ -1443278,7 +1443303,7 @@
         "5964:1:4",
         "5964:1:6"
       ],
-      "updated_at": "2027-01-01T12:26:09.101738+00:00"
+      "updated_at": "2027-01-02T13:31:17.507490+00:00"
     },
     "10392": {
       "misses": [
