@@ -1280298,84 +1280298,17 @@
       "queue_rank": 41665
     },
     "4886:1:2": {
-      "at": "2026-11-15T01:33:18.271723+00:00",
+      "at": "2027-01-02T11:51:28.839624+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
       "reason": "no_matches",
-      "elapsed_seconds": 246.53,
-      "search_evidence": [
-        {
-          "path": "/bozska-mrcha-s01e02/s/-6",
-          "status": 200,
-          "response_bytes": 216005,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/bozska-mrcha/s/-6",
-          "status": 200,
-          "response_bytes": 232018,
-          "boxes": 17,
-          "parsed_candidates": 10,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/saving-grace-s01e02/s/-6",
-          "status": 200,
-          "response_bytes": 223091,
-          "boxes": 6,
-          "parsed_candidates": 6,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/saving-grace/s/-6",
-          "status": 200,
-          "response_bytes": 707358,
-          "boxes": 340,
-          "parsed_candidates": 334,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/bozska-mrcha-s01e02/s/-6",
-          "status": 200,
-          "response_bytes": 215989,
-          "boxes": 0,
-          "parsed_candidates": 0,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/bozska-mrcha/s/-6",
-          "status": 200,
-          "response_bytes": 232046,
-          "boxes": 17,
-          "parsed_candidates": 10,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/saving-grace-s01e02/s/-6",
-          "status": 200,
-          "response_bytes": 223058,
-          "boxes": 6,
-          "parsed_candidates": 6,
-          "heading_matches_query": true
-        },
-        {
-          "path": "/saving-grace/s/-6",
-          "status": 200,
-          "response_bytes": 707421,
-          "boxes": 340,
-          "parsed_candidates": 334,
-          "heading_matches_query": true
-        }
-      ],
-      "consecutive_failures": 1,
-      "retry_after": "2026-11-16T01:37:24.802720+00:00"
+      "elapsed_seconds": 64.32,
+      "consecutive_failures": 2,
+      "retry_after": "2027-01-03T11:52:33.160444+00:00"
     },
     "3186:1:10": {
       "at": "2026-11-15T01:37:09.001712+00:00",
@@ -1427282,9 +1427215,22 @@
       "elapsed_seconds": 66.65,
       "source_id": "35015487",
       "queue_rank": 58465
+    },
+    "3752:3:5": {
+      "at": "2027-01-02T11:51:04.636709+00:00",
+      "status": "deferred",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
+      "reason": "incomplete_listing",
+      "elapsed_seconds": 24.2,
+      "consecutive_failures": 1,
+      "retry_after": "2027-01-02T11:52:28.838623+00:00"
     }
   },
-  "updated_at": "2027-01-02T11:50:44.179411+00:00",
+  "updated_at": "2027-01-02T11:52:37.590352+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1453955,15 +1453901,29 @@
     "4643": {
       "misses": [],
       "updated_at": "2027-01-02T11:46:45.378245+00:00"
+    },
+    "3752": {
+      "misses": [
+        "3752:3:5"
+      ],
+      "updated_at": "2027-01-02T11:51:28.838647+00:00",
+      "retry_after": "2027-01-02T11:52:28.838661+00:00"
+    },
+    "4886": {
+      "misses": [
+        "4886:1:2"
+      ],
+      "updated_at": "2027-01-02T11:52:33.160471+00:00",
+      "retry_after": "2027-01-02T11:53:33.160486+00:00"
     }
   },
   "discovery_progress": {
-    "last_series": 4643,
+    "last_series": 4886,
     "last_series_order": [
       false,
       -7.6,
-      -6494,
-      4643
+      -6214,
+      4886
     ]
   },
   "czech_fallback_revision": 1
