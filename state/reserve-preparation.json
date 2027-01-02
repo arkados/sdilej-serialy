@@ -370025,21 +370025,20 @@
       "retry_after": "2027-01-03T01:17:00.749904+00:00"
     },
     "9710:3:8": {
-      "at": "2026-11-03T18:02:14.346532+00:00",
+      "at": "2027-01-02T11:17:09.409672+00:00",
       "status": "deferred",
+      "method": "discovery",
       "preparation_revision": 5,
       "audio_policy_revision": 1,
-      "search_recovery_revision": 2,
-      "audio_sampling_revision": 1,
-      "audio_consensus_revision": 3,
-      "method": "discovery",
-      "reason": "verified_non_czech",
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
       "observed_audio_language": "en",
-      "observed_language_probability": 0.7898595631122589,
+      "observed_language_probability": 0.9170867055654526,
       "observed_source_id": "34014868",
-      "elapsed_seconds": 161.83,
-      "consecutive_failures": 4,
-      "retry_after": "2026-11-04T18:04:56.179516+00:00"
+      "reason": "inconclusive_subtitles",
+      "elapsed_seconds": 129.48,
+      "consecutive_failures": 5,
+      "retry_after": "2027-01-03T03:19:18.885944+00:00"
     },
     "9710:3:9": {
       "at": "2027-01-02T02:00:17.807166+00:00",
@@ -1427065,9 +1427064,24 @@
       "elapsed_seconds": 64.33,
       "source_id": "35018871",
       "queue_rank": 58451
+    },
+    "1720:7:15": {
+      "at": "2027-01-02T11:16:19.979177+00:00",
+      "status": "prepared",
+      "method": "discovery",
+      "preparation_revision": 5,
+      "audio_policy_revision": 1,
+      "czech_fallback_revision": 1,
+      "matcher_revision": 2,
+      "observed_audio_language": "cs",
+      "observed_language_probability": 0.9500009417533875,
+      "observed_source_id": "35019255",
+      "elapsed_seconds": 47.79,
+      "source_id": "35019255",
+      "queue_rank": 58452
     }
   },
-  "updated_at": "2027-01-02T11:15:59.064705+00:00",
+  "updated_at": "2027-01-02T11:19:23.665801+00:00",
   "refilling": true,
   "repairs": {
     "673:6:7": {
@@ -1435939,7 +1435953,7 @@
     },
     "1720": {
       "misses": [],
-      "updated_at": "2027-01-02T11:15:54.629147+00:00"
+      "updated_at": "2027-01-02T11:17:07.773401+00:00"
     },
     "563": {
       "misses": [],
@@ -1450821,9 +1450835,11 @@
     "9710": {
       "misses": [
         "9710:2:1",
-        "9710:2:5"
+        "9710:2:5",
+        "9710:3:8"
       ],
-      "updated_at": "2027-01-02T10:57:46.618561+00:00"
+      "updated_at": "2027-01-02T11:19:18.885979+00:00",
+      "retry_after": "2027-01-02T11:49:18.885979+00:00"
     },
     "3138": {
       "misses": [
