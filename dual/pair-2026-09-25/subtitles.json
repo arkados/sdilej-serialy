@@ -2597,12 +2597,34 @@
       "identity": "4162:1:5",
       "account": "a",
       "target_video_id": "31264864",
-      "status": "existing_czech_requires_review",
+      "status": "deferred",
       "processing_guard_revision": 1,
       "listing_page": 582,
       "detail_url": "https://prehraj.to/tohle-radsi-nerikej-nahlas-s01e05-5-epizoda-1080p-cz-titulky-titulky-cekaji-mkv/f2d4a8510eca8591",
-      "checked_at": "2027-01-01T13:30:21.769928+00:00",
-      "retry_after": "2027-01-01T13:45:21.769944+00:00"
+      "checked_at": "2027-01-02T03:14:46.401428+00:00",
+      "retry_after": "2027-01-02T03:29:46.401443+00:00",
+      "listing_search_offset": 4,
+      "error": {
+        "type": "TargetUnavailable",
+        "frames": [
+          {
+            "file": "episode_subtitles.py",
+            "function": "run",
+            "line": 256
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "refresh",
+            "line": 248
+          },
+          {
+            "file": "episode_subtitles.py",
+            "function": "owned_listing",
+            "line": 98
+          }
+        ]
+      },
+      "reason": "owned_target_not_found_in_bounded_listing"
     },
     "31266906": {
       "identity": "2635:1:2",
@@ -4868,5 +4890,5 @@
       "retry_after": "2027-01-01T07:05:02.817585+00:00"
     }
   },
-  "updated_at": "2027-01-02T03:14:23.622604+00:00"
+  "updated_at": "2027-01-02T03:14:46.401452+00:00"
 }
